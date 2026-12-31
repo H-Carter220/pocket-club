@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="掌上俱乐部" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="../../icons/icon-180.png" />
+  <title>掼蛋大师 · 掌上俱乐部</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <a class="back-hub" href="../../index.html">← 游戏盒</a>
+        <span class="brand-mark">掼</span>
+        <div class="brand-text">
+          <h1>掼蛋大师</h1>
+          <span class="brand-sub">高智商协同 AI · 正宗国家规则</span>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-pill ns" id="score-ns">
+          <span class="label">我方 (南北)</span>
+          <span class="level" id="level-ns">打 2</span>
+        </div>
+        <div class="round-badge" id="round-badge">
+          <span id="round-num">第 1 局</span>
+          <span class="wild-indicator" id="wild-indicator">逢人配 ♥2</span>
+        </div>
+        <div class="score-pill ew" id="score-ew">
+          <span class="label">对方 (东西)</span>
+          <span class="level" id="level-ew">打 2</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="select-wrap" title="AI 智力水平">
+          <span>AI 水平</span>
+          <select id="difficulty-select">
+            <option value="master" selected>大师级</option>
+            <option value="pro">进阶级</option>
+          </select>
+        </label>
+        <button class="tool-btn active" id="btn-toggle-thoughts" title="显示 AI 战术思考标签">
+          战术透视
+        </button>
+        <button class="tool-btn" id="btn-toggle-counter" title="打开/关闭实时记牌器">
+          记牌器
+        </button>
+        <button class="tool-btn" id="btn-new-match" title="重新开始整场比赛（从打2开始）">
+          新局
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Felt Table -->
+    <main class="table-stage" id="table-stage">
+      <div class="table-felt">
+        <!-- Toast / Event Banner (Jiefeng, Tribute, Anti-Tribute) -->
+        <div class="event-banner hidden" id="event-banner"></div>
+
+        <!-- North Seat (Partner, seat 2) -->
+        <section class="seat seat-north" id="seat-2">
+          <div class="seat-card">
+            <div class="avatar partner">北</div>
+            <div class="seat-meta">
+              <div class="seat-name">对家 <span class="role-tag partner">队友</span></div>
+              <div class="seat-count" id="count-2">27 张</div>
+            </div>
+            <div class="finish-medal hidden" id="medal-2"></div>
+          </div>
+          <div class="played-zone" id="played-2"></div>
+        </section>
+
+        <!-- West Seat (Opponent, seat 3) -->
+        <section class="seat seat-west" id="seat-3">
+          <div class="seat-card">
+            <div class="avatar opp">西</div>
+            <div class="seat-meta">
+              <div class="seat-name">西家 <span class="role-tag opp">上家</span></div>
+              <div class="seat-count" id="count-3">27 张</div>
+            </div>
+            <div class="finish-medal hidden" id="medal-3"></div>
+          </div>
+          <div class="played-zone" id="played-3"></div>
+        </section>
+
+        <!-- Center Status Hint -->
+        <div class="table-center-info" id="table-center-info">
+          <div class="turn-indicator" id="turn-indicator">准备就绪</div>
+        </div>
+
+        <!-- East Seat (Opponent, seat 1) -->
+        <section class="seat seat-east" id="seat-1">
+          <div class="seat-card">
+            <div class="avatar opp">东</div>
+            <div class="seat-meta">
+              <div class="seat-name">东家 <span class="role-tag opp">下家</span></div>
+              <div class="seat-count" id="count-1">27 张</div>
+            </div>
+            <div class="finish-medal hidden" id="medal-1"></div>
+          </div>
+          <div class="played-zone" id="played-1"></div>
+        </section>
+
+        <!-- South Played Zone (Player, seat 0) -->
+        <section class="seat-south-played">
+          <div class="played-zone" id="played-0"></div>
+        </section>
+
+        <!-- Card Counter Drawer (Floating) -->
+        <aside class="counter-drawer hidden" id="counter-drawer">
+          <div class="counter-header">
+            <span>外部剩余牌统计</span>
+            <button class="close-mini" id="btn-close-counter" aria-label="关闭记牌器">×</button>
+          </div>
+          <div class="counter-grid" id="counter-grid"></div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Player Control Bar & Hand -->
+    <footer class="player-dock">
+      <div class="action-bar">
+        <div class="dock-left">
+          <div class="player-badge" id="seat-0">
+            <span class="avatar self">南</span>
+            <div class="seat-meta">
+              <div class="seat-name">你 <span class="role-tag self">本家</span></div>
+              <div class="seat-count" id="count-0">27 张</div>
+            </div>
+            <div class="finish-medal hidden" id="medal-0"></div>
+          </div>
+          <div class="sort-group">
+            <button class="mini-btn active" id="btn-sort-power">按点数</button>
+            <button class="mini-btn" id="btn-sort-group">按牌型</button>
+          </div>
+        </div>
+
+        <div class="dock-center" id="action-controls">
+          <span class="selection-preview" id="selection-preview"></span>
+          <button class="action-btn secondary" id="btn-pass">过牌</button>
+          <button class="action-btn hint" id="btn-hint">大师提示</button>
+          <button class="action-btn primary" id="btn-play" disabled>出牌</button>
+        </div>
+
+        <div class="dock-right">
+          <button class="mini-btn" id="btn-clear-sel">取消选中</button>
+          <button class="mini-btn" id="btn-rules">规则说明</button>
+        </div>
+      </div>
+
+      <div class="hand-tray" id="hand-tray"></div>
+    </footer>
+  </div>
+
+  <!-- Round Summary Modal -->
+  <div class="modal-backdrop hidden" id="round-modal">
+    <div class="modal-card">
+      <div class="modal-eyebrow" id="modal-eyebrow">本局结算</div>
+      <h2 class="modal-title" id="modal-title">双下大胜！</h2>
+      <p class="modal-subtitle" id="modal-subtitle"></p>
+      <div class="ranking-list" id="modal-ranking"></div>
+      <div class="modal-actions">
+        <button class="action-btn primary" id="btn-next-round">进入下一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Reference Modal -->
+  <div class="modal-backdrop hidden" id="rules-modal">
+    <div class="modal-card rules-card">
+      <div class="modal-eyebrow">国家标准掼蛋规则速查</div>
+      <h2 class="modal-title">牌型大小与特色规则</h2>
+      <div class="rules-body">
+        <p><strong>单牌大小：</strong>大王 &gt; 小王 &gt; 当前级牌 &gt; A &gt; K &gt; Q &gt; J &gt; 10 &gt; … &gt; 2。</p>
+        <p><strong>逢人配：</strong>两张<strong>红桃级牌</strong>为百搭牌（标有金色「配」字），可配除大小王外的任意牌，凑同花顺、炸弹、钢板、木板、顺子、三带二等。</p>
+        <p><strong>炸弹层级：</strong>天王炸(四王) &gt; 8/7/6张炸弹 &gt; <strong>同花顺</strong> &gt; 5张炸弹 &gt; 4张炸弹。</p>
+        <p><strong>特殊牌型：</strong>顺子(5张，A可作1或14)、木板(3连对，如334455)、钢板(2连三张，如333444)、三带二(比三张)。</p>
+        <p><strong>接风与进贡：</strong>某家出完最后一手且无人压过时，由其对家「接风」获得领出权；第二局起双下/单下需进贡（双大王可抗贡），赢家还一张 ≤10 的牌。</p>
+        <p><strong>大师 AI 特点：</strong>具备动态最优拆牌、逢人配规划、全局记牌、残局锁胜、顺对家/送对家走牌、顶下家与科学留炸能力。</p>
+      </div>
+      <div class="modal-actions">
+        <button class="action-btn primary" id="btn-close-rules">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
