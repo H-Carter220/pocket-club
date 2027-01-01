@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocket-club-box-v2';
+const CACHE_NAME = 'pocket-club-box-v3';
 
 const PRECACHE_ASSETS = [
   './',
@@ -18,7 +18,16 @@ const PRECACHE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        PRECACHE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'no-cache' })).then((res) => {
+            if (!res.ok) throw new Error(`Precache failed: ${url}`);
+            return cache.put(url, res);
+          })
+        )
+      )
+    ).then(() => self.skipWaiting())
   );
 });
 

@@ -697,8 +697,11 @@
 
       // Register Service Worker & request persistent storage
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js', { scope: './' })
-          .then(() => navigator.serviceWorker.ready)
+        navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+          .then((reg) => {
+            reg.update().catch(() => {});
+            return navigator.serviceWorker.ready;
+          })
           .then(() => {
             offlineState.textContent = '已离线缓存 · 断网可玩';
             offlineState.classList.add('ready');

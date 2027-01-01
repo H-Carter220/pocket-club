@@ -496,11 +496,116 @@
       text-align: right;
     }
 
-    /* Tactile Spring Cue Pull-Back Track */
+    /* Tactile 360° Infinite Aim Wheel & Spring Cue Pull-Back Track */
     .power-module {
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .aim-wheel-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .aim-wheel {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      border-radius: 9px;
+      background-color: var(--bg-room);
+      border: 1px solid var(--line-strong);
+      overflow: hidden;
+      cursor: ew-resize;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .aim-wheel-ticks {
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(212, 170, 95, 0.42) 0px,
+          rgba(212, 170, 95, 0.42) 2px,
+          transparent 2px,
+          transparent 12px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(243, 239, 230, 0.14) 0px,
+          rgba(243, 239, 230, 0.14) 1px,
+          transparent 1px,
+          transparent 6px
+        );
+      background-size: 60px 100%, 30px 56%;
+      background-position: 0 center, 0 bottom;
+      background-repeat: repeat-x;
+      pointer-events: none;
+    }
+
+    .aim-wheel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(13, 18, 16, 0.86) 0%, rgba(13, 18, 16, 0.12) 24%, rgba(13, 18, 16, 0.12) 76%, rgba(13, 18, 16, 0.86) 100%);
+      pointer-events: none;
+    }
+
+    .aim-wheel-center-mark {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background-color: var(--accent-brass);
+      border-radius: 1px;
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .aim-wheel-label {
+      position: relative;
+      z-index: 2;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: rgba(13, 18, 16, 0.68);
+      padding: 1px 8px;
+      border-radius: 5px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .flip-aim-btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-control);
+      color: var(--accent-brass);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      padding: 0 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .flip-aim-btn:hover {
+      background-color: rgba(212, 170, 95, 0.16);
+    }
+
+    .flip-aim-btn:active {
+      transform: scale(0.96);
     }
 
     .power-track {
@@ -610,12 +715,15 @@
     @media (max-height: 820px) and (min-width: 961px) {
       .control-dock {
         padding: 10px 16px;
-        gap: 10px;
+        gap: 9px;
         overflow-y: auto;
       }
       .dock-section {
-        padding-bottom: 9px;
+        padding-bottom: 8px;
         gap: 6px;
+      }
+      .dock-guide-prose {
+        display: none;
       }
       #spinCanvas {
         width: 92px;
@@ -730,7 +838,10 @@
         order: -1;
       }
       .power-track {
-        height: 42px;
+        height: 40px;
+      }
+      .aim-wheel {
+        height: 35px;
       }
       .power-caption {
         display: none;
@@ -819,7 +930,18 @@
         display: none;
       }
       .power-track {
-        height: 38px;
+        height: 36px;
+      }
+      .aim-wheel {
+        height: 32px;
+      }
+      .aim-wheel-label {
+        font-size: 11px;
+        padding: 1px 5px;
+      }
+      .flip-aim-btn {
+        padding: 0 8px;
+        font-size: 12px;
       }
     }
 
@@ -928,7 +1050,7 @@
             <span>母球转速：<strong id="rpmReadout">0 RPM</strong></span>
             <span>瞄准角度：<strong id="angleReadout">0.0°</strong></span>
           </div>
-          <div class="desktop-hint">触屏滑台面瞄准 · 拉动击球槽松开出杆</div>
+          <div class="desktop-hint">轻点目标球直指 · 任意处拖台面或搓滚轮 360° 转杆 · 拉槽出杆</div>
         </div>
       </section>
 
@@ -980,9 +1102,9 @@
 
         <div class="dock-section dock-power-section">
           <div class="section-head">
-            <h2>拉杆击球槽</h2>
+            <h2>瞄准滚轮与拉杆槽</h2>
             <div style="display:flex; align-items:center; gap:10px;">
-              <label class="toggle-switch" style="padding:0;" title="开启后滑动台面按 0.16 倍角速度精细微调">
+              <label class="toggle-switch" style="padding:0;" title="开启后滑动台面或搓动滚轮进入超精细慢速微调">
                 <input type="checkbox" id="fineAimToggle">
                 <span>精细微调</span>
               </label>
@@ -990,12 +1112,20 @@
             </div>
           </div>
           <div class="power-module">
+            <div class="aim-wheel-row">
+              <div class="aim-wheel" id="aimWheel" title="左右滑动无死角 360° 旋转球杆（慢搓自动微调，快划大幅转向）">
+                <div class="aim-wheel-ticks" id="aimWheelTicks"></div>
+                <div class="aim-wheel-center-mark"></div>
+                <span class="aim-wheel-label">‹ 左右搓轮 360° 转杆 ›</span>
+              </div>
+              <button type="button" class="flip-aim-btn" id="flipAimBtn" title="球杆一键旋转 180° 掉头">⇄ 掉头</button>
+            </div>
             <div class="power-track" id="powerTrack" title="向右拖动拉杆蓄力，松开出杆；拉回最左端可取消">
               <div class="power-fill" id="powerFill"></div>
               <div class="power-cue-graphic" id="powerCueGraphic"></div>
             </div>
             <div class="power-caption">
-              <span>向右拉动蓄力松开出杆，拉回最左端松手可取消</span>
+              <span>轻点球台直指目标 · 搓滚轮无死角转杆 · 拉下槽松手出杆</span>
             </div>
           </div>
         </div>
@@ -2225,6 +2355,9 @@
   const powerFill = document.getElementById('powerFill');
   const powerCueGraphic = document.getElementById('powerCueGraphic');
   const powerPctReadout = document.getElementById('powerPctReadout');
+  const aimWheel = document.getElementById('aimWheel');
+  const aimWheelTicks = document.getElementById('aimWheelTicks');
+  const flipAimBtn = document.getElementById('flipAimBtn');
 
   const resultModal = document.getElementById('resultModal');
   const modalTitle = document.getElementById('modalTitle');
@@ -2271,7 +2404,16 @@
     draggingBall: null,
     isPullingTable: false,
     isTouchAiming: false,
-    touchLastAng: 0,
+    touchDownX: 0,
+    touchDownY: 0,
+    touchPrevX: 0,
+    touchPrevY: 0,
+    touchDownTime: 0,
+    touchMovedDist: 0,
+    isRollingWheel: false,
+    wheelPrevX: 0,
+    wheelPrevTime: 0,
+    wheelOffsetPx: 0,
     fineAimTouch: false,
     pullAnchorX: 0,
     pullAnchorY: 0,
@@ -3955,6 +4097,10 @@
       state.lastAngleText = angStr;
       angleReadout.textContent = angStr;
     }
+    if (aimWheelTicks) {
+      const shiftPx = (state.aimAngle * 150).toFixed(1);
+      aimWheelTicks.style.backgroundPosition = `${shiftPx}px center, ${shiftPx}px bottom`;
+    }
   }
 
   // --- Main Simulation Loop (on-demand when idle; pauses completely when hidden to prevent background WebContentsView GPU flicker) ---
@@ -4132,18 +4278,16 @@
     }
 
     if (isTouch) {
-      // Touch / Apple Pencil on felt: smooth aiming without accidental firing
+      // Clutch / Ratchet Touch Aiming:
+      // - Never snaps or flips 180° on pointerdown (so grabbing cue shaft or multi-stroke ratcheting works seamlessly!)
+      // - Quick tap (< 10px & < 260ms) points directly at tapped object ball / pocket on pointerup.
       state.isTouchAiming = true;
-      const cue = getCueBall();
-      if (cue && !cue.pocketed) {
-        const ang = Math.atan2(w.y - cue.y, w.x - cue.x);
-        state.touchLastAng = ang;
-        const distFromCue = Math.hypot(w.x - cue.x, w.y - cue.y);
-        if (!state.fineAimTouch && !state.shiftDown && distFromCue > P.BALL_R * 1.8) {
-          state.aimAngle = ang;
-          requestRender();
-        }
-      }
+      state.touchDownX = e.clientX;
+      state.touchDownY = e.clientY;
+      state.touchPrevX = e.clientX;
+      state.touchPrevY = e.clientY;
+      state.touchDownTime = performance.now();
+      state.touchMovedDist = 0;
       canvas.setPointerCapture(e.pointerId);
       return;
     }
@@ -4174,17 +4318,40 @@
 
     if (state.isTouchAiming) {
       if (state.phase === 'aiming') {
-        const cue = getCueBall();
-        if (cue && !cue.pocketed) {
-          const dist = Math.hypot(w.x - cue.x, w.y - cue.y);
-          if (dist > P.BALL_R * 0.6) {
-            const curAng = Math.atan2(w.y - cue.y, w.x - cue.x);
-            let delta = curAng - state.touchLastAng;
-            while (delta > Math.PI) delta -= Math.PI * 2;
-            while (delta < -Math.PI) delta += Math.PI * 2;
-            state.touchLastAng = curAng;
-            const factor = (state.fineAimTouch || e.shiftKey || state.shiftDown) ? 0.16 : 1.0;
-            state.aimAngle += delta * factor;
+        const dx = e.clientX - state.touchPrevX;
+        const dy = e.clientY - state.touchPrevY;
+        state.touchPrevX = e.clientX;
+        state.touchPrevY = e.clientY;
+        state.touchMovedDist += Math.hypot(dx, dy);
+
+        if (state.touchMovedDist > 2.5) {
+          const cue = getCueBall();
+          if (cue && !cue.pocketed) {
+            const rect = canvas.getBoundingClientRect();
+            const cueCanvas = worldToCanvas(cue.x, cue.y);
+            const cueClientX = rect.left + cueCanvas.x / state.dpr;
+            const cueClientY = rect.top + cueCanvas.y / state.dpr;
+
+            const rx = e.clientX - cueClientX;
+            const ry = e.clientY - cueClientY;
+            const r = Math.hypot(rx, ry);
+
+            let dTheta = 0;
+            if (r >= 16) {
+              // Cross-product torque with clamped ergonomic lever radius [56px..104px]:
+              // - Prevents 180° whip near white ball
+              // - Keeps high rotational responsiveness even when white ball is pinned in far corner
+              // - Works naturally whether dragging in front of white ball OR swinging cue shaft behind it!
+              const dPerp = (rx * dy - ry * dx) / r;
+              const effR = Math.min(104, Math.max(56, r));
+              dTheta = dPerp / effR;
+            } else {
+              // Finger directly over white ball: horizontal swipe still rotates smoothly
+              dTheta = dx / 68;
+            }
+
+            const factor = (state.fineAimTouch || e.shiftKey || state.shiftDown) ? 0.18 : 1.0;
+            state.aimAngle += dTheta * factor;
             requestRender();
           }
         }
@@ -4236,6 +4403,16 @@
     }
     if (state.isTouchAiming) {
       state.isTouchAiming = false;
+      const elapsed = performance.now() - state.touchDownTime;
+      if (state.phase === 'aiming' && state.touchMovedDist < 9 && elapsed < 260 && !state.fineAimTouch) {
+        // Quick tap on target ball / pocket -> instant direct point-aim!
+        const w = canvasToWorld(e.clientX, e.clientY);
+        const cue = getCueBall();
+        if (cue && !cue.pocketed && Math.hypot(w.x - cue.x, w.y - cue.y) > P.BALL_R * 1.85) {
+          state.aimAngle = Math.atan2(w.y - cue.y, w.x - cue.x);
+          requestRender();
+        }
+      }
       return;
     }
     if (state.isPullingTable) {
@@ -4281,6 +4458,52 @@
   spinCanvas.addEventListener('pointercancel', () => { draggingSpin = false; });
   spinCanvas.addEventListener('dblclick', () => setSpin(0, 0));
   resetSpinBtn.addEventListener('click', () => setSpin(0, 0));
+
+  // 360° Infinite Knurled Aiming Wheel (velocity-adaptive dual-gear rotation + zero dead zones)
+  if (aimWheel) {
+    aimWheel.addEventListener('pointerdown', (e) => {
+      audio.ensure();
+      if (state.phase !== 'aiming') return;
+      state.isRollingWheel = true;
+      state.wheelPrevX = e.clientX;
+      state.wheelPrevTime = performance.now();
+      aimWheel.setPointerCapture(e.pointerId);
+    });
+
+    aimWheel.addEventListener('pointermove', (e) => {
+      if (!state.isRollingWheel || state.phase !== 'aiming') return;
+      const now = performance.now();
+      const dx = e.clientX - state.wheelPrevX;
+      const dt = Math.max(4, now - state.wheelPrevTime);
+      state.wheelPrevX = e.clientX;
+      state.wheelPrevTime = now;
+
+      let radPerPx;
+      if (state.fineAimTouch || e.shiftKey || state.shiftDown) {
+        radPerPx = 0.0014; // Sniper fine-aim (~0.08°/px)
+      } else {
+        // Velocity-adaptive gearing: slow roll = precision 0.14°/px, fast swipe = rapid 1.05°/px (180° in one flick!)
+        const speed = Math.abs(dx) / dt; // px/ms
+        const t = Math.max(0, Math.min(1, (speed - 0.18) / 1.25));
+        radPerPx = 0.0024 + t * t * 0.016;
+      }
+      state.aimAngle += dx * radPerPx;
+      requestRender();
+    });
+
+    const stopWheel = () => { state.isRollingWheel = false; };
+    aimWheel.addEventListener('pointerup', stopWheel);
+    aimWheel.addEventListener('pointercancel', stopWheel);
+  }
+
+  if (flipAimBtn) {
+    flipAimBtn.addEventListener('click', () => {
+      audio.ensure();
+      if (state.phase !== 'aiming') return;
+      state.aimAngle += Math.PI;
+      requestRender();
+    });
+  }
 
   // Dedicated Dock Spring Pull-Back Track (fires without touching table aim!)
   powerTrack.addEventListener('pointerdown', (e) => {
@@ -4425,7 +4648,16 @@
 
   document.addEventListener('touchstart', () => audio.ensure(), { once: true, passive: true });
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {});
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing && state.isBreakShot && state.phase === 'aiming') {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+    navigator.serviceWorker.register('../../sw.js', { scope: '../../', updateViaCache: 'none' })
+      .then((reg) => reg.update().catch(() => {}))
+      .catch(() => {});
   }
 
   // Initialize
