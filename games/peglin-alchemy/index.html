@@ -1,0 +1,5145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0D0A16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="掌上俱乐部">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="弹珠炼金术：手机竖屏单手优先的物理弹珠钉板与回合制魔物攻防肉鸽小游戏">
+<title>弹珠炼金术 · 秘法圣所肉鸽战棋</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230D0A16'/%3E%3Crect x='10' y='10' width='108' height='108' rx='22' fill='%23181326' stroke='%23F5B841' stroke-width='3.5'/%3E%3Ccircle cx='64' cy='30' r='11' fill='%2333D8F5'/%3E%3Ccircle cx='60' cy='26' r='3.5' fill='%23FFFFFF'/%3E%3Ccircle cx='38' cy='58' r='8.5' fill='%23F5B841'/%3E%3Ccircle cx='64' cy='62' r='7' fill='%2333D8F5'/%3E%3Ccircle cx='90' cy='58' r='8.5' fill='%23F2486B'/%3E%3Ccircle cx='48' cy='86' r='8.5' fill='%2317C992'/%3E%3Ccircle cx='80' cy='86' r='7' fill='%2333D8F5'/%3E%3Cpath d='M30 104 H98' stroke='%23F5B841' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-outer: #07050C;
+    --bg-cabinet: #0D0A16;
+    --bg-panel: #181326;
+    --bg-elevated: #231C36;
+    --bg-card: #1D162F;
+    --line-subtle: #2D2346;
+    --line-strong: #4C3B70;
+    --line-gold: rgba(245, 184, 65, 0.44);
+    --rim-spec: inset 0 1px 0 rgba(255, 235, 190, 0.16);
+    --text-primary: #F7F2E7;
+    --text-muted: #AEA3C8;
+    --accent-amber: #F5B841;
+    --accent-gold-light: #FFE394;
+    --accent-cyan: #33D8F5;
+    --accent-coral: #F2486B;
+    --accent-emerald: #17C992;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --text-lg: 1.25rem;
+    --text-base: 0.9375rem;
+    --text-sm: 0.8125rem;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background: radial-gradient(circle at 50% 18%, #19122B 0%, var(--bg-outer) 70%);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cabinet {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-width: 440px;
+    background: radial-gradient(120% 55% at 50% 0%, #1B1430 0%, var(--bg-cabinet) 58%, #090710 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (min-width: 500px) {
+    .cabinet {
+      height: min(95dvh, 890px);
+      border: 1px solid rgba(245, 184, 65, 0.36);
+      border-radius: 22px;
+      box-shadow:
+        var(--rim-spec),
+        inset 0 0 0 1px rgba(124, 92, 186, 0.18),
+        0 28px 72px rgba(0, 0, 0, 0.86),
+        0 0 46px rgba(112, 68, 192, 0.18);
+    }
+  }
+
+  .sanctum-grain {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 28;
+    mix-blend-mode: screen;
+  }
+
+  /* Top HUD */
+  .hud {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, #221B36 0%, var(--bg-panel) 100%);
+    border-bottom: 1px solid rgba(245, 184, 65, 0.24);
+    box-shadow: var(--rim-spec), 0 4px 14px rgba(0, 0, 0, 0.42);
+    gap: 6px;
+    z-index: 6;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .stat-block {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .stat-val {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: var(--text-primary);
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+
+  .stat-val.amber { color: var(--accent-amber); }
+  .stat-val.cyan { color: var(--accent-cyan); }
+  .stat-val.coral { color: var(--accent-coral); }
+  .stat-val.emerald { color: var(--accent-emerald); }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 9px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(180deg, #2B2243 0%, #1B152C 100%);
+    box-shadow: var(--rim-spec), 0 2px 6px rgba(0, 0, 0, 0.36);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+  }
+
+  .icon-btn:hover {
+    border-color: rgba(245, 184, 65, 0.55);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .icon-btn.active-toggle {
+    border-color: var(--accent-amber);
+    color: var(--accent-gold-light);
+    background: linear-gradient(180deg, rgba(245, 184, 65, 0.26) 0%, rgba(154, 98, 18, 0.22) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 238, 190, 0.32), 0 0 10px rgba(245, 184, 65, 0.18);
+  }
+
+  /* Relic Strip */
+  .relic-bar {
+    min-height: 33px;
+    padding: 4px 10px;
+    background: linear-gradient(180deg, rgba(22, 16, 36, 0.96) 0%, rgba(15, 11, 25, 0.96) 100%);
+    border-bottom: 1px solid rgba(245, 184, 65, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--text-sm);
+    z-index: 5;
+  }
+
+  .relic-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+
+  .relic-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .relic-item {
+    padding: 2px 9px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #2A2042 0%, #1B142C 100%);
+    border: 1px solid rgba(245, 184, 65, 0.42);
+    box-shadow: var(--rim-spec), 0 2px 5px rgba(0, 0, 0, 0.3);
+    color: var(--accent-gold-light);
+    font-size: 0.775rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 140ms ease, transform 120ms ease;
+  }
+
+  .relic-item:active {
+    transform: scale(0.95);
+    border-color: var(--accent-cyan);
+  }
+
+  .relic-empty {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .record-tag {
+    color: var(--accent-amber);
+    font-weight: 800;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: 0 0 10px rgba(245, 184, 65, 0.25);
+  }
+
+  /* Main Stage Canvas */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .stage-toast {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: linear-gradient(180deg, rgba(35, 27, 56, 0.96) 0%, rgba(21, 16, 35, 0.97) 100%);
+    border: 1px solid var(--accent-amber);
+    box-shadow: var(--rim-spec), 0 8px 22px rgba(0, 0, 0, 0.6), 0 0 14px rgba(245, 184, 65, 0.22);
+    color: var(--text-primary);
+    padding: 6px 14px;
+    border-radius: 9px;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    max-width: 92%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 12;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .stage-toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .settle-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 12px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--accent-amber);
+    background: linear-gradient(180deg, rgba(36, 27, 58, 0.95) 0%, rgba(18, 13, 29, 0.96) 100%);
+    box-shadow: var(--rim-spec), 0 4px 14px rgba(0, 0, 0, 0.55);
+    color: var(--accent-gold-light);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 10;
+    display: none;
+  }
+
+  .settle-btn.show {
+    display: inline-flex;
+  }
+
+  /* Bottom Orb Satchel Bar */
+  .satchel-bar {
+    padding: 7px 10px 8px;
+    background: linear-gradient(180deg, #211A35 0%, #151024 100%);
+    border-top: 1px solid rgba(245, 184, 65, 0.28);
+    box-shadow: var(--rim-spec), 0 -6px 18px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 6;
+  }
+
+  .satchel-slots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    padding: 1px 0;
+  }
+
+  .satchel-slots::-webkit-scrollbar {
+    display: none;
+  }
+
+  .orb-slot {
+    height: 35px;
+    padding: 0 11px 0 9px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(180deg, #2A2142 0%, #1B142C 100%);
+    box-shadow: var(--rim-spec), 0 2px 5px rgba(0, 0, 0, 0.34);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, background 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+  }
+
+  .orb-slot:active {
+    transform: scale(0.95);
+  }
+
+  .orb-slot.selected {
+    border-color: var(--accent-amber);
+    background: linear-gradient(180deg, rgba(245, 184, 65, 0.22) 0%, rgba(51, 216, 245, 0.14) 100%);
+    color: var(--accent-gold-light);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 195, 0.28),
+      0 0 12px rgba(245, 184, 65, 0.24);
+  }
+
+  .orb-slot.spent {
+    opacity: 0.4;
+    border-color: var(--line-subtle);
+    box-shadow: none;
+  }
+
+  .orb-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 235, 190, 0.55);
+    position: relative;
+  }
+
+  .satchel-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .orb-desc-line {
+    color: var(--text-muted);
+    font-size: 0.79rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cycle-pill {
+    color: var(--accent-emerald);
+    font-weight: 700;
+    font-size: 0.79rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Modal / Sheet Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(22, 16, 38, 0.84) 0%, rgba(7, 5, 12, 0.92) 100%);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px;
+    z-index: 20;
+    opacity: 1;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sheet {
+    position: relative;
+    width: 100%;
+    max-height: 91%;
+    overflow-y: auto;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(84, 56, 142, 0.24) 0%, transparent 62%),
+      linear-gradient(180deg, #211A36 0%, var(--bg-panel) 55%, #130E1F 100%);
+    border: 1px solid rgba(245, 184, 65, 0.45);
+    border-radius: 18px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 235, 190, 0.2),
+      inset 0 0 0 1px rgba(245, 184, 65, 0.08),
+      0 22px 54px rgba(0, 0, 0, 0.82);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    touch-action: pan-y;
+  }
+
+  .sheet-crest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--accent-amber);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    opacity: 0.9;
+  }
+
+  .sheet-crest::before,
+  .sheet-crest::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(245, 184, 65, 0.55), transparent);
+  }
+
+  .sheet h1, .sheet h2 {
+    font-size: 1.28rem;
+    line-height: 1.24;
+    letter-spacing: 0.01em;
+    color: var(--accent-gold-light);
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(245, 184, 65, 0.2);
+  }
+
+  .sheet p {
+    font-size: 0.9rem;
+    line-height: 1.52;
+    color: var(--text-muted);
+  }
+
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 11px 10px;
+    border-radius: 12px;
+    background: rgba(13, 10, 22, 0.55);
+    border: 1px solid rgba(245, 184, 65, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.08);
+    gap: 8px;
+    text-align: center;
+  }
+
+  /* Ornate Beveled Gold Primary Button */
+  .primary-btn {
+    position: relative;
+    width: 100%;
+    min-height: 47px;
+    padding: 11px 18px;
+    border-radius: 11px;
+    border: 1px solid #FFE69E;
+    background: linear-gradient(180deg, #FFE18A 0%, #F5B841 48%, #C48118 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 253, 240, 0.8),
+      inset 0 -2px 0 rgba(102, 58, 4, 0.6),
+      0 6px 20px rgba(245, 184, 65, 0.3);
+    color: #1B1003;
+    text-shadow: 0 1px 0 rgba(255, 240, 196, 0.45);
+    font-family: inherit;
+    font-size: var(--text-base);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease, box-shadow 140ms ease;
+  }
+
+  .primary-btn:hover {
+    filter: brightness(1.05);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 253, 240, 0.85),
+      inset 0 -2px 0 rgba(102, 58, 4, 0.6),
+      0 8px 24px rgba(245, 184, 65, 0.42);
+  }
+
+  .primary-btn:active {
+    transform: scale(0.98);
+  }
+
+  .secondary-action {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(180deg, #2A2142 0%, #1B152C 100%);
+    box-shadow: var(--rim-spec), 0 3px 8px rgba(0, 0, 0, 0.34);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-base);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease;
+  }
+
+  .secondary-action:hover {
+    border-color: rgba(245, 184, 65, 0.55);
+  }
+
+  .secondary-action:active {
+    transform: scale(0.98);
+  }
+
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Tarot / Grimoire 3-Choice Draft Cards */
+  .draft-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .draft-choice {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    text-align: left;
+    padding: 13px 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(245, 184, 65, 0.42);
+    background:
+      radial-gradient(90% 120% at 0% 50%, rgba(245, 184, 65, 0.08) 0%, transparent 65%),
+      linear-gradient(162deg, #281F40 0%, #1A142B 58%, #130E20 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 235, 190, 0.18),
+      inset 0 0 0 3px rgba(11, 8, 19, 0.52),
+      0 7px 18px rgba(0, 0, 0, 0.45);
+    color: var(--text-primary);
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .draft-choice:hover, .draft-choice:focus-visible {
+    border-color: var(--accent-amber);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 198, 0.28),
+      inset 0 0 0 3px rgba(11, 8, 19, 0.42),
+      0 10px 24px rgba(0, 0, 0, 0.55),
+      0 0 18px rgba(245, 184, 65, 0.22);
+    outline: none;
+  }
+
+  .draft-choice:active {
+    transform: scale(0.985);
+  }
+
+  .tarot-filigree {
+    position: absolute;
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    pointer-events: none;
+    opacity: 0.72;
+  }
+
+  .draft-glyph {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 45%, rgba(44, 34, 72, 0.95) 0%, rgba(16, 12, 27, 0.98) 100%);
+    border: 1px solid rgba(245, 184, 65, 0.52);
+    box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.22), 0 4px 12px rgba(0, 0, 0, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .draft-preview-canvas {
+    width: 44px;
+    height: 44px;
+    display: block;
+  }
+
+  .draft-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    z-index: 1;
+  }
+
+  .draft-arcana-tag {
+    font-size: 0.69rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--accent-amber);
+    text-transform: uppercase;
+  }
+
+  .draft-title {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .draft-desc {
+    font-size: 0.8rem;
+    line-height: 1.42;
+    color: var(--text-muted);
+  }
+
+  /* Peg Legend List in Menu */
+  .legend-box {
+    border-radius: 12px;
+    background: rgba(13, 10, 22, 0.52);
+    border: 1px solid rgba(245, 184, 65, 0.2);
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: 1.42;
+  }
+
+  .legend-badge {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    border: 1.5px solid #D9A13B;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 2px 6px rgba(0, 0, 0, 0.45);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #140B02;
+    flex-shrink: 0;
+  }
+
+  .legend-badge.energy {
+    background: radial-gradient(circle at 32% 30%, #DDFBFF 0%, #33D8F5 45%, #0D5C87 100%);
+  }
+
+  .legend-badge.crit {
+    background: radial-gradient(circle at 32% 30%, #FFFBE0 0%, #F5B841 48%, #9C5708 100%);
+  }
+
+  .legend-badge.bomb {
+    background: radial-gradient(circle at 32% 30%, #9E96B8 0%, #3D3552 50%, #171321 100%);
+    color: #FFD782;
+  }
+
+  .legend-badge.emerald {
+    background: radial-gradient(circle at 32% 30%, #DCFFF3 0%, #17C992 48%, #076347 100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+
+  /* iPad Portrait & Landscape Responsive Cabinet Adaptation */
+  @media (min-width: 680px) and (min-height: 900px) {
+    .cabinet {
+      max-width: 520px !important;
+      height: min(94dvh, 1020px) !important;
+    }
+  }
+  @media (min-width: 680px) and (max-height: 899px) {
+    .cabinet {
+      max-width: min(450px, 58dvh) !important;
+      height: 94dvh !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="cabinet" id="cabinet">
+  <svg class="sanctum-grain" aria-hidden="true" width="100%" height="100%">
+    <filter id="sanctumNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0.12"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#sanctumNoise)"/>
+  </svg>
+  <header class="hud">
+    <div class="hud-left">
+      <a href="../../index.html" class="icon-btn" style="text-decoration:none;">← 游戏盒</a>
+      <div class="hud-stats">
+        <div class="stat-block">
+          <span class="stat-label">层数</span>
+          <span class="stat-val cyan" id="hudFloor">1/10</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">生命</span>
+          <span class="stat-val coral" id="hudHp">75/75</span>
+        </div>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button type="button" class="icon-btn" id="btnSpeed" title="切换二倍速">1×</button>
+      <button type="button" class="icon-btn" id="btnSound" title="切换合成音效">音</button>
+      <button type="button" class="icon-btn" id="btnMenu" title="工坊菜单与重开">菜单</button>
+    </div>
+  </header>
+
+  <div class="relic-bar">
+    <div class="relic-list" id="relicList">
+      <span class="relic-empty">过关可抽取特殊弹珠与炼金遗物</span>
+    </div>
+    <span class="record-tag" id="hudBest">最高 1层</span>
+  </div>
+
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
+    <div class="stage-toast" id="stageToast"></div>
+    <button type="button" class="settle-btn" id="btnForceSettle">立即收珠结算</button>
+  </div>
+
+  <footer class="satchel-bar">
+    <div class="satchel-slots" id="satchelSlots"></div>
+    <div class="satchel-meta">
+      <span class="orb-desc-line" id="orbDescLine">点击上方弹珠可自由切换装填</span>
+      <span class="cycle-pill" id="orbCycleInfo">袋余 3/3</span>
+    </div>
+  </footer>
+
+  <!-- Start / Title Sheet -->
+  <section class="overlay" id="startOverlay">
+    <div class="sheet">
+      <div class="sheet-crest">✦ 秘法炼金圣所 ✦</div>
+      <h1>弹珠炼金术</h1>
+      <p>物理钉板蓄能 × 回合制魔物攻防。单手在画面拖拽瞄准抛物线与首次弹射角，松手发射秘法魔药珠，连携太阳暴击、铸铁炼金爆弹与翡翠符文护盾击退深渊魔物。</p>
+      <div class="summary-strip">
+        <div class="stat-block">
+          <span class="stat-label">最高层数</span>
+          <span class="stat-val cyan" id="titleBestFloor">1</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">最高单发</span>
+          <span class="stat-val amber" id="titleBestDmg">0</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">通关次数</span>
+          <span class="stat-val emerald" id="titleWins">0</span>
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button type="button" class="primary-btn" id="btnStartNew">✦ 开启炼金远征 ✦</button>
+        <button type="button" class="secondary-action" id="btnResumeSaved" style="display:none;">继续上次远征</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Choice Draft Sheet -->
+  <section class="overlay hidden" id="draftOverlay">
+    <div class="sheet">
+      <div class="sheet-crest">✦ 秘传魔导书 · 战利品 ✦</div>
+      <h2 id="draftHeading">第 1 层肃清 · 炼金战利品</h2>
+      <p id="draftSubtext">已休整恢复 6 点生命。请翻牌择一秘法魔珠或传世遗物：</p>
+      <div class="draft-list" id="draftList"></div>
+      <button type="button" class="secondary-action" id="btnSkipDraft">放弃造物 · 额外恢复 14 点生命</button>
+    </div>
+  </section>
+
+  <!-- Pause / Menu Sheet -->
+  <section class="overlay hidden" id="menuOverlay">
+    <div class="sheet">
+      <div class="sheet-crest">✦ 炼金圣所法典 ✦</div>
+      <h2>炼金工坊菜单</h2>
+      <div class="legend-box">
+        <div class="legend-row">
+          <span class="legend-badge energy">能</span>
+          <span>苍蓝魔晶钉：每次撞击累加当前魔珠的基础伤害。</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-badge crit">暴</span>
+          <span>日曜暴击晶：激活并叠乘整发伤害倍率（×2、×3 往上叠加）。</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-badge bomb">爆</span>
+          <span>铸铁炼金爆弹：首撞点燃火花引信，再撞引爆轰击全场魔物并掀起气浪。</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-badge emerald">盾</span>
+          <span>翡翠符文钉（盾/刷）：凝聚六角符文护盾，并重新唤醒已暗淡的钉阵。</span>
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button type="button" class="primary-btn" id="btnResumeGame">✦ 继续战斗 ✦</button>
+        <button type="button" class="secondary-action" id="btnRestartGame">重新开启新局</button>
+        <button type="button" class="secondary-action" id="btnBackTitle">返回标题界面</button>
+        <a href="../../index.html" class="secondary-action">返回街机大厅</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Run Result / Victory Sheet -->
+  <section class="overlay hidden" id="resultOverlay">
+    <div class="sheet">
+      <div class="sheet-crest">✦ 远征卷轴封存 ✦</div>
+      <h2 id="resultHeading">炼金远征结算</h2>
+      <p id="resultBody">本局记录已自动封存至炼金工坊。</p>
+      <div class="summary-strip">
+        <div class="stat-block">
+          <span class="stat-label">抵达层数</span>
+          <span class="stat-val cyan" id="resFloor">1</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">本局最高伤</span>
+          <span class="stat-val amber" id="resBestDmg">0</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">弹珠与遗物</span>
+          <span class="stat-val emerald" id="resGear">3 / 0</span>
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button type="button" class="primary-btn" id="btnResultPrimary">再来一局</button>
+        <button type="button" class="secondary-action" id="btnResultSecondary">返回标题界面</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // Conditional PWA manifest & Service Worker only under http/https (0 CORS errors on file://)
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = '../../manifest.webmanifest';
+    document.head.appendChild(manifestLink);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {});
+      });
+    }
+  }
+
+  const SAVE_KEY = 'arcade_peglin_v1';
+  const MAX_PARTICLES = 150;
+  const GRAVITY = 560;
+  const DEFAULT_RESTITUTION = 0.76;
+  const LAUNCH_SPEED = 478;
+  const prefersReducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  // Persistent Save State
+  function loadSave() {
+    const fallback = {
+      bestFloor: 1,
+      bestDamage: 0,
+      wins: 0,
+      soundOn: true,
+      savedRun: null
+    };
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return {
+        bestFloor: Math.max(1, Number(parsed.bestFloor) || 1),
+        bestDamage: Math.max(0, Number(parsed.bestDamage) || 0),
+        wins: Math.max(0, Number(parsed.wins) || 0),
+        soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
+        savedRun: parsed.savedRun && typeof parsed.savedRun === 'object' ? parsed.savedRun : null
+      };
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  const save = loadSave();
+
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (_) {}
+  }
+
+  // Web Audio API Pentatonic Synthesizer with Throttled Polyphony
+  const PENTATONIC_HZ = [
+    261.63, 293.66, 329.63, 392.00, 440.00,
+    523.25, 587.33, 659.25, 783.99, 880.00,
+    1046.50, 1174.66, 1318.51
+  ];
+
+  class PentatonicSynth {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.activeVoices = 0;
+      this.maxVoices = 8;
+      this.lastPegChimeAt = 0;
+    }
+
+    unlock() {
+      if (!save.soundOn) return;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.12;
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.72;
+        this.master.connect(comp);
+        comp.connect(this.ctx.destination);
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    tone(freq, dur, type = 'triangle', peak = 0.11, delay = 0, slideTo = 0) {
+      if (!save.soundOn) return;
+      this.unlock();
+      if (!this.ctx || !this.master || this.activeVoices >= this.maxVoices) return;
+
+      const t0 = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo > 0) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      }
+
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(peak, t0 + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      osc.connect(gain);
+      gain.connect(this.master);
+      this.activeVoices += 1;
+      osc.onended = () => {
+        this.activeVoices = Math.max(0, this.activeVoices - 1);
+      };
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+
+    pegHit(comboIdx, kind) {
+      if (!save.soundOn) return;
+      const now = performance.now();
+      if (kind === 'normal' && now - this.lastPegChimeAt < 28) return;
+      this.lastPegChimeAt = now;
+
+      const scaleIdx = Math.min(PENTATONIC_HZ.length - 1, comboIdx % PENTATONIC_HZ.length);
+      const baseFreq = PENTATONIC_HZ[scaleIdx];
+
+      if (kind === 'crit') {
+        this.tone(baseFreq * 1.25, 0.16, 'triangle', 0.12, 0);
+        this.tone(baseFreq * 1.5, 0.2, 'sine', 0.1, 0.035);
+      } else if (kind === 'shield' || kind === 'refresh') {
+        this.tone(392.0, 0.15, 'sine', 0.11, 0);
+        this.tone(523.25, 0.18, 'triangle', 0.1, 0.04);
+        this.tone(659.25, 0.2, 'sine', 0.09, 0.08);
+      } else if (kind === 'bomb_arm') {
+        this.tone(210, 0.11, 'sawtooth', 0.08, 0, 340);
+      } else {
+        this.tone(baseFreq, 0.11, 'sine', 0.095, 0);
+      }
+    }
+
+    bombBlast() {
+      if (!save.soundOn) return;
+      this.tone(155, 0.26, 'sawtooth', 0.16, 0, 42);
+      this.tone(96, 0.3, 'triangle', 0.15, 0.01, 34);
+    }
+
+    launch() {
+      this.tone(240, 0.12, 'triangle', 0.1, 0, 460);
+    }
+
+    attackHit(heavy = false) {
+      this.tone(heavy ? 140 : 220, heavy ? 0.22 : 0.15, 'sawtooth', 0.13, 0, 68);
+      this.tone(heavy ? 440 : 587.33, 0.1, 'triangle', 0.08, 0.01);
+    }
+
+    heroHurt() {
+      this.tone(165, 0.2, 'sawtooth', 0.12, 0, 72);
+    }
+
+    shieldBlock() {
+      this.tone(523.25, 0.12, 'triangle', 0.1, 0, 660);
+    }
+
+    netBounce() {
+      this.tone(329.63, 0.14, 'sine', 0.11, 0, 659.25);
+    }
+
+    victory() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        this.tone(f, 0.2, 'triangle', 0.1, i * 0.065);
+      });
+    }
+
+    defeat() {
+      [329.63, 293.66, 246.94, 196.0].forEach((f, i) => {
+        this.tone(f, 0.24, 'sawtooth', 0.09, i * 0.08);
+      });
+    }
+  }
+
+  const synth = new PentatonicSynth();
+
+  // Orb & Relic Catalogs
+  const ORB_CATALOG = {
+    stone: {
+      type: 'stone',
+      name: '基础石珠',
+      short: '石珠',
+      glyph: '石',
+      color: '#38BDF8',
+      baseDmg: 4,
+      radius: 7.2,
+      restitution: 0.76,
+      desc: '每颗钉 +4 伤 · 凝练重击最前排魔物'
+    },
+    pierce: {
+      type: 'pierce',
+      name: '穿刺飞刃珠',
+      short: '飞刃',
+      glyph: '刃',
+      color: '#22D3EE',
+      baseDmg: 3,
+      radius: 7.0,
+      restitution: 0.77,
+      desc: '每颗钉 +3 伤 · 贯穿直线击穿所有魔物'
+    },
+    fireball: {
+      type: 'fireball',
+      name: '溅射火球珠',
+      short: '火球',
+      glyph: '火',
+      color: '#F43F5E',
+      baseDmg: 3,
+      radius: 7.4,
+      restitution: 0.76,
+      desc: '每颗钉 +3 伤 · 主目标全额伤害并溅射全场 65%'
+    },
+    twin: {
+      type: 'twin',
+      name: '分裂双子珠',
+      short: '双子',
+      glyph: '双',
+      color: '#FFB020',
+      baseDmg: 3,
+      radius: 6.9,
+      restitution: 0.78,
+      desc: '首撞暴击或炸弹钉立即分裂为 2 颗弹珠同场蓄能'
+    },
+    vampire: {
+      type: 'vampire',
+      name: '吸血魂珠',
+      short: '魂珠',
+      glyph: '魂',
+      color: '#10B981',
+      baseDmg: 3,
+      radius: 7.2,
+      restitution: 0.76,
+      desc: '命中魔物汲取生命，回复实际伤害 22%（上限 16 点）'
+    },
+    hammer: {
+      type: 'hammer',
+      name: '黑洞重锤珠',
+      short: '重锤',
+      glyph: '锤',
+      color: '#A78BFA',
+      baseDmg: 5,
+      radius: 9.8,
+      restitution: 0.72,
+      desc: '巨型碰撞半径 · 高额基础伤并将首名魔物击退 1 格'
+    },
+    thunder: {
+      type: 'thunder',
+      name: '雷霆弹力珠',
+      short: '雷霆',
+      glyph: '雷',
+      color: '#FACC15',
+      baseDmg: 3,
+      radius: 7.2,
+      restitution: 0.85,
+      desc: '高弹跳力 · 命中后释放连锁闪电溅射其余魔物 75%'
+    }
+  };
+
+  const RELIC_CATALOG = {
+    auto_shield: {
+      id: 'auto_shield',
+      name: '秘银护符',
+      badge: '开局盾+8',
+      glyph: '盾',
+      color: '#10B981',
+      desc: '开局自动护盾 +8（每层开战立即获得 8 点护盾）'
+    },
+    instant_bomb: {
+      id: 'instant_bomb',
+      name: '烈性雷管',
+      badge: '炸弹秒爆',
+      glyph: '爆',
+      color: '#F43F5E',
+      desc: '炸弹钉一碰即爆，且炸弹全屏轰炸伤害提升 25%'
+    },
+    every7_bolt: {
+      id: 'every7_bolt',
+      name: '奥术导轨',
+      badge: '7钉直击',
+      glyph: '导',
+      color: '#22D3EE',
+      desc: '每撞 7 颗钉子直击首名敌人，发射一枚瞬发奥术飞弹'
+    },
+    bottom_net: {
+      id: 'bottom_net',
+      name: '以太弹跳网',
+      badge: '底网弹回',
+      glyph: '网',
+      color: '#10B981',
+      desc: '底部弹跳网弹回一次（每回合首次落底自动弹回钉板）'
+    },
+    crit_prism: {
+      id: 'crit_prism',
+      name: '聚光暴击镜',
+      badge: '暴击+1倍',
+      glyph: '镜',
+      color: '#FFB020',
+      desc: '触发暴击钉时，本发总暴击倍率额外 +1（×2 变 ×3）'
+    },
+    emerald_core: {
+      id: 'emerald_core',
+      name: '翡翠增幅核',
+      badge: '盾钉强化',
+      glyph: '翡',
+      color: '#10B981',
+      desc: '撞击盾/刷钉获得的护盾提升至 +10，并额外点亮 1 颗暴击钉'
+    },
+    vital_crucible: {
+      id: 'vital_crucible',
+      name: '生命坩埚',
+      badge: '血上限+20',
+      glyph: '命',
+      color: '#F43F5E',
+      desc: '英雄最大生命值永久 +20，并立即恢复 20 点生命'
+    }
+  };
+
+  function makeOrbInstance(type, bonusDmg = 0) {
+    const tpl = ORB_CATALOG[type] || ORB_CATALOG.stone;
+    return {
+      uid: Math.random().toString(36).slice(2, 9),
+      type: tpl.type,
+      name: tpl.name,
+      short: tpl.short,
+      glyph: tpl.glyph,
+      color: tpl.color,
+      baseDmg: tpl.baseDmg + bonusDmg,
+      radius: tpl.radius,
+      restitution: tpl.restitution,
+      used: false
+    };
+  }
+
+  function describeOrb(orb) {
+    const tpl = ORB_CATALOG[orb.type] || ORB_CATALOG.stone;
+    const basePart = `每钉 +${orb.baseDmg} 伤`;
+    const tail = tpl.desc.includes('·') ? tpl.desc.split('·')[1].trim() : tpl.desc;
+    return `${orb.name}：${basePart} · ${tail}`;
+  }
+
+  // Floor Enemy Spawner (Floors 1..10 + Endless 11+)
+  function spawnFloorEnemies(floor) {
+    const scale = 1 + Math.max(0, floor - 1) * 0.19 + Math.max(0, floor - 10) * 0.16;
+    const list = [];
+
+    if (floor === 5) {
+      // Mid-Boss Floor 5
+      list.push({
+        id: 'e1',
+        kind: 'golem',
+        name: '护卫铜偶',
+        hp: Math.round(52 * scale * 0.72),
+        maxHp: Math.round(52 * scale * 0.72),
+        atk: 8,
+        slot: 1,
+        visualSlot: 1,
+        isBoss: false,
+        color: '#22D3EE',
+        hurtFlash: 0,
+        lunge: 0
+      });
+      list.push({
+        id: 'boss5',
+        kind: 'boss_colossus',
+        name: '熔炉巨像·阿佐特',
+        hp: Math.round(215),
+        maxHp: Math.round(215),
+        atk: 15,
+        slot: 3,
+        visualSlot: 3,
+        isBoss: true,
+        color: '#FFB020',
+        hurtFlash: 0,
+        lunge: 0
+      });
+      return list;
+    }
+
+    if (floor === 10 || (floor > 10 && floor % 5 === 0)) {
+      // Final / Endless Milestone Boss
+      const bossHp = floor === 10 ? 390 : Math.round(390 * (1 + (floor - 10) * 0.28));
+      const bossAtk = floor === 10 ? 19 : Math.round(19 + (floor - 10) * 2.2);
+      list.push({
+        id: 'e_guard',
+        kind: 'wraith',
+        name: '虚空侍从',
+        hp: Math.round(78 + Math.max(0, floor - 10) * 22),
+        maxHp: Math.round(78 + Math.max(0, floor - 10) * 22),
+        atk: Math.round(10 + Math.max(0, floor - 10) * 1.5),
+        slot: 1,
+        visualSlot: 1,
+        isBoss: false,
+        color: '#F43F5E',
+        hurtFlash: 0,
+        lunge: 0
+      });
+      list.push({
+        id: 'boss10',
+        kind: 'boss_core',
+        name: floor === 10 ? '贤者核卫·赫尔墨斯' : `深渊核卫·${floor}阶`,
+        hp: bossHp,
+        maxHp: bossHp,
+        atk: bossAtk,
+        slot: 3,
+        visualSlot: 3,
+        isBoss: true,
+        color: '#F43F5E',
+        hurtFlash: 0,
+        lunge: 0
+      });
+      return list;
+    }
+
+    // Standard & Elite Floors
+    const archetypes = [
+      { kind: 'slime', name: '锈铁软泥', baseHp: 28, baseAtk: 6, color: '#10B981' },
+      { kind: 'bat', name: '晶簇魔蝠', baseHp: 24, baseAtk: 7, color: '#22D3EE' },
+      { kind: 'golem', name: '重甲魔偶', baseHp: 44, baseAtk: 9, color: '#FFB020' },
+      { kind: 'wraith', name: '硫磺咒灵', baseHp: 36, baseAtk: 10, color: '#F43F5E' }
+    ];
+
+    const count = floor === 1 ? 2 : (floor <= 3 ? 2 + (floor % 2) : 3);
+    const slots = count === 2 ? [2, 3] : [1, 2, 3];
+
+    for (let i = 0; i < count; i++) {
+      const poolIdx = (floor + i * 2) % archetypes.length;
+      const arch = archetypes[floor === 1 ? i % 2 : poolIdx];
+      const hp = Math.round(arch.baseHp * scale * (i === count - 1 ? 1.12 : 0.96));
+      const atk = Math.max(5, Math.round(arch.baseAtk * (1 + Math.max(0, floor - 1) * 0.12)));
+      list.push({
+        id: `f${floor}_e${i}`,
+        kind: arch.kind,
+        name: arch.name,
+        hp,
+        maxHp: hp,
+        atk,
+        slot: slots[i],
+        visualSlot: slots[i],
+        isBoss: false,
+        color: arch.color,
+        hurtFlash: 0,
+        lunge: 0
+      });
+    }
+    return list;
+  }
+
+  // 6 Varied Pegboard Formations (~52 Pegs each, normalized nx/ny in [0..1])
+  function buildFormationCoords(patternIdx) {
+    const pts = [];
+    const kind = patternIdx % 6;
+
+    if (kind === 0) {
+      // 0: Alchemy Honeycomb (8/7/8/7/8/7/7 = 52)
+      const rowCounts = [8, 7, 8, 7, 8, 7, 7];
+      for (let r = 0; r < rowCounts.length; r++) {
+        const cCount = rowCounts[r];
+        const ny = r / (rowCounts.length - 1);
+        const margin = cCount === 8 ? 0.03 : 0.095;
+        for (let c = 0; c < cCount; c++) {
+          const nx = margin + (c / Math.max(1, cCount - 1)) * (1 - margin * 2);
+          pts.push({ nx, ny, row: r });
+        }
+      }
+    } else if (kind === 1) {
+      // 1: Twin Astrolabe Rings + Side Pillars (8 + 16 + 16 + 12 = 52)
+      const cx = 0.5;
+      const cy = 0.48;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.2;
+        pts.push({ nx: cx + Math.cos(a) * 0.15, ny: cy + Math.sin(a) * 0.14, row: 2 });
+      }
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        pts.push({ nx: cx + Math.cos(a) * 0.31, ny: cy + Math.sin(a) * 0.28, row: 3 });
+      }
+      for (let i = 0; i < 8; i++) {
+        const nx = 0.12 + (i / 7) * 0.76;
+        pts.push({ nx, ny: 0.05 + Math.sin((i / 7) * Math.PI) * 0.05, row: 0 });
+      }
+      for (let i = 0; i < 8; i++) {
+        const nx = 0.1 + (i / 7) * 0.8;
+        pts.push({ nx, ny: 0.93 - Math.sin((i / 7) * Math.PI) * 0.05, row: 6 });
+      }
+      for (let r = 0; r < 6; r++) {
+        const ny = 0.14 + (r / 5) * 0.68;
+        pts.push({ nx: 0.035, ny, row: r });
+        pts.push({ nx: 0.965, ny, row: r });
+      }
+    } else if (kind === 2) {
+      // 2: Diamond Crucible + Wing Chevrons (52 pegs)
+      const diamondRows = [4, 6, 8, 9, 9, 8, 5, 3];
+      for (let r = 0; r < diamondRows.length; r++) {
+        const n = diamondRows[r];
+        const ny = r / (diamondRows.length - 1);
+        const span = 0.18 + (n / 9) * 0.76;
+        const left = 0.5 - span / 2;
+        for (let c = 0; c < n; c++) {
+          const nx = n === 1 ? 0.5 : left + (c / (n - 1)) * span;
+          pts.push({ nx, ny, row: r });
+        }
+      }
+    } else if (kind === 3) {
+      // 3: Hourglass Funnel (9 + 8 + 6 + 5 + 6 + 9 + 9 = 52)
+      const counts = [9, 8, 6, 5, 6, 9, 9];
+      for (let r = 0; r < counts.length; r++) {
+        const n = counts[r];
+        const ny = r / (counts.length - 1);
+        const span = 0.34 + (n / 9) * 0.62;
+        const left = 0.5 - span / 2;
+        for (let c = 0; c < n; c++) {
+          pts.push({ nx: left + (c / (n - 1)) * span, ny, row: r });
+        }
+      }
+    } else if (kind === 4) {
+      // 4: Twin Alchemy Towers + Central Spine (20 + 20 + 12 = 52)
+      for (let side = 0; side < 2; side++) {
+        const baseCx = side === 0 ? 0.22 : 0.78;
+        for (let r = 0; r < 5; r++) {
+          const ny = 0.08 + (r / 4) * 0.82;
+          for (let c = 0; c < 4; c++) {
+            const offset = ((r % 2) * 0.03) - 0.015;
+            const nx = baseCx - 0.15 + (c / 3) * 0.3 + offset;
+            pts.push({ nx: Math.max(0.03, Math.min(0.97, nx)), ny, row: r });
+          }
+        }
+      }
+      for (let r = 0; r < 6; r++) {
+        const ny = 0.04 + (r / 5) * 0.92;
+        pts.push({ nx: 0.455, ny, row: r });
+        pts.push({ nx: 0.545, ny: Math.min(0.98, ny + 0.04), row: r });
+      }
+    } else {
+      // 5: Oscillating Gear Lattice (8/7/8/7/8/7/7 = 52 with moving rows)
+      const rowCounts = [8, 7, 8, 7, 8, 7, 7];
+      for (let r = 0; r < rowCounts.length; r++) {
+        const cCount = rowCounts[r];
+        const ny = r / (rowCounts.length - 1);
+        const margin = cCount === 8 ? 0.055 : 0.11;
+        for (let c = 0; c < cCount; c++) {
+          const nx = margin + (c / (cCount - 1)) * (1 - margin * 2);
+          pts.push({ nx, ny, row: r, osc: r % 2 === 1 ? 1 : -1 });
+        }
+      }
+    }
+
+    return pts;
+  }
+
+  function generatePegboard(floor, relics = []) {
+    const coords = buildFormationCoords((floor - 1) % 6);
+    const hasInstantBomb = relics.includes('instant_bomb');
+    const pegs = coords.map((pt, idx) => ({
+      id: idx,
+      baseNx: pt.nx,
+      nx: pt.nx,
+      ny: pt.ny,
+      row: pt.row || 0,
+      osc: pt.osc || 0,
+      x: 0,
+      y: 0,
+      r: 5.8,
+      kind: 'normal',
+      label: '',
+      state: 'active',
+      hp: 1,
+      maxHp: 1,
+      pulse: 0
+    }));
+
+    // Deterministic shuffled indices excluding top middle nozzle clearance if needed
+    const indices = pegs.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = indices[i];
+      indices[i] = indices[j];
+      indices[j] = tmp;
+    }
+
+    const critCount = 4;
+    const bombCount = (floor === 5 || floor % 5 === 0) ? 5 : 4;
+    const emeraldCount = 4;
+
+    let cursor = 0;
+    const assignSpecial = (count, kindFn, minNy = 0.08) => {
+      let placed = 0;
+      while (placed < count && cursor < indices.length) {
+        const idx = indices[cursor++];
+        const p = pegs[idx];
+        if (p.ny < minNy) continue;
+        const spec = kindFn(placed);
+        p.kind = spec.kind;
+        p.label = spec.label;
+        p.r = 8.6;
+        p.hp = spec.hp;
+        p.maxHp = spec.hp;
+        placed++;
+      }
+    };
+
+    const bombHp = hasInstantBomb ? 1 : 2;
+    assignSpecial(critCount, () => ({ kind: 'crit', label: '暴', hp: 1 }), 0.06);
+    assignSpecial(bombCount, () => ({ kind: 'bomb', label: '爆', hp: bombHp }), 0.14);
+    assignSpecial(emeraldCount, (k) => ({
+      kind: k % 2 === 0 ? 'shield' : 'refresh',
+      label: k % 2 === 0 ? '盾' : '刷',
+      hp: 1
+    }), 0.1);
+
+    return pegs;
+  }
+
+  // DOM References
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const stageToast = document.getElementById('stageToast');
+  const btnForceSettle = document.getElementById('btnForceSettle');
+
+  const hudFloor = document.getElementById('hudFloor');
+  const hudHp = document.getElementById('hudHp');
+  const hudBest = document.getElementById('hudBest');
+  const btnSpeed = document.getElementById('btnSpeed');
+  const btnSound = document.getElementById('btnSound');
+  const btnMenu = document.getElementById('btnMenu');
+  const relicListEl = document.getElementById('relicList');
+
+  const satchelSlotsEl = document.getElementById('satchelSlots');
+  const orbDescLineEl = document.getElementById('orbDescLine');
+  const orbCycleInfoEl = document.getElementById('orbCycleInfo');
+
+  const startOverlay = document.getElementById('startOverlay');
+  const draftOverlay = document.getElementById('draftOverlay');
+  const menuOverlay = document.getElementById('menuOverlay');
+  const resultOverlay = document.getElementById('resultOverlay');
+
+  // Virtual Stage Geometry (isotropic scaling, DPR capped at <= 2)
+  let VW = 390;
+  let VH = 610;
+  let dpr = 1;
+  let scaleX = 1;
+  let scaleY = 1;
+
+  // Ambient Drifting Golden Mana Motes in Top Battle Diorama (fixed pool, 0 GC)
+  const dioramaMotes = Array.from({ length: 16 }, (_, idx) => ({
+    nx: ((idx * 0.618034) % 1),
+    ny: 0.12 + ((idx * 0.37) % 0.78),
+    spdY: 0.045 + (idx % 5) * 0.014,
+    ampX: 0.012 + (idx % 4) * 0.005,
+    phase: idx * 1.37,
+    size: 1.1 + (idx % 3) * 0.55,
+    gold: idx % 3 !== 0
+  }));
+
+  // Offscreen Cached 3D Shaded Gem/Brass Pegs & Swirling Glass Potion Orbs
+  const spriteCache = {
+    dpr: 0,
+    pegs: {},
+    orbs: {}
+  };
+
+  function createOffscreenSprite(logicalSize, targetDpr) {
+    const c = document.createElement('canvas');
+    const px = Math.max(16, Math.round(logicalSize * targetDpr));
+    c.width = px;
+    c.height = px;
+    const g = c.getContext('2d');
+    g.scale(px / logicalSize, px / logicalSize);
+    return { canvas: c, ctx: g, size: logicalSize, half: logicalSize * 0.5 };
+  }
+
+  function paintBrassRim(g, cx, cy, outerR, innerR) {
+    const rimGrad = g.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR);
+    rimGrad.addColorStop(0, '#FFF1B8');
+    rimGrad.addColorStop(0.38, '#E6A83A');
+    rimGrad.addColorStop(0.72, '#8F5D14');
+    rimGrad.addColorStop(1, '#4A2D05');
+    g.fillStyle = rimGrad;
+    g.beginPath();
+    g.arc(cx, cy, outerR, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = '#0D0917';
+    g.beginPath();
+    g.arc(cx, cy, innerR + 0.35, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  function paintSpecularGlint(g, cx, cy, r, intensity = 0.92) {
+    g.save();
+    g.translate(cx - r * 0.34, cy - r * 0.34);
+    g.rotate(-Math.PI * 0.24);
+    g.fillStyle = `rgba(255, 255, 255, ${intensity})`;
+    g.beginPath();
+    g.ellipse(0, 0, r * 0.28, r * 0.16, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    g.fillStyle = `rgba(255, 255, 255, ${Math.min(1, intensity * 0.65)})`;
+    g.beginPath();
+    g.arc(cx - r * 0.14, cy - r * 0.52, Math.max(0.7, r * 0.09), 0, Math.PI * 2);
+    g.fill();
+  }
+
+  function buildPegSprites(targetDpr) {
+    const pegs = {};
+
+    // 1. Energy Peg: Faceted Azure Mana Crystal (base r = 5.8)
+    {
+      const sp = createOffscreenSprite(28, targetDpr);
+      const { ctx: g, half: c } = sp;
+      const r = 5.8;
+
+      const aura = g.createRadialGradient(c, c, r * 0.4, c, c, r + 6.5);
+      aura.addColorStop(0, 'rgba(51, 216, 245, 0.42)');
+      aura.addColorStop(0.6, 'rgba(34, 165, 235, 0.16)');
+      aura.addColorStop(1, 'rgba(51, 216, 245, 0)');
+      g.fillStyle = aura;
+      g.beginPath();
+      g.arc(c, c, r + 6.5, 0, Math.PI * 2);
+      g.fill();
+
+      paintBrassRim(g, c, c, r + 1.05, r - 0.15);
+
+      const gem = g.createRadialGradient(c - r * 0.34, c - r * 0.34, r * 0.1, c, c, r);
+      gem.addColorStop(0, '#EAFFFF');
+      gem.addColorStop(0.32, '#47E3FF');
+      gem.addColorStop(0.72, '#0E72A6');
+      gem.addColorStop(1, '#062642');
+      g.fillStyle = gem;
+      g.beginPath();
+      g.arc(c, c, r - 0.15, 0, Math.PI * 2);
+      g.fill();
+
+      // Faceted hexagonal crystal cuts
+      g.strokeStyle = 'rgba(215, 252, 255, 0.44)';
+      g.lineWidth = 0.65;
+      g.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 - Math.PI * 0.5;
+        const px = c + Math.cos(a) * (r * 0.62);
+        const py = c + Math.sin(a) * (r * 0.62);
+        if (i === 0) g.moveTo(px, py);
+        else g.lineTo(px, py);
+      }
+      g.closePath();
+      g.stroke();
+
+      paintSpecularGlint(g, c, c, r, 0.94);
+      pegs.normal = sp;
+    }
+
+    // 2. Crit Peg: Radiant Golden Sun-Gem ('暴', base r = 8.6)
+    {
+      const sp = createOffscreenSprite(40, targetDpr);
+      const { ctx: g, half: c } = sp;
+      const r = 8.6;
+
+      const aura = g.createRadialGradient(c, c, r * 0.4, c, c, r + 9.5);
+      aura.addColorStop(0, 'rgba(255, 208, 88, 0.54)');
+      aura.addColorStop(0.55, 'rgba(245, 162, 32, 0.2)');
+      aura.addColorStop(1, 'rgba(245, 184, 65, 0)');
+      g.fillStyle = aura;
+      g.beginPath();
+      g.arc(c, c, r + 9.5, 0, Math.PI * 2);
+      g.fill();
+
+      // Sun-ray crown bezel spikes
+      g.fillStyle = '#F5B841';
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(c + Math.cos(a) * (r + 2.5), c + Math.sin(a) * (r + 2.5));
+        g.lineTo(c + Math.cos(a - 0.18) * (r + 0.4), c + Math.sin(a - 0.18) * (r + 0.4));
+        g.lineTo(c + Math.cos(a + 0.18) * (r + 0.4), c + Math.sin(a + 0.18) * (r + 0.4));
+        g.closePath();
+        g.fill();
+      }
+
+      paintBrassRim(g, c, c, r + 1.15, r - 0.2);
+
+      const sun = g.createRadialGradient(c - r * 0.32, c - r * 0.34, r * 0.12, c, c, r);
+      sun.addColorStop(0, '#FFFDF0');
+      sun.addColorStop(0.32, '#FFE072');
+      sun.addColorStop(0.72, '#E89212');
+      sun.addColorStop(1, '#753703');
+      g.fillStyle = sun;
+      g.beginPath();
+      g.arc(c, c, r - 0.2, 0, Math.PI * 2);
+      g.fill();
+
+      g.strokeStyle = 'rgba(255, 250, 215, 0.42)';
+      g.lineWidth = 0.7;
+      g.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const px = c + Math.cos(a) * (r * 0.68);
+        const py = c + Math.sin(a) * (r * 0.68);
+        if (i === 0) g.moveTo(px, py);
+        else g.lineTo(px, py);
+      }
+      g.closePath();
+      g.stroke();
+
+      paintSpecularGlint(g, c, c, r, 0.95);
+
+      g.font = '900 10px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.strokeStyle = 'rgba(255, 246, 198, 0.7)';
+      g.lineWidth = 1.6;
+      g.strokeText('暴', c, c + 0.6);
+      g.fillStyle = '#241002';
+      g.fillText('暴', c, c + 0.6);
+      pegs.crit = sp;
+    }
+
+    // 3. Bomb Pegs: Cast-Iron Alchemical Bomb ('爆', idle & armed, base r = 8.6)
+    ['idle', 'armed'].forEach((mode) => {
+      const armed = mode === 'armed';
+      const sp = createOffscreenSprite(44, targetDpr);
+      const { ctx: g, half: c } = sp;
+      const r = 8.6;
+
+      const aura = g.createRadialGradient(c, c, r * 0.4, c, c, r + 10);
+      aura.addColorStop(0, armed ? 'rgba(242, 72, 107, 0.56)' : 'rgba(242, 72, 107, 0.24)');
+      aura.addColorStop(0.6, armed ? 'rgba(245, 184, 65, 0.22)' : 'rgba(242, 72, 107, 0.08)');
+      aura.addColorStop(1, 'rgba(242, 72, 107, 0)');
+      g.fillStyle = aura;
+      g.beginPath();
+      g.arc(c, c, r + 10, 0, Math.PI * 2);
+      g.fill();
+
+      // Braided fuse cord & tilted brass fuse neck at upper-right
+      g.strokeStyle = armed ? '#F5B841' : '#9B8262';
+      g.lineWidth = 1.7;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(c + 5.1, c - 5.3);
+      g.quadraticCurveTo(c + 7.2, c - 9.4, c + 8.4, c - 8.8);
+      g.stroke();
+
+      g.save();
+      g.translate(c + 5.2, c - 5.4);
+      g.rotate(Math.PI * 0.24);
+      g.fillStyle = '#D99F38';
+      g.strokeStyle = '#4F3408';
+      g.lineWidth = 0.8;
+      g.fillRect(-2.4, -2.1, 4.8, 3.2);
+      g.strokeRect(-2.4, -2.1, 4.8, 3.2);
+      g.restore();
+
+      paintBrassRim(g, c, c, r + 0.95, r - 0.2);
+
+      // Cast-iron 3D sphere
+      const iron = g.createRadialGradient(c - r * 0.34, c - r * 0.34, r * 0.1, c, c, r);
+      iron.addColorStop(0, '#9E96B8');
+      iron.addColorStop(0.34, '#473E5E');
+      iron.addColorStop(0.75, '#1D1729');
+      iron.addColorStop(1, '#0B0812');
+      g.fillStyle = iron;
+      g.beginPath();
+      g.arc(c, c, r - 0.2, 0, Math.PI * 2);
+      g.fill();
+
+      // Glowing alchemical magma core ring
+      g.strokeStyle = armed ? '#FF8DA3' : 'rgba(242, 72, 107, 0.72)';
+      g.lineWidth = armed ? 1.5 : 1.05;
+      g.beginPath();
+      g.arc(c, c, r * 0.68, 0, Math.PI * 2);
+      g.stroke();
+
+      paintSpecularGlint(g, c, c, r, 0.76);
+
+      g.font = '900 9.8px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.strokeStyle = '#0A0712';
+      g.lineWidth = 2.0;
+      g.strokeText('爆', c, c + 0.7);
+      g.fillStyle = armed ? '#FFE18A' : '#FF8FA4';
+      g.fillText('爆', c, c + 0.7);
+
+      pegs[armed ? 'bomb_armed' : 'bomb_idle'] = sp;
+    });
+
+    // 4. Emerald Shield / Refresh Rune Pegs ('盾' & '刷', base r = 8.6)
+    [['shield', '盾'], ['refresh', '刷']].forEach(([key, glyph]) => {
+      const sp = createOffscreenSprite(40, targetDpr);
+      const { ctx: g, half: c } = sp;
+      const r = 8.6;
+
+      const aura = g.createRadialGradient(c, c, r * 0.4, c, c, r + 9.2);
+      aura.addColorStop(0, 'rgba(23, 201, 146, 0.5)');
+      aura.addColorStop(0.58, 'rgba(23, 201, 146, 0.18)');
+      aura.addColorStop(1, 'rgba(23, 201, 146, 0)');
+      g.fillStyle = aura;
+      g.beginPath();
+      g.arc(c, c, r + 9.2, 0, Math.PI * 2);
+      g.fill();
+
+      // 4 cardinal brass filigree pips
+      g.fillStyle = '#F5B841';
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        g.beginPath();
+        g.arc(c + Math.cos(a) * (r + 1.3), c + Math.sin(a) * (r + 1.3), 1.4, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      paintBrassRim(g, c, c, r + 1.05, r - 0.2);
+
+      const jade = g.createRadialGradient(c - r * 0.34, c - r * 0.34, r * 0.12, c, c, r);
+      jade.addColorStop(0, '#EAFFF7');
+      jade.addColorStop(0.32, '#34ECAE');
+      jade.addColorStop(0.72, '#0B8E65');
+      jade.addColorStop(1, '#043626');
+      g.fillStyle = jade;
+      g.beginPath();
+      g.arc(c, c, r - 0.2, 0, Math.PI * 2);
+      g.fill();
+
+      // Inscribed diamond rune
+      g.strokeStyle = 'rgba(220, 255, 242, 0.42)';
+      g.lineWidth = 0.75;
+      g.beginPath();
+      g.moveTo(c, c - r * 0.72);
+      g.lineTo(c + r * 0.72, c);
+      g.lineTo(c, c + r * 0.72);
+      g.lineTo(c - r * 0.72, c);
+      g.closePath();
+      g.stroke();
+
+      paintSpecularGlint(g, c, c, r, 0.92);
+
+      g.font = '900 9.8px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.strokeStyle = 'rgba(210, 255, 238, 0.65)';
+      g.lineWidth = 1.5;
+      g.strokeText(glyph, c, c + 0.6);
+      g.fillStyle = '#032016';
+      g.fillText(glyph, c, c + 0.6);
+
+      pegs[key] = sp;
+    });
+
+    // 5. Recessed Spent Sockets
+    [['spent', 'rgba(174, 163, 200, 0.26)'], ['spent_emerald', 'rgba(23, 201, 146, 0.36)']].forEach(([key, rimCol]) => {
+      const sp = createOffscreenSprite(22, targetDpr);
+      const { ctx: g, half: c } = sp;
+      g.fillStyle = 'rgba(8, 6, 15, 0.72)';
+      g.beginPath();
+      g.arc(c, c, 4.6, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = rimCol;
+      g.lineWidth = 1.1;
+      g.stroke();
+      pegs[key] = sp;
+    });
+
+    return pegs;
+  }
+
+  function buildOrbSprites(targetDpr) {
+    const orbs = {};
+    const specs = {
+      stone: { c1: '#E0FAFF', c2: '#38BDF8', c3: '#0C4A6E', glow: 'rgba(56, 189, 248, 0.45)' },
+      pierce: { c1: '#E6FFFF', c2: '#33D8F5', c3: '#0E5E78', glow: 'rgba(51, 216, 245, 0.48)' },
+      fireball: { c1: '#FFF3C4', c2: '#F2486B', c3: '#6E1027', glow: 'rgba(242, 72, 107, 0.52)' },
+      twin: { c1: '#FFF4C2', c2: '#F5B841', c3: '#0F6280', glow: 'rgba(245, 184, 65, 0.5)' },
+      vampire: { c1: '#D8FFF0', c2: '#17C992', c3: '#4C0D26', glow: 'rgba(23, 201, 146, 0.5)' },
+      hammer: { c1: '#F3E8FF', c2: '#A78BFA', c3: '#26104D', glow: 'rgba(167, 139, 250, 0.52)' },
+      thunder: { c1: '#FFFBEB', c2: '#FACC15', c3: '#422805', glow: 'rgba(250, 204, 21, 0.54)' }
+    };
+
+    Object.keys(specs).forEach((type) => {
+      const s = specs[type];
+      const sp = createOffscreenSprite(44, targetDpr);
+      const { ctx: g } = sp;
+      const cx = 22;
+      const cy = 22.8;
+      const r = 11.2;
+
+      // Outer magic halo
+      const halo = g.createRadialGradient(cx, cy, r * 0.4, cx, cy, r + 9.2);
+      halo.addColorStop(0, s.glow);
+      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = halo;
+      g.beginPath();
+      g.arc(cx, cy, r + 9.2, 0, Math.PI * 2);
+      g.fill();
+
+      // Miniature burnished gold potion flask stopper at top pole
+      g.fillStyle = '#D99E34';
+      g.strokeStyle = '#5E3D07';
+      g.lineWidth = 0.8;
+      g.beginPath();
+      g.rect(cx - 3.3, cy - r - 2.2, 6.6, 2.8);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#FFE394';
+      g.fillRect(cx - 4.1, cy - r - 2.6, 8.2, 1.2);
+
+      // Clipped glass sphere interior with swirling liquid / fire / lightning
+      g.save();
+      g.beginPath();
+      g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.clip();
+
+      // Deep tinted glass background
+      const back = g.createRadialGradient(cx, cy - r * 0.2, r * 0.1, cx, cy, r);
+      back.addColorStop(0, '#22183A');
+      back.addColorStop(1, '#090612');
+      g.fillStyle = back;
+      g.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      // Swirling potion liquid meniscus fill
+      const liq = g.createRadialGradient(cx - r * 0.25, cy + r * 0.15, r * 0.1, cx, cy + r * 0.1, r * 1.05);
+      liq.addColorStop(0, s.c1);
+      liq.addColorStop(0.45, s.c2);
+      liq.addColorStop(1, s.c3);
+      g.fillStyle = liq;
+      g.beginPath();
+      g.moveTo(cx - r - 2, cy - 1.5);
+      g.bezierCurveTo(cx - r * 0.35, cy - 5.2, cx + r * 0.35, cy + 2.8, cx + r + 2, cy - 1.8);
+      g.lineTo(cx + r + 2, cy + r + 2);
+      g.lineTo(cx - r - 2, cy + r + 2);
+      g.closePath();
+      g.fill();
+
+      // Element-specific inner alchemy motif
+      if (type === 'fireball') {
+        g.fillStyle = 'rgba(255, 224, 118, 0.88)';
+        g.beginPath();
+        g.moveTo(cx, cy - 6.8);
+        g.quadraticCurveTo(cx + 5.6, cy - 0.5, cx + 1.5, cy + 5.5);
+        g.quadraticCurveTo(cx - 5.4, cy + 2.2, cx - 2.2, cy - 3.5);
+        g.closePath();
+        g.fill();
+      } else if (type === 'thunder') {
+        g.strokeStyle = '#FFFDF0';
+        g.lineWidth = 1.65;
+        g.lineJoin = 'round';
+        g.beginPath();
+        g.moveTo(cx + 2.2, cy - 7.5);
+        g.lineTo(cx - 2.8, cy - 0.6);
+        g.lineTo(cx + 1.8, cy + 0.4);
+        g.lineTo(cx - 2.4, cy + 7.4);
+        g.stroke();
+      } else if (type === 'twin') {
+        g.fillStyle = '#33D8F5';
+        g.beginPath();
+        g.arc(cx - 3.4, cy + 0.6, 3.6, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#FFE184';
+        g.beginPath();
+        g.arc(cx + 3.4, cy - 0.8, 3.6, 0, Math.PI * 2);
+        g.fill();
+      } else if (type === 'pierce') {
+        g.strokeStyle = '#FFFFFF';
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(cx - 5.5, cy + 5.2);
+        g.lineTo(cx + 5.5, cy - 5.2);
+        g.moveTo(cx + 1.5, cy - 5.2);
+        g.lineTo(cx + 5.5, cy - 5.2);
+        g.lineTo(cx + 5.5, cy - 1.2);
+        g.stroke();
+      } else if (type === 'vampire') {
+        g.fillStyle = 'rgba(242, 72, 107, 0.72)';
+        g.beginPath();
+        g.arc(cx, cy + 2.4, 4.8, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#B8FFE7';
+        g.beginPath();
+        g.arc(cx - 2.2, cy - 2.4, 1.5, 0, Math.PI * 2);
+        g.arc(cx + 2.8, cy - 0.8, 1.1, 0, Math.PI * 2);
+        g.fill();
+      } else if (type === 'hammer') {
+        g.fillStyle = '#110722';
+        g.beginPath();
+        g.arc(cx, cy, 4.8, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#F5B841';
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.ellipse(cx, cy, 8.2, 3.1, -0.35, 0, Math.PI * 2);
+        g.stroke();
+      } else {
+        // Stone mana bubbles
+        g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        g.beginPath();
+        g.arc(cx - 2.5, cy + 2.5, 1.4, 0, Math.PI * 2);
+        g.arc(cx + 3.0, cy - 0.5, 1.1, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      g.restore();
+
+      // Thin glass wall rim & brass equatorial ring accent
+      g.strokeStyle = 'rgba(255, 244, 214, 0.58)';
+      g.lineWidth = 1.05;
+      g.beginPath();
+      g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.stroke();
+
+      // Curved glass specular crescent highlight
+      paintSpecularGlint(g, cx, cy, r, 0.92);
+
+      // Bottom-right internal caustic reflection
+      g.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+      g.lineWidth = 1.15;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(cx, cy, r * 0.78, Math.PI * 0.12, Math.PI * 0.42);
+      g.stroke();
+
+      orbs[type] = sp;
+    });
+
+    return orbs;
+  }
+
+  function ensureSpriteCache() {
+    const targetDpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (spriteCache.dpr === targetDpr && spriteCache.pegs.normal && spriteCache.orbs.stone) {
+      return;
+    }
+    spriteCache.dpr = targetDpr;
+    spriteCache.pegs = buildPegSprites(targetDpr);
+    spriteCache.orbs = buildOrbSprites(targetDpr);
+  }
+
+  function paintDraftCardPreview(canvasEl, choice) {
+    if (!canvasEl) return;
+    ensureSpriteCache();
+    const g = canvasEl.getContext('2d');
+    const w = canvasEl.width;
+    const h = canvasEl.height;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    g.clearRect(0, 0, w, h);
+
+    // Subtle golden astrolabe rune ring backdrop
+    g.save();
+    g.strokeStyle = 'rgba(245, 184, 65, 0.28)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.arc(cx, cy, 34, 0, Math.PI * 2);
+    g.stroke();
+
+    g.strokeStyle = `${choice.color}44`;
+    g.lineWidth = 1.1;
+    g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 - Math.PI * 0.5;
+      const rx = cx + Math.cos(a) * 30;
+      const ry = cy + Math.sin(a) * 30;
+      if (i === 0) g.moveTo(rx, ry);
+      else g.lineTo(rx, ry);
+    }
+    g.closePath();
+    g.stroke();
+
+    if (choice.kind === 'orb') {
+      const orbSp = spriteCache.orbs[choice.orbType] || spriteCache.orbs.stone;
+      if (orbSp) {
+        g.drawImage(orbSp.canvas, cx - 36, cy - 37, 72, 72);
+      }
+      g.restore();
+      return;
+    }
+
+    // Glowing radial aura for Relic or Crucible Forge
+    const glow = g.createRadialGradient(cx, cy, 4, cx, cy, 32);
+    glow.addColorStop(0, `${choice.color}66`);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(cx, cy, 32, 0, Math.PI * 2);
+    g.fill();
+
+    // Gilded octagonal talisman medallion
+    paintBrassRim(g, cx, cy, 22, 18.5);
+    const med = g.createRadialGradient(cx - 6, cy - 6, 2, cx, cy, 19);
+    med.addColorStop(0, '#FFF6D6');
+    med.addColorStop(0.45, choice.color);
+    med.addColorStop(1, '#160F26');
+    g.fillStyle = med;
+    g.beginPath();
+    g.arc(cx, cy, 18.5, 0, Math.PI * 2);
+    g.fill();
+
+    paintSpecularGlint(g, cx, cy, 18, 0.85);
+
+    g.font = '900 20px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.strokeStyle = '#0D0A16';
+    g.lineWidth = 3.2;
+    g.strokeText(choice.glyph || '✦', cx, cy + 1);
+    g.fillStyle = '#FFF9E8';
+    g.fillText(choice.glyph || '✦', cx, cy + 1);
+    g.restore();
+  }
+
+  function getLayoutMetrics() {
+    const combatH = Math.round(VH * 0.24);
+    const boardTop = combatH;
+    const launchX = VW * 0.5;
+    const launchY = boardTop + 21;
+    const pegLeft = 24;
+    const pegRight = VW - 24;
+    const pegTop = boardTop + 68;
+    const pegBottom = VH - 40;
+    return { combatH, boardTop, launchX, launchY, pegLeft, pegRight, pegTop, pegBottom };
+  }
+
+  function syncPegPositions(pegs, oscPhase = 0) {
+    if (!pegs) return;
+    const m = getLayoutMetrics();
+    const spanW = m.pegRight - m.pegLeft;
+    const spanH = m.pegBottom - m.pegTop;
+    for (let i = 0; i < pegs.length; i++) {
+      const p = pegs[i];
+      const drift = p.osc ? Math.sin(oscPhase * 1.15 + p.row * 0.9) * 0.032 * p.osc : 0;
+      p.nx = Math.max(0.025, Math.min(0.975, p.baseNx + drift));
+      p.x = m.pegLeft + p.nx * spanW;
+      p.y = m.pegTop + p.ny * spanH;
+    }
+  }
+
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const cssW = Math.max(300, rect.width || 390);
+    const cssH = Math.max(420, rect.height || 580);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    VW = 390;
+    VH = Math.max(500, Math.min(820, Math.round(VW * (cssH / cssW))));
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    scaleX = (cssW * dpr) / VW;
+    scaleY = (cssH * dpr) / VH;
+    ensureSpriteCache();
+    if (run && run.pegs) {
+      syncPegPositions(run.pegs, run.boardTime || 0);
+    }
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Toast Notification
+  let toastTimer = null;
+  function showToast(msg) {
+    stageToast.textContent = msg;
+    stageToast.classList.add('visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      stageToast.classList.remove('visible');
+    }, 2000);
+  }
+
+  // Visual Effects Pools (Particles strictly capped <= 150)
+  const particles = [];
+  const popups = [];
+  const shockwaves = [];
+  const bolts = [];
+
+  function spawnParticle(x, y, vx, vy, color, size = 2.6, life = 0.45) {
+    if (prefersReducedMotion && particles.length > 35) return;
+    const item = { x, y, vx, vy, color, size, life, maxLife: life };
+    if (particles.length >= MAX_PARTICLES) {
+      // Overwrite oldest particle to strictly enforce <= 150 cap
+      particles.shift();
+    }
+    particles.push(item);
+  }
+
+  function burstParticles(x, y, color, count = 8, speed = 135) {
+    const n = prefersReducedMotion ? Math.min(3, count) : count;
+    for (let i = 0; i < n; i++) {
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.45;
+      const spd = speed * (0.45 + Math.random() * 0.65);
+      spawnParticle(
+        x,
+        y,
+        Math.cos(ang) * spd,
+        Math.sin(ang) * spd,
+        color,
+        2.0 + Math.random() * 2.0,
+        0.32 + Math.random() * 0.24
+      );
+    }
+  }
+
+  function addPopup(x, y, text, color = '#F1F5F9', big = false) {
+    if (popups.length >= 36) popups.shift();
+    popups.push({ x, y, text, color, big, life: 0.78, maxLife: 0.78 });
+  }
+
+  function addShockwave(x, y, maxR, color, dur = 0.34, isRune = false) {
+    if (shockwaves.length >= 16) shockwaves.shift();
+    shockwaves.push({ x, y, maxR, color, life: dur, maxLife: dur, isRune, seed: Math.random() * Math.PI });
+  }
+
+  function addBolt(x1, y1, x2, y2, color = '#22D3EE', dur = 0.24) {
+    if (bolts.length >= 20) bolts.shift();
+    bolts.push({ x1, y1, x2, y2, color, life: dur, maxLife: dur });
+  }
+
+  // Active Game State
+  let gameState = 'title'; // 'title' | 'playing' | 'draft' | 'paused' | 'result'
+  let fastForward = 1;
+  let run = null;
+  let turnCheckpoint = null;
+
+  // Live Transient Shot State
+  let turnPhase = 'aim'; // 'aim' | 'dropping' | 'attacking' | 'enemyTurn'
+  let aimAngle = Math.PI * 0.5;
+  let isPointerAiming = false;
+  let activePointerId = null;
+  let activeOrbs = [];
+  let firedOrbSnapshot = null;
+  let shotCharge = 0;
+  let shotCritHits = 0;
+  let shotHits = 0;
+  let netCharges = 0;
+  let dropElapsed = 0;
+  let attackAnim = null;
+  let enemyActQueue = [];
+  let enemyActTimer = 0;
+  let screenShake = 0;
+  let heroCastFlash = 0;
+
+  function getCritMultiplier() {
+    if (shotCritHits <= 0) return 1;
+    const bonus = run && run.relics.includes('crit_prism') ? 1 : 0;
+    return 1 + shotCritHits + bonus;
+  }
+
+  function serializeCleanTurnSnapshot() {
+    if (!run) return null;
+    return {
+      floor: run.floor,
+      heroHp: run.heroHp,
+      heroMaxHp: run.heroMaxHp,
+      heroShield: run.heroShield,
+      runBestDamage: run.runBestDamage,
+      forgeBonus: run.forgeBonus || 0,
+      selectedOrbIdx: run.selectedOrbIdx,
+      relics: [...run.relics],
+      orbs: run.orbs.map((o) => ({ ...o })),
+      enemies: run.enemies.map((e) => ({
+        id: e.id,
+        kind: e.kind,
+        name: e.name,
+        hp: e.hp,
+        maxHp: e.maxHp,
+        atk: e.atk,
+        slot: e.slot,
+        isBoss: e.isBoss,
+        color: e.color
+      })),
+      pegs: run.pegs.map((p) => ({
+        id: p.id,
+        baseNx: p.baseNx,
+        nx: p.nx,
+        ny: p.ny,
+        row: p.row,
+        osc: p.osc,
+        r: p.r,
+        kind: p.kind,
+        label: p.label,
+        state: p.state,
+        hp: p.hp,
+        maxHp: p.maxHp
+      })),
+      inDraft: Boolean(run.inDraft),
+      draftChoices: run.draftChoices ? run.draftChoices.map((c) => ({ ...c })) : null
+    };
+  }
+
+  function checkpointRun() {
+    if (!run) return;
+    if (turnPhase === 'aim' || gameState === 'draft') {
+      turnCheckpoint = serializeCleanTurnSnapshot();
+    }
+    if (turnCheckpoint) {
+      save.savedRun = turnCheckpoint;
+      persistSave();
+    }
+  }
+
+  function updateHUD() {
+    if (run) {
+      hudFloor.textContent = run.floor <= 10 ? `${run.floor}/10` : `无尽${run.floor}`;
+      hudHp.textContent = `${Math.max(0, run.heroHp)}/${run.heroMaxHp}`;
+    } else {
+      hudFloor.textContent = '1/10';
+      hudHp.textContent = '75/75';
+    }
+    hudBest.textContent = `最高 ${save.bestFloor}层`;
+    btnSound.textContent = save.soundOn ? '音' : '静';
+    btnSound.classList.toggle('active-toggle', save.soundOn);
+    btnSpeed.textContent = `${fastForward}×`;
+    btnSpeed.classList.toggle('active-toggle', fastForward === 2);
+
+    renderRelicStrip();
+    renderSatchelBar();
+  }
+
+  function renderRelicStrip() {
+    relicListEl.innerHTML = '';
+    if (!run || run.relics.length === 0) {
+      const span = document.createElement('span');
+      span.className = 'relic-empty';
+      span.textContent = '过关可抽取特殊弹珠与炼金遗物';
+      relicListEl.appendChild(span);
+      return;
+    }
+    run.relics.forEach((rid) => {
+      const r = RELIC_CATALOG[rid];
+      if (!r) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'relic-item';
+      btn.textContent = `${r.glyph}·${r.badge}`;
+      btn.addEventListener('click', () => {
+        showToast(`${r.name}：${r.desc}`);
+      });
+      relicListEl.appendChild(btn);
+    });
+  }
+
+  function ensureValidOrbSelection() {
+    if (!run || !run.orbs.length) return;
+    let readyCount = run.orbs.filter((o) => !o.used).length;
+    if (readyCount === 0) {
+      run.orbs.forEach((o) => { o.used = false; });
+      showToast('炼金魔袋已自动重新装填');
+    }
+    const cur = run.orbs[run.selectedOrbIdx];
+    if (!cur || cur.used) {
+      const nextIdx = run.orbs.findIndex((o) => !o.used);
+      run.selectedOrbIdx = nextIdx >= 0 ? nextIdx : 0;
+    }
+  }
+
+  function renderSatchelBar() {
+    satchelSlotsEl.innerHTML = '';
+    if (!run || !run.orbs.length) {
+      orbDescLineEl.textContent = '单手拖拽钉板瞄准，松手发射弹珠';
+      orbCycleInfoEl.textContent = '袋余 3/3';
+      return;
+    }
+
+    const readyCount = run.orbs.filter((o) => !o.used).length;
+    orbCycleInfoEl.textContent = `袋余 ${readyCount}/${run.orbs.length}`;
+
+    run.orbs.forEach((orb, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = idx === run.selectedOrbIdx && !orb.used;
+      btn.className = 'orb-slot' + (isSelected ? ' selected' : '') + (orb.used ? ' spent' : '');
+      const dot = document.createElement('span');
+      dot.className = 'orb-dot';
+      dot.style.background = `radial-gradient(circle at 32% 28%, #FFFFFF 0%, ${orb.color} 44%, #100B1C 100%)`;
+      dot.style.boxShadow = `0 0 8px ${orb.color}88`;
+      const txt = document.createElement('span');
+      txt.textContent = `${orb.short} +${orb.baseDmg}`;
+      btn.appendChild(dot);
+      btn.appendChild(txt);
+
+      btn.addEventListener('click', () => {
+        if (turnPhase !== 'aim' || gameState !== 'playing') {
+          showToast('弹珠结算中，下回合可切换');
+          return;
+        }
+        if (orb.used) {
+          showToast(`${orb.name}本轮已发射，袋空后自动重装`);
+          return;
+        }
+        run.selectedOrbIdx = idx;
+        renderSatchelBar();
+        checkpointRun();
+      });
+      satchelSlotsEl.appendChild(btn);
+    });
+
+    const activeOrb = run.orbs[run.selectedOrbIdx] || run.orbs[0];
+    if (activeOrb) {
+      orbDescLineEl.textContent = describeOrb(activeOrb);
+    }
+  }
+
+  // Floor Initialization & Board Maintenance
+  function prepareBoardForTurn() {
+    if (!run) return;
+    // Restore spent emerald pegs at turn start so refresh/shield options stay available
+    let activeEmerald = 0;
+    let activePlayable = 0;
+    let activeCrits = 0;
+    for (let i = 0; i < run.pegs.length; i++) {
+      const p = run.pegs[i];
+      if (p.state === 'spent_emerald') {
+        p.state = 'active';
+        p.pulse = 0.6;
+      }
+      if (p.state === 'active') {
+        activePlayable++;
+        if (p.kind === 'shield' || p.kind === 'refresh') activeEmerald++;
+        if (p.kind === 'crit') activeCrits++;
+      }
+    }
+
+    // Safety floor: if board gets sparse (< 16 active pegs), refresh spent normal/crit pegs
+    if (activePlayable < 16) {
+      for (let i = 0; i < run.pegs.length; i++) {
+        const p = run.pegs[i];
+        if (p.state === 'spent') {
+          p.state = 'active';
+          p.pulse = 0.8;
+        }
+      }
+      showToast('钉板魔力潮汐已自动充能刷新');
+    } else if (activeCrits === 0) {
+      // Ensure at least 1 crit peg is active each turn
+      const spentCrit = run.pegs.find((p) => p.kind === 'crit' && p.state === 'spent');
+      if (spentCrit) {
+        spentCrit.state = 'active';
+        spentCrit.pulse = 0.7;
+      }
+    }
+
+    if (activeEmerald === 0) {
+      const cand = run.pegs.find((p) => (p.kind === 'shield' || p.kind === 'refresh') && p.state !== 'active');
+      if (cand) {
+        cand.state = 'active';
+        cand.pulse = 0.7;
+      }
+    }
+
+    netCharges = run.relics.includes('bottom_net') ? 1 : 0;
+    shotCharge = 0;
+    shotCritHits = 0;
+    shotHits = 0;
+    activeOrbs = [];
+    dropElapsed = 0;
+    btnForceSettle.classList.remove('show');
+    ensureValidOrbSelection();
+    turnPhase = 'aim';
+    updateHUD();
+    checkpointRun();
+  }
+
+  function setupFloor(floorNum) {
+    run.floor = floorNum;
+    run.inDraft = false;
+    run.draftChoices = null;
+    run.boardTime = 0;
+    run.heroShield = run.relics.includes('auto_shield') ? 8 : 0;
+    run.enemies = spawnFloorEnemies(floorNum);
+    run.pegs = generatePegboard(floorNum, run.relics);
+    syncPegPositions(run.pegs, 0);
+
+    if (floorNum > save.bestFloor) {
+      save.bestFloor = floorNum;
+      persistSave();
+    }
+
+    prepareBoardForTurn();
+    if (floorNum === 5 || floorNum === 10 || (floorNum > 10 && floorNum % 5 === 0)) {
+      showToast(`警报：第 ${floorNum} 层炼金首领现身`);
+    } else if (run.heroShield > 0) {
+      showToast(`第 ${floorNum} 层：秘银护符生效，护盾 +8`);
+    } else {
+      showToast(`进入第 ${floorNum} 层 · 拖拽瞄准发射`);
+    }
+  }
+
+  function startNewRun() {
+    synth.unlock();
+    run = {
+      floor: 1,
+      heroHp: 75,
+      heroMaxHp: 75,
+      heroShield: 0,
+      runBestDamage: 0,
+      forgeBonus: 0,
+      selectedOrbIdx: 0,
+      relics: [],
+      orbs: [
+        makeOrbInstance('stone', 0),
+        makeOrbInstance('pierce', 0),
+        makeOrbInstance('fireball', 0)
+      ],
+      enemies: [],
+      pegs: [],
+      boardTime: 0,
+      inDraft: false,
+      draftChoices: null
+    };
+    aimAngle = Math.PI * 0.5;
+    particles.length = 0;
+    popups.length = 0;
+    shockwaves.length = 0;
+    bolts.length = 0;
+    hideAllOverlays();
+    gameState = 'playing';
+    setupFloor(1);
+  }
+
+  function resumeSavedRun() {
+    const snap = save.savedRun;
+    if (!snap) {
+      startNewRun();
+      return;
+    }
+    synth.unlock();
+    run = {
+      floor: snap.floor || 1,
+      heroHp: Math.max(1, snap.heroHp || 75),
+      heroMaxHp: Math.max(40, snap.heroMaxHp || 75),
+      heroShield: Math.max(0, snap.heroShield || 0),
+      runBestDamage: snap.runBestDamage || 0,
+      forgeBonus: snap.forgeBonus || 0,
+      selectedOrbIdx: snap.selectedOrbIdx || 0,
+      relics: Array.isArray(snap.relics) ? [...snap.relics] : [],
+      orbs: Array.isArray(snap.orbs) && snap.orbs.length
+        ? snap.orbs.map((o) => ({ ...o }))
+        : [makeOrbInstance('stone'), makeOrbInstance('pierce'), makeOrbInstance('fireball')],
+      enemies: Array.isArray(snap.enemies)
+        ? snap.enemies.map((e) => ({ ...e, visualSlot: e.slot, hurtFlash: 0, lunge: 0 }))
+        : spawnFloorEnemies(snap.floor || 1),
+      pegs: Array.isArray(snap.pegs) && snap.pegs.length
+        ? snap.pegs.map((p) => ({ ...p, x: 0, y: 0, pulse: 0 }))
+        : generatePegboard(snap.floor || 1, snap.relics || []),
+      boardTime: 0,
+      inDraft: Boolean(snap.inDraft),
+      draftChoices: Array.isArray(snap.draftChoices) ? snap.draftChoices : null
+    };
+    syncPegPositions(run.pegs, 0);
+    hideAllOverlays();
+
+    if (run.inDraft && run.draftChoices && run.draftChoices.length) {
+      gameState = 'draft';
+      renderDraftModal(run.draftChoices);
+      draftOverlay.classList.remove('hidden');
+      updateHUD();
+    } else {
+      gameState = 'playing';
+      netCharges = run.relics.includes('bottom_net') ? 1 : 0;
+      shotCharge = 0;
+      shotCritHits = 0;
+      shotHits = 0;
+      activeOrbs = [];
+      turnPhase = 'aim';
+      ensureValidOrbSelection();
+      updateHUD();
+      turnCheckpoint = serializeCleanTurnSnapshot();
+      showToast(`已恢复第 ${run.floor} 层战局`);
+    }
+  }
+
+  function hideAllOverlays() {
+    startOverlay.classList.add('hidden');
+    draftOverlay.classList.add('hidden');
+    menuOverlay.classList.add('hidden');
+    resultOverlay.classList.add('hidden');
+  }
+
+  function refreshTitleScreen() {
+    document.getElementById('titleBestFloor').textContent = String(save.bestFloor);
+    document.getElementById('titleBestDmg').textContent = String(save.bestDamage);
+    document.getElementById('titleWins').textContent = String(save.wins);
+    const resumeBtn = document.getElementById('btnResumeSaved');
+    if (save.savedRun && save.savedRun.floor) {
+      resumeBtn.style.display = 'inline-flex';
+      resumeBtn.textContent = `继续上次远征（第 ${save.savedRun.floor} 层）`;
+    } else {
+      resumeBtn.style.display = 'none';
+    }
+    updateHUD();
+  }
+
+  // Trajectory Prediction (Initial Gravity Arc + Exact First Collision & First Bounce!)
+  function computeTrajectoryPreview(angle, orb) {
+    const m = getLayoutMetrics();
+    const r = orb ? orb.radius : 7.2;
+    const e = orb ? orb.restitution : DEFAULT_RESTITUTION;
+    let x = m.launchX;
+    let y = m.launchY;
+    let vx = Math.cos(angle) * LAUNCH_SPEED;
+    let vy = Math.sin(angle) * LAUNCH_SPEED;
+
+    const dt = 1 / 120;
+    const leftWall = 10 + r;
+    const rightWall = VW - 10 - r;
+    const topCeil = m.boardTop + 6 + r;
+
+    const primaryArc = [{ x, y }];
+    const bounceArc = [];
+    let impact = null;
+
+    const activePegs = run && run.pegs ? run.pegs.filter((p) => p.state === 'active') : [];
+
+    for (let step = 0; step < 125; step++) {
+      vy += GRAVITY * dt;
+      x += vx * dt;
+      y += vy * dt;
+
+      let hitThisStep = false;
+      let hitPeg = null;
+
+      if (x < leftWall) {
+        x = leftWall;
+        vx = Math.abs(vx) * e;
+        hitThisStep = true;
+      } else if (x > rightWall) {
+        x = rightWall;
+        vx = -Math.abs(vx) * e;
+        hitThisStep = true;
+      }
+
+      if (y < topCeil) {
+        y = topCeil;
+        vy = Math.abs(vy) * e;
+        hitThisStep = true;
+      }
+
+      for (let i = 0; i < activePegs.length; i++) {
+        const p = activePegs[i];
+        const dx = x - p.x;
+        const dy = y - p.y;
+        const minD = r + p.r;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minD * minD) {
+          const dist = Math.max(0.001, Math.sqrt(d2));
+          const nx = dx / dist;
+          const ny = dy / dist;
+          x = p.x + nx * (minD + 0.2);
+          y = p.y + ny * (minD + 0.2);
+          const vn = vx * nx + vy * ny;
+          if (vn < 0) {
+            vx -= (1 + e) * vn * nx;
+            vy -= (1 + e) * vn * ny;
+          }
+          hitThisStep = true;
+          hitPeg = p;
+          break;
+        }
+      }
+
+      if (!impact) {
+        if (step % 3 === 0 || hitThisStep) primaryArc.push({ x, y });
+        if (hitThisStep) {
+          impact = { x, y, peg: hitPeg };
+          bounceArc.push({ x, y });
+        }
+      } else {
+        if (step % 3 === 0) bounceArc.push({ x, y });
+        if (bounceArc.length >= 14 || hitThisStep) break;
+      }
+
+      if (y > VH) break;
+    }
+
+    return { primaryArc, impact, bounceArc };
+  }
+
+  // Firing & Pachinko Peg Trigger Effects
+  function fireSelectedOrb() {
+    if (!run || gameState !== 'playing' || turnPhase !== 'aim') return;
+    ensureValidOrbSelection();
+    const orb = run.orbs[run.selectedOrbIdx];
+    if (!orb || orb.used) return;
+
+    synth.launch();
+    heroCastFlash = 1.0;
+    orb.used = true;
+    firedOrbSnapshot = { ...orb };
+    shotCharge = 0;
+    shotCritHits = 0;
+    shotHits = 0;
+    dropElapsed = 0;
+
+    const m = getLayoutMetrics();
+    activeOrbs = [{
+      x: m.launchX,
+      y: m.launchY,
+      vx: Math.cos(aimAngle) * LAUNCH_SPEED,
+      vy: Math.sin(aimAngle) * LAUNCH_SPEED,
+      r: orb.radius,
+      restitution: orb.restitution,
+      color: orb.color,
+      type: orb.type,
+      baseDmg: orb.baseDmg,
+      canSplit: orb.type === 'twin',
+      lowSpeedTimer: 0,
+      lastPeg: null,
+      trail: []
+    }];
+
+    turnPhase = 'dropping';
+    renderSatchelBar();
+  }
+
+  function refreshBoardFromEmerald() {
+    if (!run) return 0;
+    let count = 0;
+    for (let i = 0; i < run.pegs.length; i++) {
+      const p = run.pegs[i];
+      if (p.state === 'spent') {
+        p.state = 'active';
+        p.pulse = 1.0;
+        count++;
+      }
+    }
+    if (run.relics.includes('emerald_core')) {
+      const normalCand = run.pegs.find((p) => p.kind === 'normal' && p.state === 'active');
+      if (normalCand) {
+        normalCand.kind = 'crit';
+        normalCand.label = '暴';
+        normalCand.r = 8.6;
+        normalCand.pulse = 1.0;
+      }
+    }
+    return count;
+  }
+
+  function detonateBombPeg(peg, sourceOrb) {
+    if (!run || peg.state === 'detonated') return;
+    peg.state = 'detonated';
+    synth.bombBlast();
+    screenShake = prefersReducedMotion ? 0 : 7;
+
+    const hasInstant = run.relics.includes('instant_bomb');
+    const rawBlast = Math.round((18 + run.floor * 3) * (hasInstant ? 1.25 : 1));
+
+    addShockwave(peg.x, peg.y, 82, '#F43F5E', 0.42, true);
+    burstParticles(peg.x, peg.y, '#F43F5E', 18, 210);
+    burstParticles(peg.x, peg.y, '#F5B841', 10, 145);
+    addPopup(peg.x, peg.y - 10, `爆破 ${rawBlast}`, '#F43F5E', true);
+
+    // Instant AOE blast damage to all living enemies
+    const m = getLayoutMetrics();
+    run.enemies.forEach((en) => {
+      if (en.hp <= 0) return;
+      en.hp = Math.max(0, en.hp - rawBlast);
+      en.hurtFlash = 1.0;
+      const ex = getEnemyScreenX(en);
+      const ey = m.combatH - 44;
+      addBolt(peg.x, peg.y, ex, ey, '#F43F5E', 0.22);
+      addShockwave(ex, ey, 36, '#F5B841', 0.32, true);
+      addPopup(ex, ey - 16, `-${rawBlast}`, '#F43F5E', true);
+      burstParticles(ex, ey, '#F43F5E', 8, 120);
+    });
+
+    // Radial shockwave impulse on active orbs & nearby normal pegs
+    activeOrbs.forEach((o) => {
+      const dx = o.x - peg.x;
+      const dy = o.y - peg.y;
+      const d = Math.max(6, Math.hypot(dx, dy));
+      if (d < 92) {
+        const push = (1 - d / 92) * 340 + 110;
+        o.vx += (dx / d) * push;
+        o.vy += (dy / d) * push - 65;
+      }
+    });
+
+    if (sourceOrb && sourceOrb.canSplit) {
+      splitTwinOrb(sourceOrb);
+    }
+
+    // Activate adjacent pegs within blast core (44px)
+    for (let i = 0; i < run.pegs.length; i++) {
+      const other = run.pegs[i];
+      if (other === peg || other.state !== 'active') continue;
+      const dist = Math.hypot(other.x - peg.x, other.y - peg.y);
+      if (dist <= 44) {
+        if (other.kind === 'normal') {
+          other.state = 'spent';
+          shotCharge += (firedOrbSnapshot ? firedOrbSnapshot.baseDmg : 3);
+          shotHits++;
+          burstParticles(other.x, other.y, '#22D3EE', 4, 80);
+        } else if (other.kind === 'bomb') {
+          other.hp -= 1;
+          if (other.hp <= 0) detonateBombPeg(other, null);
+        }
+      }
+    }
+  }
+
+  function splitTwinOrb(orb) {
+    if (!orb.canSplit || activeOrbs.length >= 4) return;
+    orb.canSplit = false;
+    const speed = Math.max(240, Math.hypot(orb.vx, orb.vy));
+    const baseAng = Math.atan2(orb.vy, orb.vx);
+    orb.vx = Math.cos(baseAng - 0.34) * speed;
+    orb.vy = Math.sin(baseAng - 0.34) * speed;
+
+    activeOrbs.push({
+      x: orb.x + 4,
+      y: orb.y,
+      vx: Math.cos(baseAng + 0.34) * speed,
+      vy: Math.sin(baseAng + 0.34) * speed,
+      r: orb.r,
+      restitution: orb.restitution,
+      color: '#22D3EE',
+      type: orb.type,
+      baseDmg: orb.baseDmg,
+      canSplit: false,
+      lowSpeedTimer: 0,
+      lastPeg: null,
+      trail: []
+    });
+    addPopup(orb.x, orb.y - 14, '双子分裂！', '#FFB020', true);
+    showToast('分裂双子珠已裂变为双珠齐落');
+  }
+
+  function triggerEvery7Relic(fromX, fromY) {
+    if (!run || !run.relics.includes('every7_bolt')) return;
+    if (shotHits > 0 && shotHits % 7 === 0) {
+      const target = getFrontmostEnemy();
+      if (!target) return;
+      const boltDmg = 10 + run.floor * 2;
+      target.hp = Math.max(0, target.hp - boltDmg);
+      target.hurtFlash = 1.0;
+      const m = getLayoutMetrics();
+      const tx = getEnemyScreenX(target);
+      const ty = m.combatH - 44;
+      addBolt(fromX, fromY, tx, ty, '#33D8F5', 0.25);
+      addShockwave(tx, ty, 32, '#33D8F5', 0.3, true);
+      addPopup(tx, ty - 18, `导轨 -${boltDmg}`, '#33D8F5', false);
+      burstParticles(tx, ty, '#22D3EE', 6, 110);
+      synth.attackHit(false);
+    }
+  }
+
+  function onOrbHitPeg(orb, peg) {
+    if (!run || peg.state !== 'active') return;
+    orb.lastPeg = peg;
+    peg.pulse = 1.0;
+
+    if (peg.kind === 'bomb') {
+      peg.hp -= 1;
+      shotCharge += orb.baseDmg;
+      shotHits++;
+      if (peg.hp <= 0) {
+        detonateBombPeg(peg, orb);
+      } else {
+        synth.pegHit(shotHits, 'bomb_arm');
+        burstParticles(peg.x, peg.y, '#FFB020', 7, 110);
+        addPopup(peg.x, peg.y - 10, '引信点燃', '#FFB020', false);
+      }
+      triggerEvery7Relic(peg.x, peg.y);
+      return;
+    }
+
+    if (peg.kind === 'crit') {
+      peg.state = 'spent';
+      shotCritHits += 1;
+      shotCharge += orb.baseDmg;
+      shotHits += 1;
+      const mult = getCritMultiplier();
+      synth.pegHit(shotHits, 'crit');
+      addShockwave(peg.x, peg.y, 44, '#FFB020', 0.26);
+      burstParticles(peg.x, peg.y, '#FFB020', 12, 145);
+      addPopup(peg.x, peg.y - 12, `暴击 ×${mult}`, '#FFB020', true);
+      if (orb.canSplit) splitTwinOrb(orb);
+      triggerEvery7Relic(peg.x, peg.y);
+      return;
+    }
+
+    if (peg.kind === 'shield' || peg.kind === 'refresh') {
+      peg.state = 'spent_emerald';
+      shotCharge += orb.baseDmg;
+      shotHits += 1;
+      const shieldGain = run.relics.includes('emerald_core') ? 10 : 6;
+      run.heroShield = Math.min(80, run.heroShield + shieldGain);
+      const refreshed = refreshBoardFromEmerald();
+      synth.pegHit(shotHits, peg.kind);
+      addShockwave(peg.x, peg.y, 130, '#10B981', 0.36);
+      burstParticles(peg.x, peg.y, '#10B981', 12, 150);
+      addPopup(
+        peg.x,
+        peg.y - 12,
+        refreshed > 0 ? `盾+${shieldGain} · 刷新${refreshed}` : `护盾 +${shieldGain}`,
+        '#10B981',
+        true
+      );
+      triggerEvery7Relic(peg.x, peg.y);
+      return;
+    }
+
+    // Normal Energy Peg
+    peg.state = 'spent';
+    shotCharge += orb.baseDmg;
+    shotHits += 1;
+    synth.pegHit(shotHits, 'normal');
+    burstParticles(peg.x, peg.y, '#22D3EE', 6, 105);
+    addPopup(peg.x, peg.y - 8, `+${orb.baseDmg}`, '#22D3EE', false);
+    triggerEvery7Relic(peg.x, peg.y);
+  }
+
+  // Sub-Stepped Physics + Anti-Stuck Watchdog
+  function stepDroppingPhysics(simDt) {
+    if (!run) return;
+    const m = getLayoutMetrics();
+    dropElapsed += simDt;
+    if (dropElapsed > 7.5 && activeOrbs.length > 0) {
+      btnForceSettle.classList.add('show');
+    }
+
+    const SUBSTEPS = 6;
+    const subDt = simDt / SUBSTEPS;
+    const leftWall = 10;
+    const rightWall = VW - 10;
+    const topCeil = m.boardTop + 6;
+
+    for (let s = 0; s < SUBSTEPS; s++) {
+      for (let oi = activeOrbs.length - 1; oi >= 0; oi--) {
+        const orb = activeOrbs[oi];
+        orb.vy += GRAVITY * subDt;
+
+        // Clamp max speed for stability
+        const spd = Math.hypot(orb.vx, orb.vy);
+        if (spd > 920) {
+          orb.vx = (orb.vx / spd) * 920;
+          orb.vy = (orb.vy / spd) * 920;
+        }
+
+        orb.x += orb.vx * subDt;
+        orb.y += orb.vy * subDt;
+
+        // Side & top walls
+        if (orb.x - orb.r < leftWall) {
+          orb.x = leftWall + orb.r;
+          orb.vx = Math.abs(orb.vx) * orb.restitution;
+        } else if (orb.x + orb.r > rightWall) {
+          orb.x = rightWall - orb.r;
+          orb.vx = -Math.abs(orb.vx) * orb.restitution;
+        }
+
+        if (orb.y - orb.r < topCeil) {
+          orb.y = topCeil + orb.r;
+          orb.vy = Math.abs(orb.vy) * orb.restitution;
+        }
+
+        // Circle-vs-Peg elastic collision
+        for (let pi = 0; pi < run.pegs.length; pi++) {
+          const peg = run.pegs[pi];
+          if (peg.state !== 'active') continue;
+          const dx = orb.x - peg.x;
+          const dy = orb.y - peg.y;
+          const minDist = orb.r + peg.r;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < minDist * minDist) {
+            const dist = Math.max(0.001, Math.sqrt(d2));
+            const nx = dx / dist;
+            const ny = dy / dist;
+            orb.x = peg.x + nx * (minDist + 0.45);
+            orb.y = peg.y + ny * (minDist + 0.45);
+
+            const vn = orb.vx * nx + orb.vy * ny;
+            if (vn < 0) {
+              orb.vx -= (1 + orb.restitution) * vn * nx;
+              orb.vy -= (1 + orb.restitution) * vn * ny;
+              // Prevent dead-vertical stall on top of a peg
+              if (Math.abs(orb.vx) < 9 && ny < -0.94) {
+                orb.vx += (orb.x < VW * 0.5 ? 1 : -1) * (18 + Math.random() * 14);
+              }
+            }
+            onOrbHitPeg(orb, peg);
+          }
+        }
+
+        // Bottom Bounce Net Relic check
+        if (netCharges > 0 && orb.vy > 0 && orb.y + orb.r >= VH - 14) {
+          netCharges -= 1;
+          orb.y = VH - 14 - orb.r;
+          orb.vy = -Math.max(485, Math.abs(orb.vy) * 1.05);
+          orb.vx += (VW * 0.5 - orb.x) * 0.55;
+          synth.netBounce();
+          addShockwave(orb.x, VH - 12, 56, '#10B981', 0.3);
+          burstParticles(orb.x, VH - 12, '#10B981', 12, 160);
+          addPopup(orb.x, VH - 28, '弹跳网回弹！', '#10B981', true);
+        } else if (orb.y - orb.r > VH + 10) {
+          activeOrbs.splice(oi, 1);
+        }
+      }
+    }
+
+    // Anti-Stuck Watchdog (speed < 18 for > 0.7s -> vaporize peg & apply lateral nudge)
+    for (let i = 0; i < activeOrbs.length; i++) {
+      const orb = activeOrbs[i];
+      orb.trail.push({ x: orb.x, y: orb.y });
+      if (orb.trail.length > 14) orb.trail.shift();
+
+      const curSpeed = Math.hypot(orb.vx, orb.vy);
+      if (curSpeed < 18) {
+        orb.lowSpeedTimer += simDt;
+      } else {
+        orb.lowSpeedTimer = Math.max(0, orb.lowSpeedTimer - simDt * 2.2);
+      }
+
+      if (orb.lowSpeedTimer > 0.7) {
+        orb.lowSpeedTimer = 0;
+        // Vaporize blocking peg if touching/adjacent
+        let nearest = null;
+        let bestD = 32;
+        for (let pIdx = 0; pIdx < run.pegs.length; pIdx++) {
+          const p = run.pegs[pIdx];
+          if (p.state !== 'active') continue;
+          const d = Math.hypot(orb.x - p.x, orb.y - p.y);
+          if (d < bestD) {
+            bestD = d;
+            nearest = p;
+          }
+        }
+        if (nearest) {
+          if (nearest.kind === 'bomb') {
+            detonateBombPeg(nearest, orb);
+          } else {
+            onOrbHitPeg(orb, nearest);
+            nearest.state = nearest.kind === 'shield' || nearest.kind === 'refresh' ? 'spent_emerald' : 'spent';
+          }
+        }
+        const dir = orb.x < VW * 0.5 ? 1 : -1;
+        orb.vx += dir * 105;
+        orb.vy = Math.max(orb.vy, 125);
+        burstParticles(orb.x, orb.y, '#22D3EE', 8, 120);
+        addPopup(orb.x, orb.y - 12, '奥术脱困', '#22D3EE', false);
+      }
+    }
+
+    if (activeOrbs.length === 0) {
+      btnForceSettle.classList.remove('show');
+      beginHeroAttackPhase();
+    }
+  }
+
+  // Combat Strip Coordinates & Resolution
+  function getSlotX(slotIdx, stackIdx = 0) {
+    // slot 0 = melee front (x=136), slot 1..3 = approaching lanes
+    const base = 138 + Math.max(0, slotIdx) * 66;
+    return Math.min(VW - 34, base + stackIdx * 26);
+  }
+
+  function getEnemyScreenX(enemy) {
+    if (!run) return 220;
+    let stackIdx = 0;
+    for (let i = 0; i < run.enemies.length; i++) {
+      const other = run.enemies[i];
+      if (other === enemy) break;
+      if (other.hp > 0 && Math.round(other.slot) === Math.round(enemy.slot)) {
+        stackIdx++;
+      }
+    }
+    const vis = typeof enemy.visualSlot === 'number' ? enemy.visualSlot : enemy.slot;
+    return getSlotX(vis, stackIdx) - (enemy.lunge || 0) * 34;
+  }
+
+  function getFrontmostEnemy() {
+    if (!run) return null;
+    const alive = run.enemies.filter((e) => e.hp > 0);
+    if (!alive.length) return null;
+    alive.sort((a, b) => a.slot - b.slot);
+    return alive[0];
+  }
+
+  function beginHeroAttackPhase() {
+    if (!run) return;
+    const mult = getCritMultiplier();
+    const totalDmg = Math.round(shotCharge * mult);
+
+    if (totalDmg > run.runBestDamage) {
+      run.runBestDamage = totalDmg;
+    }
+    if (totalDmg > save.bestDamage) {
+      save.bestDamage = totalDmg;
+      persistSave();
+    }
+
+    const alive = run.enemies.filter((e) => e.hp > 0);
+    if (alive.length === 0) {
+      onFloorCleared();
+      return;
+    }
+
+    if (totalDmg <= 0) {
+      addPopup(54, getLayoutMetrics().combatH - 58, '未蓄能', '#94A3B8', false);
+      beginEnemyTurnPhase();
+      return;
+    }
+
+    const front = getFrontmostEnemy();
+    const orb = firedOrbSnapshot || makeOrbInstance('stone');
+    const m = getLayoutMetrics();
+    const targetX = orb.type === 'pierce' ? VW - 22 : getEnemyScreenX(front);
+
+    turnPhase = 'attacking';
+    heroCastFlash = 1.0;
+    attackAnim = {
+      t: 0,
+      dur: 0.28,
+      startX: 68,
+      startY: m.combatH - 44,
+      endX: targetX,
+      endY: m.combatH - 44,
+      color: orb.color,
+      orbType: orb.type,
+      totalDmg,
+      resolved: false
+    };
+  }
+
+  function applyHeroAttackDamage(anim) {
+    if (!run || anim.resolved) return;
+    anim.resolved = true;
+
+    const m = getLayoutMetrics();
+    const dmg = anim.totalDmg;
+    const type = anim.orbType;
+    const alive = run.enemies.filter((e) => e.hp > 0).sort((a, b) => a.slot - b.slot);
+    if (!alive.length) return;
+
+    const primary = alive[0];
+    synth.attackHit(dmg >= 40 || type === 'hammer');
+    if (!prefersReducedMotion && dmg >= 35) screenShake = 5;
+
+    const dealTo = (enemy, amount, tagColor) => {
+      const actual = Math.min(enemy.hp, amount);
+      enemy.hp = Math.max(0, enemy.hp - amount);
+      enemy.hurtFlash = 1.0;
+      const ex = getEnemyScreenX(enemy);
+      const ey = m.combatH - 46;
+      addShockwave(ex, ey, enemy.isBoss ? 52 : 40, tagColor, 0.38, true);
+      addPopup(ex, ey - 18, `-${amount}`, tagColor, amount >= 30);
+      burstParticles(ex, ey, tagColor, 11, 145);
+      return actual;
+    };
+
+    if (type === 'pierce') {
+      alive.forEach((en) => {
+        dealTo(en, dmg, '#22D3EE');
+      });
+      addBolt(68, m.combatH - 44, VW - 18, m.combatH - 44, '#22D3EE', 0.24);
+    } else if (type === 'fireball') {
+      dealTo(primary, dmg, '#F43F5E');
+      const px = getEnemyScreenX(primary);
+      addShockwave(px, m.combatH - 44, 72, '#F43F5E', 0.32);
+      const splash = Math.max(1, Math.round(dmg * 0.65));
+      alive.slice(1).forEach((en) => {
+        dealTo(en, splash, '#FFB020');
+      });
+    } else if (type === 'twin') {
+      const half1 = Math.ceil(dmg * 0.52);
+      const half2 = Math.max(1, dmg - half1);
+      dealTo(primary, half1, '#FFB020');
+      const secondTarget = primary.hp > 0 ? primary : (alive[1] || primary);
+      if (secondTarget.hp > 0) {
+        dealTo(secondTarget, half2, '#22D3EE');
+      }
+    } else if (type === 'vampire') {
+      const dealt = dealTo(primary, dmg, '#10B981');
+      const heal = Math.min(16, Math.max(2, Math.round(dealt * 0.22)));
+      const before = run.heroHp;
+      run.heroHp = Math.min(run.heroMaxHp, run.heroHp + heal);
+      const gained = run.heroHp - before;
+      if (gained > 0) {
+        addPopup(54, m.combatH - 64, `+${gained} 汲血`, '#10B981', true);
+      }
+    } else if (type === 'hammer') {
+      dealTo(primary, dmg, '#A78BFA');
+      if (primary.hp > 0) {
+        primary.slot = Math.min(3, primary.slot + 1);
+        addPopup(getEnemyScreenX(primary), m.combatH - 68, '击退 1 格', '#A78BFA', false);
+      }
+    } else if (type === 'thunder') {
+      dealTo(primary, dmg, '#FACC15');
+      const px = getEnemyScreenX(primary);
+      const chainDmg = Math.max(1, Math.round(dmg * 0.75));
+      alive.slice(1).forEach((en) => {
+        const ex = getEnemyScreenX(en);
+        addBolt(px, m.combatH - 48, ex, m.combatH - 48, '#FACC15', 0.28);
+        dealTo(en, chainDmg, '#22D3EE');
+      });
+    } else {
+      // Stone orb
+      dealTo(primary, dmg, '#38BDF8');
+    }
+
+    updateHUD();
+  }
+
+  function stepHeroAttack(simDt) {
+    if (!attackAnim) {
+      beginEnemyTurnPhase();
+      return;
+    }
+    attackAnim.t += simDt;
+    if (attackAnim.t >= attackAnim.dur * 0.78 && !attackAnim.resolved) {
+      applyHeroAttackDamage(attackAnim);
+    }
+    if (attackAnim.t >= attackAnim.dur) {
+      attackAnim = null;
+      beginEnemyTurnPhase();
+    }
+  }
+
+  function beginEnemyTurnPhase() {
+    if (!run) return;
+    const survivors = run.enemies.filter((e) => e.hp > 0).sort((a, b) => a.slot - b.slot);
+    if (survivors.length === 0) {
+      onFloorCleared();
+      return;
+    }
+    turnPhase = 'enemyTurn';
+    enemyActQueue = survivors;
+    enemyActTimer = 0.14;
+  }
+
+  function stepEnemyTurn(simDt) {
+    if (!run) return;
+    enemyActTimer -= simDt;
+    if (enemyActTimer > 0) return;
+
+    if (enemyActQueue.length === 0) {
+      if (run.heroHp <= 0) {
+        onRunDefeat();
+      } else {
+        prepareBoardForTurn();
+      }
+      return;
+    }
+
+    const actor = enemyActQueue.shift();
+    if (!actor || actor.hp <= 0) {
+      enemyActTimer = 0.05;
+      return;
+    }
+
+    const m = getLayoutMetrics();
+    if (actor.slot <= 0) {
+      // Melee attack on Hero!
+      actor.lunge = 1.0;
+      let incoming = actor.atk;
+      const blocked = Math.min(run.heroShield, incoming);
+      run.heroShield -= blocked;
+      incoming -= blocked;
+
+      if (blocked > 0 && incoming === 0) {
+        synth.shieldBlock();
+        addPopup(54, m.combatH - 60, `格挡 ${blocked}`, '#10B981', false);
+        burstParticles(66, m.combatH - 42, '#10B981', 8, 110);
+      } else {
+        run.heroHp = Math.max(0, run.heroHp - incoming);
+        synth.heroHurt();
+        if (!prefersReducedMotion) screenShake = 6;
+        const msg = blocked > 0 ? `-${incoming} (挡${blocked})` : `-${incoming}`;
+        addPopup(52, m.combatH - 62, msg, '#F43F5E', true);
+        burstParticles(52, m.combatH - 42, '#F43F5E', 10, 130);
+      }
+      updateHUD();
+      enemyActTimer = 0.28;
+      if (run.heroHp <= 0) {
+        enemyActQueue = [];
+        enemyActTimer = 0.25;
+      }
+    } else {
+      // Advance 1 step left toward Hero
+      actor.slot = Math.max(0, actor.slot - 1);
+      enemyActTimer = 0.17;
+    }
+  }
+
+  // Roguelike 3-Choice Draft Generation & Floor Clear
+  function buildDraftChoices() {
+    const pool = [];
+
+    // Special Orbs (allow drafting unowned special orbs first, or extra copies up to 7 total orbs)
+    const specialOrbKeys = ['twin', 'vampire', 'hammer', 'thunder', 'pierce', 'fireball'];
+    const ownedTypes = new Set(run.orbs.map((o) => o.type));
+
+    specialOrbKeys.forEach((key) => {
+      const tpl = ORB_CATALOG[key];
+      const owned = ownedTypes.has(key);
+      if (!owned || run.orbs.length < 7) {
+        pool.push({
+          kind: 'orb',
+          orbType: key,
+          glyph: tpl.glyph,
+          color: tpl.color,
+          title: `[新弹珠] ${tpl.name}`,
+          desc: `基础钉伤 +${tpl.baseDmg + (run.forgeBonus || 0)} · ${tpl.desc}`,
+          weight: owned ? 1 : 3
+        });
+      }
+    });
+
+    // Unowned Permanent Relics
+    Object.values(RELIC_CATALOG).forEach((rel) => {
+      if (!run.relics.includes(rel.id)) {
+        const corePriority = ['auto_shield', 'instant_bomb', 'every7_bolt', 'bottom_net'].includes(rel.id);
+        pool.push({
+          kind: 'relic',
+          relicId: rel.id,
+          glyph: rel.glyph,
+          color: rel.color,
+          title: `[永久遗物] ${rel.name}`,
+          desc: rel.desc,
+          weight: corePriority ? 4 : 2
+        });
+      }
+    });
+
+    // Repeatable Satchel Forge Upgrade
+    pool.push({
+      kind: 'forge',
+      glyph: '淬',
+      color: '#FFB020',
+      title: '[全袋淬炼] 炼金纯度提升',
+      desc: '魔袋内所有弹珠的基础每钉伤害永久 +1，并恢复 10 点生命',
+      weight: 2
+    });
+
+    // Weighted pick of 3 distinct choices
+    const chosen = [];
+    const candidates = [...pool];
+    while (chosen.length < 3 && candidates.length > 0) {
+      const totalW = candidates.reduce((acc, c) => acc + c.weight, 0);
+      let r = Math.random() * totalW;
+      let pickIdx = 0;
+      for (let i = 0; i < candidates.length; i++) {
+        r -= candidates[i].weight;
+        if (r <= 0) {
+          pickIdx = i;
+          break;
+        }
+      }
+      chosen.push(candidates.splice(pickIdx, 1)[0]);
+    }
+    return chosen;
+  }
+
+  const TAROT_CORNER_SVG = `
+    <svg class="tarot-filigree" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 18 V5 Q2 2 5 2 H22 M7 13 L13 7" fill="none" stroke="#F5B841" stroke-width="1.35" stroke-linecap="round"/>
+      <circle cx="5.5" cy="5.5" r="1.6" fill="#FFE394"/>
+      <path d="M318 18 V5 Q318 2 315 2 H298 M313 13 L307 7" fill="none" stroke="#F5B841" stroke-width="1.35" stroke-linecap="round"/>
+      <circle cx="314.5" cy="5.5" r="1.6" fill="#FFE394"/>
+      <path d="M2 78 V91 Q2 94 5 94 H22 M7 83 L13 89" fill="none" stroke="#F5B841" stroke-width="1.35" stroke-linecap="round"/>
+      <circle cx="5.5" cy="90.5" r="1.6" fill="#FFE394"/>
+      <path d="M318 78 V91 Q318 94 315 94 H298 M313 83 L307 89" fill="none" stroke="#F5B841" stroke-width="1.35" stroke-linecap="round"/>
+      <circle cx="314.5" cy="90.5" r="1.6" fill="#FFE394"/>
+    </svg>`;
+
+  function renderDraftModal(choices) {
+    document.getElementById('draftHeading').textContent = `第 ${run.floor} 层肃清 · 炼金战利品`;
+    document.getElementById('draftSubtext').textContent = '已自动休整恢复 6 点生命。请翻选一张秘法造物牌纳入囊中：';
+    const listEl = document.getElementById('draftList');
+    listEl.innerHTML = '';
+
+    choices.forEach((choice) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'draft-choice';
+      btn.insertAdjacentHTML('beforeend', TAROT_CORNER_SVG);
+
+      const glyph = document.createElement('div');
+      glyph.className = 'draft-glyph';
+      glyph.style.borderColor = `${choice.color}99`;
+      glyph.style.boxShadow = `inset 0 1px 0 rgba(255, 235, 190, 0.24), 0 0 14px ${choice.color}38`;
+
+      const prevCanvas = document.createElement('canvas');
+      prevCanvas.className = 'draft-preview-canvas';
+      prevCanvas.width = 88;
+      prevCanvas.height = 88;
+      glyph.appendChild(prevCanvas);
+      paintDraftCardPreview(prevCanvas, choice);
+
+      const body = document.createElement('div');
+      body.className = 'draft-body';
+
+      const arcana = document.createElement('div');
+      arcana.className = 'draft-arcana-tag';
+      arcana.style.color = choice.color;
+      arcana.textContent = choice.kind === 'orb'
+        ? '✦ 秘法魔药珠 · ARCANA ORB'
+        : (choice.kind === 'relic' ? '◈ 传世炼金遗物 · RELIC' : '❖ 圣所坩埚淬炼 · FORGE');
+
+      const title = document.createElement('div');
+      title.className = 'draft-title';
+      title.textContent = choice.title.replace(/^\[[^\]]+\]\s*/, '');
+
+      const desc = document.createElement('div');
+      desc.className = 'draft-desc';
+      desc.textContent = choice.desc;
+
+      body.appendChild(arcana);
+      body.appendChild(title);
+      body.appendChild(desc);
+      btn.appendChild(glyph);
+      btn.appendChild(body);
+
+      btn.addEventListener('click', () => {
+        applyDraftSelection(choice);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function applyDraftSelection(choice) {
+    if (!run) return;
+    synth.unlock();
+    if (choice.kind === 'orb') {
+      const inst = makeOrbInstance(choice.orbType, run.forgeBonus || 0);
+      run.orbs.push(inst);
+      run.selectedOrbIdx = run.orbs.length - 1;
+      showToast(`已收入 ${inst.name}`);
+    } else if (choice.kind === 'relic') {
+      if (!run.relics.includes(choice.relicId)) {
+        run.relics.push(choice.relicId);
+      }
+      if (choice.relicId === 'vital_crucible') {
+        run.heroMaxHp += 20;
+        run.heroHp = Math.min(run.heroMaxHp, run.heroHp + 20);
+      }
+      const r = RELIC_CATALOG[choice.relicId];
+      if (r) showToast(`已激活遗物：${r.name}`);
+    } else if (choice.kind === 'forge') {
+      run.forgeBonus = (run.forgeBonus || 0) + 1;
+      run.orbs.forEach((o) => { o.baseDmg += 1; });
+      run.heroHp = Math.min(run.heroMaxHp, run.heroHp + 10);
+      showToast('全袋弹珠基础钉伤 +1');
+    }
+
+    draftOverlay.classList.add('hidden');
+    gameState = 'playing';
+    setupFloor(run.floor + 1);
+  }
+
+  function onFloorCleared() {
+    if (!run) return;
+    synth.victory();
+    run.heroHp = Math.min(run.heroMaxHp, run.heroHp + 6);
+
+    // Floor 10 Milestone Victory Celebration!
+    if (run.floor === 10) {
+      save.wins += 1;
+      save.bestFloor = Math.max(save.bestFloor, 10);
+      persistSave();
+      showResultModal(true);
+      return;
+    }
+
+    const choices = buildDraftChoices();
+    run.inDraft = true;
+    run.draftChoices = choices;
+    gameState = 'draft';
+    updateHUD();
+    checkpointRun();
+    renderDraftModal(choices);
+    draftOverlay.classList.remove('hidden');
+  }
+
+  function onRunDefeat() {
+    if (!run) return;
+    synth.defeat();
+    save.bestFloor = Math.max(save.bestFloor, run.floor);
+    save.savedRun = null;
+    turnCheckpoint = null;
+    persistSave();
+    showResultModal(false);
+  }
+
+  function showResultModal(isFloor10Win) {
+    gameState = 'result';
+    hideAllOverlays();
+    const heading = document.getElementById('resultHeading');
+    const body = document.getElementById('resultBody');
+    const primaryBtn = document.getElementById('btnResultPrimary');
+    const secondaryBtn = document.getElementById('btnResultSecondary');
+
+    document.getElementById('resFloor').textContent = String(run.floor);
+    document.getElementById('resBestDmg').textContent = String(run.runBestDamage);
+    document.getElementById('resGear').textContent = `${run.orbs.length}珠 / ${run.relics.length}遗`;
+
+    if (isFloor10Win) {
+      heading.textContent = '第 10 层炼金大成！';
+      body.textContent = '贤者核卫已被你的弹珠矩阵彻底瓦解！你可继续挑战第 11+ 层无尽深渊刷新极限，或凯旋结算。';
+      primaryBtn.textContent = '闯入无尽深渊（第 11 层）';
+      primaryBtn.onclick = () => {
+        resultOverlay.classList.add('hidden');
+        const choices = buildDraftChoices();
+        run.inDraft = true;
+        run.draftChoices = choices;
+        gameState = 'draft';
+        checkpointRun();
+        renderDraftModal(choices);
+        draftOverlay.classList.remove('hidden');
+      };
+      secondaryBtn.textContent = '凯旋返回标题界面';
+      secondaryBtn.onclick = () => {
+        save.savedRun = null;
+        persistSave();
+        hideAllOverlays();
+        gameState = 'title';
+        refreshTitleScreen();
+        startOverlay.classList.remove('hidden');
+      };
+    } else {
+      heading.textContent = '炼金坩埚破碎';
+      body.textContent = `你在第 ${run.floor} 层力战倒下，最高单发记录已封存至工坊档案。`;
+      primaryBtn.textContent = '再来一局';
+      primaryBtn.onclick = () => startNewRun();
+      secondaryBtn.textContent = '返回标题界面';
+      secondaryBtn.onclick = () => {
+        hideAllOverlays();
+        gameState = 'title';
+        refreshTitleScreen();
+        startOverlay.classList.remove('hidden');
+      };
+    }
+
+    resultOverlay.classList.remove('hidden');
+  }
+
+  // Pointer & Keyboard Controls (Single-Handed Aim & Fire)
+  function updateAimFromClientPoint(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const px = ((clientX - rect.left) / Math.max(1, rect.width)) * VW;
+    const py = ((clientY - rect.top) / Math.max(1, rect.height)) * VH;
+    const m = getLayoutMetrics();
+
+    if (py > m.launchY + 12) {
+      const rawAng = Math.atan2(py - m.launchY, px - m.launchX);
+      aimAngle = Math.max(0.15, Math.min(Math.PI - 0.15, rawAng));
+    } else {
+      // Smooth horizontal drag mapping even if thumb rests near top strip
+      const norm = Math.max(-1, Math.min(1, (px - m.launchX) / (VW * 0.45)));
+      aimAngle = Math.PI * 0.5 - norm * 1.28;
+      aimAngle = Math.max(0.16, Math.min(Math.PI - 0.16, aimAngle));
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (gameState !== 'playing' || turnPhase !== 'aim') return;
+    e.preventDefault();
+    synth.unlock();
+    isPointerAiming = true;
+    activePointerId = e.pointerId;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    updateAimFromClientPoint(e.clientX, e.clientY);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!isPointerAiming || e.pointerId !== activePointerId) return;
+    e.preventDefault();
+    updateAimFromClientPoint(e.clientX, e.clientY);
+  });
+
+  function finishPointerAim(e, shouldFire) {
+    if (!isPointerAiming || (e && e.pointerId !== activePointerId)) return;
+    if (e && shouldFire) {
+      updateAimFromClientPoint(e.clientX, e.clientY);
+    }
+    isPointerAiming = false;
+    activePointerId = null;
+    if (shouldFire && gameState === 'playing' && turnPhase === 'aim') {
+      fireSelectedOrb();
+    }
+  }
+
+  canvas.addEventListener('pointerup', (e) => finishPointerAim(e, true));
+  canvas.addEventListener('pointercancel', (e) => finishPointerAim(e, false));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Escape') {
+      if (gameState === 'playing') openMenu();
+      else if (gameState === 'paused') closeMenu();
+      return;
+    }
+    if (gameState !== 'playing' || turnPhase !== 'aim') return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      aimAngle = Math.min(Math.PI - 0.15, aimAngle + 0.06);
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      aimAngle = Math.max(0.15, aimAngle - 0.06);
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      fireSelectedOrb();
+    } else if (e.key >= '1' && e.key <= '8' && run) {
+      const idx = Number(e.key) - 1;
+      if (run.orbs[idx] && !run.orbs[idx].used) {
+        run.selectedOrbIdx = idx;
+        renderSatchelBar();
+      }
+    }
+  });
+
+  // Top HUD & Sheet Buttons
+  btnSpeed.addEventListener('click', () => {
+    fastForward = fastForward === 1 ? 2 : 1;
+    updateHUD();
+    showToast(fastForward === 2 ? '已切换至 2× 快速演算' : '已恢复 1× 标准速度');
+  });
+
+  btnSound.addEventListener('click', () => {
+    save.soundOn = !save.soundOn;
+    if (save.soundOn) synth.unlock();
+    persistSave();
+    updateHUD();
+    showToast(save.soundOn ? '五声音阶合成器已开启' : '已静音');
+  });
+
+  function openMenu() {
+    if (gameState === 'draft' || gameState === 'result') return;
+    checkpointRun();
+    gameState = 'paused';
+    menuOverlay.classList.remove('hidden');
+  }
+
+  function closeMenu() {
+    menuOverlay.classList.add('hidden');
+    if (run) {
+      gameState = run.inDraft ? 'draft' : 'playing';
+      if (run.inDraft) draftOverlay.classList.remove('hidden');
+    } else {
+      gameState = 'title';
+      startOverlay.classList.remove('hidden');
+    }
+  }
+
+  btnMenu.addEventListener('click', () => {
+    if (gameState === 'paused') closeMenu();
+    else openMenu();
+  });
+
+  document.getElementById('btnStartNew').addEventListener('click', startNewRun);
+  document.getElementById('btnResumeSaved').addEventListener('click', resumeSavedRun);
+  document.getElementById('btnResumeGame').addEventListener('click', closeMenu);
+  document.getElementById('btnRestartGame').addEventListener('click', () => {
+    menuOverlay.classList.add('hidden');
+    startNewRun();
+  });
+  document.getElementById('btnBackTitle').addEventListener('click', () => {
+    checkpointRun();
+    hideAllOverlays();
+    gameState = 'title';
+    refreshTitleScreen();
+    startOverlay.classList.remove('hidden');
+  });
+  document.getElementById('btnSkipDraft').addEventListener('click', () => {
+    if (!run) return;
+    run.heroHp = Math.min(run.heroMaxHp, run.heroHp + 14);
+    draftOverlay.classList.add('hidden');
+    gameState = 'playing';
+    showToast('已凝神休整恢复 14 点生命');
+    setupFloor(run.floor + 1);
+  });
+
+  btnForceSettle.addEventListener('click', () => {
+    if (gameState !== 'playing' || turnPhase !== 'dropping') return;
+    activeOrbs = [];
+    btnForceSettle.classList.remove('show');
+    beginHeroAttackPhase();
+  });
+
+  // Procedural Canvas Rendering
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawMetallicBar(x, y, w, h, ratio, fillTop, fillBot, isGoldFrame = false) {
+    ctx.save();
+    // Outer metallic bevel frame
+    drawRoundedRect(x - 1.5, y - 1.5, w + 3, h + 3, 3.2);
+    const frameGrad = ctx.createLinearGradient(x, y - 2, x, y + h + 2);
+    if (isGoldFrame) {
+      frameGrad.addColorStop(0, '#FFE49C');
+      frameGrad.addColorStop(0.5, '#D8972A');
+      frameGrad.addColorStop(1, '#5E3B08');
+    } else {
+      frameGrad.addColorStop(0, '#9E8CC0');
+      frameGrad.addColorStop(0.5, '#57467A');
+      frameGrad.addColorStop(1, '#261C3B');
+    }
+    ctx.fillStyle = frameGrad;
+    ctx.fill();
+
+    // Inner obsidian trough
+    drawRoundedRect(x, y, w, h, 2);
+    ctx.fillStyle = '#0D0917';
+    ctx.fill();
+
+    // Liquid health fill + top specular shine
+    const fillW = Math.max(0, Math.min(1, ratio)) * w;
+    if (fillW > 0.6) {
+      const barGrad = ctx.createLinearGradient(x, y, x, y + h);
+      barGrad.addColorStop(0, fillTop);
+      barGrad.addColorStop(1, fillBot);
+      drawRoundedRect(x, y, fillW, h, 1.8);
+      ctx.fillStyle = barGrad;
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+      ctx.fillRect(x + 1, y + 0.7, Math.max(0, fillW - 2), 1.3);
+    }
+
+    // Diamond metallic end rivets
+    ctx.fillStyle = isGoldFrame ? '#FFE59E' : '#C4B5E0';
+    ctx.fillRect(x - 2, y + h * 0.5 - 1, 1.6, 2);
+    ctx.fillRect(x + w + 0.4, y + h * 0.5 - 1, 1.6, 2);
+    ctx.restore();
+  }
+
+  function renderBattleDioramaBackdrop(m, floorY, time) {
+    // 1. Subterranean Cavern Backdrop Gradient
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, m.combatH);
+    wallGrad.addColorStop(0, '#090612');
+    wallGrad.addColorStop(0.58, '#17112A');
+    wallGrad.addColorStop(1, '#22183A');
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, VW, m.combatH);
+
+    // 2. Arched Stone Sanctum Vaults & Pillars
+    const archCenters = [66, 195, 324];
+    for (let i = 0; i < archCenters.length; i++) {
+      const acx = archCenters[i];
+      const topY = 12;
+      ctx.strokeStyle = 'rgba(66, 50, 102, 0.46)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(acx - 52, floorY);
+      ctx.lineTo(acx - 52, topY + 38);
+      ctx.quadraticCurveTo(acx - 48, topY + 4, acx, topY);
+      ctx.quadraticCurveTo(acx + 48, topY + 4, acx + 52, topY + 38);
+      ctx.lineTo(acx + 52, floorY);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 226, 168, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Etched Alchemical Astrolabe Ring on Central Sanctum Wall
+    const sealY = Math.max(42, floorY - 46);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 184, 65, 0.11)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(195, sealY, 27, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + (prefersReducedMotion ? 0 : time * 0.08);
+      const px = 195 + Math.cos(a) * 22;
+      const py = sealY + Math.sin(a) * 22;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Flickering Wall Torches & Warm Radial Torchlight Glow
+    const torches = [122, 268];
+    for (let i = 0; i < torches.length; i++) {
+      const tx = torches[i];
+      const ty = Math.max(28, floorY - 52);
+      const flick = prefersReducedMotion
+        ? 1
+        : 0.9 + Math.sin(time * 8.7 + i * 2.3) * 0.06 + Math.cos(time * 14.9 + i) * 0.04;
+
+      // Warm radial torchlight pool on cavern wall
+      const glowR = 76 * flick;
+      const tGlow = ctx.createRadialGradient(tx, ty - 5, 3, tx, ty - 2, glowR);
+      tGlow.addColorStop(0, 'rgba(255, 206, 104, 0.32)');
+      tGlow.addColorStop(0.42, 'rgba(245, 152, 50, 0.14)');
+      tGlow.addColorStop(1, 'rgba(245, 140, 40, 0)');
+      ctx.fillStyle = tGlow;
+      ctx.beginPath();
+      ctx.arc(tx, ty - 2, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wrought-iron sconce bracket & brass brazier cup
+      ctx.strokeStyle = '#4A3A68';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty + 13);
+      ctx.lineTo(tx, ty + 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#C98F2E';
+      ctx.beginPath();
+      ctx.moveTo(tx - 5.5, ty);
+      ctx.lineTo(tx + 5.5, ty);
+      ctx.lineTo(tx + 3.2, ty + 5.5);
+      ctx.lineTo(tx - 3.2, ty + 5.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Layered flickering flame tongues
+      const sway = prefersReducedMotion ? 0 : Math.sin(time * 11.4 + i * 1.9) * 1.6;
+      ctx.fillStyle = '#FF6A28';
+      ctx.beginPath();
+      ctx.moveTo(tx - 4.4, ty);
+      ctx.quadraticCurveTo(tx - 5 + sway * 0.4, ty - 9 * flick, tx + sway, ty - 14.5 * flick);
+      ctx.quadraticCurveTo(tx + 5 + sway * 0.4, ty - 9 * flick, tx + 4.4, ty);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#FFD96A';
+      ctx.beginPath();
+      ctx.moveTo(tx - 2.4, ty);
+      ctx.quadraticCurveTo(tx - 2.4 + sway * 0.3, ty - 6 * flick, tx + sway * 0.7, ty - 9.6 * flick);
+      ctx.quadraticCurveTo(tx + 2.4 + sway * 0.3, ty - 6 * flick, tx + 2.4, ty);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 4. Drifting Golden & Arcane Mana Motes
+    for (let i = 0; i < dioramaMotes.length; i++) {
+      const mt = dioramaMotes[i];
+      const mx = (mt.nx + Math.sin(time * 1.5 + mt.phase) * mt.ampX) * VW;
+      const my = 8 + mt.ny * Math.max(30, floorY - 14);
+      const twinkle = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(time * 3.2 + mt.phase));
+      ctx.fillStyle = mt.gold
+        ? `rgba(255, 214, 112, ${twinkle.toFixed(2)})`
+        : `rgba(51, 216, 245, ${(twinkle * 0.85).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, mt.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Sculpted Stone Floor Platform & Engraved Approach Runes
+    const platH = m.boardTop - floorY;
+    const floorGrad = ctx.createLinearGradient(0, floorY - 3, 0, m.boardTop);
+    floorGrad.addColorStop(0, '#31254D');
+    floorGrad.addColorStop(0.22, '#211936');
+    floorGrad.addColorStop(1, '#120D1F');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, floorY - 2, VW, platH + 2);
+
+    // Torch-kissed stone top rim bevel & masonry joints
+    ctx.strokeStyle = 'rgba(255, 228, 174, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(6, floorY - 1.5);
+    ctx.lineTo(VW - 6, floorY - 1.5);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(12, 8, 22, 0.65)';
+    ctx.lineWidth = 1;
+    for (let sx = 28; sx < VW; sx += 38) {
+      ctx.beginPath();
+      ctx.moveTo(sx, floorY - 1);
+      ctx.lineTo(sx - 5, m.boardTop);
+      ctx.stroke();
+    }
+
+    // Approach Track Engraved Rune Stepping Circles (Slots 0..3)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 184, 65, 0.18)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(getSlotX(0, 0), floorY);
+    ctx.lineTo(getSlotX(3, 0), floorY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let s = 0; s <= 3; s++) {
+      const sx = getSlotX(s, 0);
+      const isDanger = s === 0;
+      ctx.fillStyle = isDanger ? 'rgba(242, 72, 107, 0.28)' : 'rgba(245, 184, 65, 0.13)';
+      ctx.strokeStyle = isDanger ? 'rgba(242, 72, 107, 0.72)' : 'rgba(245, 184, 65, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(sx, floorY, isDanger ? 13 : 10, 3.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderHero(x, floorY, time) {
+    const bob = prefersReducedMotion ? 0 : Math.sin(time * 3.1) * 1.65;
+    const castLean = heroCastFlash > 0 ? Math.sin(heroCastFlash * Math.PI) * 2.5 : 0;
+    const hx = x + castLean;
+    const shield = run ? run.heroShield : 0;
+    const curOrb = run && run.orbs[run.selectedOrbIdx] ? run.orbs[run.selectedOrbIdx] : ORB_CATALOG.stone;
+
+    ctx.save();
+
+    // Ground Contact Shadow
+    ctx.fillStyle = 'rgba(6, 4, 12, 0.58)';
+    ctx.beginPath();
+    ctx.ellipse(hx, floorY + 0.5, 16, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flowing Alchemist Cloak with Gold Trim
+    const sway = prefersReducedMotion ? 0 : Math.sin(time * 2.7) * 1.6;
+    const cloakGrad = ctx.createLinearGradient(hx - 15, floorY - 34 + bob, hx + 14, floorY);
+    cloakGrad.addColorStop(0, '#3C2866');
+    cloakGrad.addColorStop(0.55, '#251842');
+    cloakGrad.addColorStop(1, '#140C26');
+    ctx.fillStyle = cloakGrad;
+    ctx.strokeStyle = '#F5B841';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(hx - 16 + sway * 0.6, floorY);
+    ctx.quadraticCurveTo(hx - 15, floorY - 17 + bob, hx - 9, floorY - 29 + bob);
+    ctx.lineTo(hx + 9, floorY - 29 + bob);
+    ctx.quadraticCurveTo(hx + 14, floorY - 16 + bob, hx + 14, floorY);
+    ctx.quadraticCurveTo(hx, floorY - 2.2, hx - 16 + sway * 0.6, floorY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Alchemist Bandolier Sash & Glowing Mini Potion Vials
+    ctx.strokeStyle = '#9C6B24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(hx - 8, floorY - 26 + bob);
+    ctx.lineTo(hx + 9, floorY - 11 + bob);
+    ctx.stroke();
+
+    ctx.fillStyle = '#F2486B';
+    ctx.beginPath();
+    ctx.arc(hx - 2, floorY - 19 + bob, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#17C992';
+    ctx.beginPath();
+    ctx.arc(hx + 3.5, floorY - 15 + bob, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Shadowed Face under Wizard Brim + Glowing Arcane Eyes
+    ctx.fillStyle = '#100A1F';
+    ctx.beginPath();
+    ctx.arc(hx + 0.5, floorY - 31 + bob, 7.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    const eyeColor = heroCastFlash > 0.25 ? '#FFF5B8' : '#4EF2FF';
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.ellipse(hx - 2, floorY - 30.8 + bob, 1.9, 1.35, -0.1, 0, Math.PI * 2);
+    ctx.ellipse(hx + 3.8, floorY - 30.8 + bob, 1.9, 1.35, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pointed Wizard Hat with Crooked Tip & Burnished Gold Band
+    const hatBob = bob + (prefersReducedMotion ? 0 : Math.sin(time * 3.1 - 0.5) * 0.6);
+    const hatGrad = ctx.createLinearGradient(hx - 14, floorY - 52 + hatBob, hx + 14, floorY - 33 + hatBob);
+    hatGrad.addColorStop(0, '#462E78');
+    hatGrad.addColorStop(0.6, '#271947');
+    hatGrad.addColorStop(1, '#180F2E');
+    ctx.fillStyle = hatGrad;
+    ctx.strokeStyle = '#6D52A3';
+    ctx.lineWidth = 1.1;
+
+    // Hat cone with charming crooked alchemist tip
+    ctx.beginPath();
+    ctx.moveTo(hx - 10, floorY - 34.5 + hatBob);
+    ctx.quadraticCurveTo(hx - 6, floorY - 47 + hatBob, hx - 12, floorY - 52 + hatBob);
+    ctx.quadraticCurveTo(hx - 1, floorY - 49 + hatBob, hx + 9.5, floorY - 34.5 + hatBob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Burnished gold hat band & buckle
+    ctx.strokeStyle = '#F5B841';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(hx - 9.5, floorY - 35.5 + hatBob);
+    ctx.lineTo(hx + 9, floorY - 35.5 + hatBob);
+    ctx.stroke();
+    ctx.fillStyle = '#FFE599';
+    ctx.fillRect(hx - 1.5, floorY - 37.2 + hatBob, 3.6, 3.2);
+
+    // Wide curved wizard hat brim
+    ctx.fillStyle = '#22153D';
+    ctx.strokeStyle = '#F5B841';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(hx - 17, floorY - 33.5 + hatBob);
+    ctx.quadraticCurveTo(hx + 0.5, floorY - 37.5 + hatBob, hx + 17.5, floorY - 33 + hatBob);
+    ctx.quadraticCurveTo(hx + 0.5, floorY - 31 + hatBob, hx - 17, floorY - 33.5 + hatBob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Alchemy Staff with Crescent Prongs & Glowing Crystal Tip (Flashes on Shot!)
+    const sxBase = hx + 14.5;
+    const sxTop = hx + 18.5 + castLean * 0.6;
+    const syTop = floorY - 37 + bob;
+    ctx.strokeStyle = '#9E6E2B';
+    ctx.lineWidth = 2.3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(sxBase, floorY);
+    ctx.lineTo(sxTop - 1, syTop + 5);
+    ctx.stroke();
+
+    // Golden crescent staff cradle
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(sxTop, syTop, 5.6, Math.PI * 0.18, Math.PI * 0.92);
+    ctx.stroke();
+
+    // Glowing Staff Crystal + Cast Flash Burst
+    const orbCol = curOrb.color || '#33D8F5';
+    const crystalR = 3.8 + heroCastFlash * 1.8;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const cGlow = ctx.createRadialGradient(sxTop, syTop - 0.5, 0.5, sxTop, syTop - 0.5, 10 + heroCastFlash * 14);
+    cGlow.addColorStop(0, '#FFFFFF');
+    cGlow.addColorStop(0.35, orbCol);
+    cGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = cGlow;
+    ctx.beginPath();
+    ctx.arc(sxTop, syTop - 0.5, 10 + heroCastFlash * 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (heroCastFlash > 0.05) {
+      const flare = heroCastFlash * 11;
+      ctx.strokeStyle = '#FFF5C2';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(sxTop - flare, syTop - 0.5);
+      ctx.lineTo(sxTop + flare, syTop - 0.5);
+      ctx.moveTo(sxTop, syTop - 0.5 - flare);
+      ctx.lineTo(sxTop, syTop - 0.5 + flare);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Faceted crystal diamond core
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(sxTop, syTop - 0.5 - crystalR);
+    ctx.lineTo(sxTop + crystalR * 0.75, syTop - 0.5);
+    ctx.lineTo(sxTop, syTop - 0.5 + crystalR);
+    ctx.lineTo(sxTop - crystalR * 0.75, syTop - 0.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shimmering Translucent Hexagonal Runic Shield Bubble when Hero Shield > 0
+    if (shield > 0) {
+      const scx = hx + 1;
+      const scy = floorY - 24 + bob * 0.4;
+      const sr = 27.5;
+      const rot = prefersReducedMotion ? 0 : Math.sin(time * 1.6) * 0.05;
+
+      ctx.save();
+      const sFill = ctx.createRadialGradient(scx - 6, scy - 8, 4, scx, scy, sr);
+      sFill.addColorStop(0, 'rgba(23, 201, 146, 0.04)');
+      sFill.addColorStop(0.7, 'rgba(23, 201, 146, 0.14)');
+      sFill.addColorStop(1, 'rgba(51, 216, 245, 0.3)');
+      ctx.fillStyle = sFill;
+      ctx.strokeStyle = 'rgba(72, 245, 192, 0.82)';
+      ctx.lineWidth = 1.6;
+
+      ctx.beginPath();
+      const verts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 - Math.PI * 0.5 + rot;
+        const vx = scx + Math.cos(a) * sr;
+        const vy = scy + Math.sin(a) * (sr * 0.94);
+        verts.push({ x: vx, y: vy });
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner hexagonal runic lattice & glowing vertex runes
+      ctx.strokeStyle = 'rgba(155, 255, 224, 0.26)';
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        ctx.moveTo(scx, scy);
+        ctx.lineTo(verts[i].x, verts[i].y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#B8FFEA';
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(verts[i].x, verts[i].y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Sculpted Hero HP Bar & Gilded Shield Badge
+    if (run) {
+      const ratio = Math.max(0, Math.min(1, run.heroHp / run.heroMaxHp));
+      drawMetallicBar(
+        x - 25,
+        floorY + 5,
+        54,
+        5.5,
+        ratio,
+        ratio > 0.35 ? '#38F2B2' : '#FF7592',
+        ratio > 0.35 ? '#0D9668' : '#C81E45',
+        true
+      );
+
+      if (shield > 0) {
+        const badgeY = Math.max(8, floorY - 68);
+        drawRoundedRect(x - 24, badgeY, 52, 16, 5);
+        ctx.fillStyle = 'rgba(14, 34, 30, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = '#34ECAE';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.fillStyle = '#75FFD0';
+        ctx.font = '800 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`✦ 盾 ${shield}`, x + 2, badgeY + 11.8);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function renderEnemy(enemy, floorY, time, stackIdx) {
+    const recoil = enemy.hurtFlash > 0 ? Math.sin(enemy.hurtFlash * Math.PI) * 6.5 : 0;
+    const x = getEnemyScreenX(enemy) + recoil;
+    const phase = x * 0.04;
+    const bob = prefersReducedMotion ? 0 : Math.sin(time * 3.5 + phase) * 1.9;
+    const whiteHit = enemy.hurtFlash > 0.36;
+
+    ctx.save();
+
+    // Ground Contact Shadow
+    ctx.fillStyle = 'rgba(6, 4, 12, 0.56)';
+    ctx.beginPath();
+    ctx.ellipse(x, floorY + 0.5, enemy.isBoss ? 22 : 14, enemy.isBoss ? 4.2 : 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (enemy.kind === 'boss_colossus' || enemy.kind === 'boss_core') {
+      // CROWNED DEMON ARCHON BOSS
+      const isCore = enemy.kind === 'boss_core';
+      const primaryCol = whiteHit ? '#FFFFFF' : (isCore ? '#F2486B' : '#F5B841');
+      const armorDark = whiteHit ? '#FFF0F5' : (isCore ? '#261029' : '#2B1A14');
+      const armorMid = whiteHit ? '#FFFFFF' : (isCore ? '#4A1942' : '#4D2B18');
+      const by = floorY + bob;
+
+      // Sweeping Dark Archon Wings / Mantle
+      const wingSpread = prefersReducedMotion ? 0 : Math.sin(time * 2.8) * 2.4;
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#1A0F2B';
+      ctx.strokeStyle = primaryCol;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x, by - 32);
+      ctx.lineTo(x - 27 - wingSpread, by - 44);
+      ctx.lineTo(x - 22 - wingSpread * 0.5, by - 17);
+      ctx.lineTo(x - 13, by - 8);
+      ctx.lineTo(x + 13, by - 8);
+      ctx.lineTo(x + 22 + wingSpread * 0.5, by - 17);
+      ctx.lineTo(x + 27 + wingSpread, by - 44);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Armored Archon Torso & Gilded Pauldrons
+      const bodyGrad = ctx.createLinearGradient(x, by - 44, x, floorY);
+      bodyGrad.addColorStop(0, armorMid);
+      bodyGrad.addColorStop(1, armorDark);
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = whiteHit ? '#FFFFFF' : '#F5B841';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x - 15, floorY);
+      ctx.lineTo(x - 18, by - 28);
+      ctx.lineTo(x - 9, by - 39);
+      ctx.lineTo(x + 9, by - 39);
+      ctx.lineTo(x + 18, by - 28);
+      ctx.lineTo(x + 15, floorY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Great Curved Demon Horns
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#140D21';
+      ctx.strokeStyle = '#F5B841';
+      ctx.lineWidth = 1.2;
+      [-1, 1].forEach((dir) => {
+        ctx.beginPath();
+        ctx.moveTo(x + dir * 7, by - 39);
+        ctx.quadraticCurveTo(x + dir * 19, by - 45, x + dir * 15, by - 55);
+        ctx.quadraticCurveTo(x + dir * 11, by - 45, x + dir * 3, by - 40);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Levitating Golden Alchemical Crown
+      const crownY = by - 50 + (prefersReducedMotion ? 0 : Math.sin(time * 4.4) * 1.4);
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#FFE082';
+      ctx.strokeStyle = '#9C620C';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, crownY);
+      ctx.lineTo(x - 10, crownY - 7);
+      ctx.lineTo(x - 4.5, crownY - 3.5);
+      ctx.lineTo(x, crownY - 9.5);
+      ctx.lineTo(x + 4.5, crownY - 3.5);
+      ctx.lineTo(x + 10, crownY - 7);
+      ctx.lineTo(x + 9, crownY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Crown Ruby & Blazing Chest Core Sigil
+      ctx.fillStyle = '#F2486B';
+      ctx.beginPath();
+      ctx.arc(x, crownY - 3.2, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = primaryCol;
+      ctx.beginPath();
+      ctx.arc(x, by - 21, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFF9DC';
+      ctx.beginPath();
+      ctx.arc(x, by - 21, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Blazing Archon Eyes
+      ctx.fillStyle = '#FFF6C4';
+      ctx.beginPath();
+      ctx.moveTo(x - 8, by - 34);
+      ctx.lineTo(x - 2.5, by - 32.5);
+      ctx.lineTo(x - 6, by - 31);
+      ctx.closePath();
+      ctx.moveTo(x + 8, by - 34);
+      ctx.lineTo(x + 2.5, by - 32.5);
+      ctx.lineTo(x + 6, by - 31);
+      ctx.closePath();
+      ctx.fill();
+    } else if (enemy.kind === 'slime') {
+      // GLOSSY TRANSLUCENT ALCHEMICAL SLIME
+      const squash = prefersReducedMotion ? 0 : Math.sin(time * 4.2 + phase) * 0.065;
+      ctx.save();
+      ctx.translate(x, floorY);
+      ctx.scale(1 + squash, 1 - squash);
+
+      // Suspended glowing alchemical core & bubbles inside translucent jelly
+      const jelly = ctx.createRadialGradient(-4, -14, 2, 0, -10, 17);
+      if (whiteHit) {
+        jelly.addColorStop(0, '#FFFFFF');
+        jelly.addColorStop(1, '#E2FFF5');
+      } else {
+        jelly.addColorStop(0, 'rgba(130, 255, 214, 0.92)');
+        jelly.addColorStop(0.55, 'rgba(23, 201, 146, 0.82)');
+        jelly.addColorStop(1, 'rgba(7, 84, 62, 0.92)');
+      }
+      ctx.fillStyle = jelly;
+      ctx.strokeStyle = whiteHit ? '#FFFFFF' : '#75FFD0';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-15.5, 0);
+      ctx.bezierCurveTo(-16.5, -15, -9, -23, 0, -23);
+      ctx.bezierCurveTo(9, -23, 16.5, -15, 15.5, 0);
+      ctx.quadraticCurveTo(7, -1.6, 0, 0);
+      ctx.quadraticCurveTo(-7, 1.2, -15.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      if (!whiteHit) {
+        // Floating inner alchemy core & bubbles
+        ctx.fillStyle = 'rgba(245, 184, 65, 0.55)';
+        ctx.beginPath();
+        ctx.arc(2, -9, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(230, 255, 246, 0.68)';
+        ctx.beginPath();
+        ctx.arc(-6.5, -6, 1.6, 0, Math.PI * 2);
+        ctx.arc(6.5, -13, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glossy upper-left liquid highlight arc
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.beginPath();
+      ctx.ellipse(-5.8, -16.2, 4.2, 1.9, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing amber slime eyes
+      ctx.fillStyle = whiteHit ? '#0D0A16' : '#FFE38E';
+      ctx.beginPath();
+      ctx.arc(-4.6, -10.5, 2.0, 0, Math.PI * 2);
+      ctx.arc(3.4, -10.5, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (enemy.kind === 'golem') {
+      // ARMORED GOLEM KNIGHT
+      const gy = floorY + bob * 0.65;
+      const plateGrad = ctx.createLinearGradient(x - 16, gy - 36, x + 16, floorY);
+      if (whiteHit) {
+        plateGrad.addColorStop(0, '#FFFFFF');
+        plateGrad.addColorStop(1, '#FFF3D6');
+      } else {
+        plateGrad.addColorStop(0, '#594A78');
+        plateGrad.addColorStop(0.55, '#2E2444');
+        plateGrad.addColorStop(1, '#181226');
+      }
+
+      // Armored torso & pauldrons
+      ctx.fillStyle = plateGrad;
+      ctx.strokeStyle = whiteHit ? '#FFFFFF' : '#F5B841';
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(x - 14, gy - 28, 28, 28, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Riveted shoulder pauldrons
+      drawRoundedRect(x - 18, gy - 29, 8, 12, 3.5);
+      ctx.fill();
+      ctx.stroke();
+      drawRoundedRect(x + 10, gy - 29, 8, 12, 3.5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Knight Visor Great-Helm
+      drawRoundedRect(x - 9.5, gy - 38, 19, 12, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Blazing furnace visor slit & chest rune crystal
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#FFE07D';
+      ctx.fillRect(x - 6, gy - 33, 12, 2.8);
+
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#33D8F5';
+      ctx.beginPath();
+      ctx.moveTo(x, gy - 21);
+      ctx.lineTo(x + 4.2, gy - 15.5);
+      ctx.lineTo(x, gy - 10);
+      ctx.lineTo(x - 4.2, gy - 15.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Heavy Golem Tower Shield on front side
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#241B38';
+      ctx.strokeStyle = '#F5B841';
+      ctx.lineWidth = 1.4;
+      drawRoundedRect(x - 19, gy - 21, 8.5, 19, 3);
+      ctx.fill();
+      ctx.stroke();
+    } else if (enemy.kind === 'bat') {
+      // HORNED WINGED GARGOYLE / IMP
+      const cy = floorY - 21 + bob * 1.3;
+      const flap = prefersReducedMotion ? 0 : Math.sin(time * 8.4 + phase) * 6.5;
+
+      // Articulated Gargoyle Bat Wings
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#261C42';
+      ctx.strokeStyle = whiteHit ? '#FFFFFF' : '#33D8F5';
+      ctx.lineWidth = 1.4;
+      [-1, 1].forEach((dir) => {
+        ctx.beginPath();
+        ctx.moveTo(x + dir * 4, cy - 2);
+        ctx.quadraticCurveTo(x + dir * 15, cy - 13 - flap, x + dir * 21, cy - 4 - flap * 0.7);
+        ctx.quadraticCurveTo(x + dir * 15, cy + 1, x + dir * 13, cy + 7);
+        ctx.quadraticCurveTo(x + dir * 8, cy + 3, x + dir * 5, cy + 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Gargoyle Torso & Head
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#342757';
+      ctx.beginPath();
+      ctx.arc(x, cy, 8.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Swept Gargoyle Horns
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#F5B841';
+      [-1, 1].forEach((dir) => {
+        ctx.beginPath();
+        ctx.moveTo(x + dir * 3.5, cy - 7);
+        ctx.lineTo(x + dir * 8.5, cy - 14.5);
+        ctx.lineTo(x + dir * 6.5, cy - 5.5);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Glowing Cyan Eyes & Tiny Fangs
+      ctx.fillStyle = whiteHit ? '#0D0A16' : '#67F5FF';
+      ctx.beginPath();
+      ctx.arc(x - 3.3, cy - 1.2, 1.8, 0, Math.PI * 2);
+      ctx.arc(x + 3.3, cy - 1.2, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // HORNED CRIMSON IMP / FIEND ('wraith')
+      const iy = floorY + bob * 1.1;
+
+      // Barbed Fiend Tail
+      ctx.strokeStyle = whiteHit ? '#FFFFFF' : '#F2486B';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x + 6, iy - 10);
+      ctx.quadraticCurveTo(x + 17, iy - 12, x + 15, iy - 22);
+      ctx.stroke();
+
+      // Tattered Crimson-Obsidian Cloak & Fiend Body
+      const impGrad = ctx.createLinearGradient(x, iy - 35, x, floorY);
+      if (whiteHit) {
+        impGrad.addColorStop(0, '#FFFFFF');
+        impGrad.addColorStop(1, '#FFE4EC');
+      } else {
+        impGrad.addColorStop(0, '#8A1C3B');
+        impGrad.addColorStop(0.55, '#3E1128');
+        impGrad.addColorStop(1, '#190917');
+      }
+      ctx.fillStyle = impGrad;
+      ctx.strokeStyle = whiteHit ? '#FFFFFF' : '#F2486B';
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(x, iy - 31);
+      ctx.lineTo(x + 12, iy - 17);
+      ctx.lineTo(x + 10, floorY);
+      ctx.lineTo(x + 4, iy - 4);
+      ctx.lineTo(x, floorY);
+      ctx.lineTo(x - 4, iy - 4);
+      ctx.lineTo(x - 10, floorY);
+      ctx.lineTo(x - 12, iy - 17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Curved Crimson-Gold Imp Horns
+      ctx.fillStyle = whiteHit ? '#FFFFFF' : '#F5B841';
+      [-1, 1].forEach((dir) => {
+        ctx.beginPath();
+        ctx.moveTo(x + dir * 3, iy - 29);
+        ctx.quadraticCurveTo(x + dir * 12, iy - 34, x + dir * 9.5, iy - 41);
+        ctx.quadraticCurveTo(x + dir * 6, iy - 34, x + dir * 1, iy - 30);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Blazing Fiend Eyes
+      ctx.fillStyle = whiteHit ? '#0D0A16' : '#FFF3B0';
+      ctx.beginPath();
+      ctx.ellipse(x - 3.6, iy - 23.5, 2.1, 1.3, 0.22, 0, Math.PI * 2);
+      ctx.ellipse(x + 3.6, iy - 23.5, 2.1, 1.3, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Gilded Intent Plaque above Enemy (Melee vs Advance)
+    const inMelee = enemy.slot <= 0;
+    const rawIntentY = (enemy.isBoss ? floorY - 64 : floorY - 49) - stackIdx * 13;
+    const intentY = Math.max(13, rawIntentY);
+    const labelTxt = inMelee ? `⚔ 攻 ${enemy.atk}` : '◂ 逼近';
+    drawRoundedRect(x - 23, intentY - 10.5, 46, 14, 4.5);
+    ctx.fillStyle = inMelee ? 'rgba(64, 14, 30, 0.9)' : 'rgba(22, 16, 38, 0.86)';
+    ctx.fill();
+    ctx.strokeStyle = inMelee ? '#F2486B' : 'rgba(245, 184, 65, 0.36)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.font = '800 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = inMelee ? '#FF9EB0' : '#D4CAE8';
+    ctx.fillText(labelTxt, x, intentY - 0.3);
+
+    // Sculpted Metallic-Framed Enemy HP Bar
+    const bw = enemy.isBoss ? 58 : 42;
+    const bx = x - bw * 0.5;
+    const by = floorY + 3.5 + (stackIdx % 2) * 8.5;
+    const ratio = Math.max(0, Math.min(1, enemy.hp / enemy.maxHp));
+    drawMetallicBar(
+      bx,
+      by,
+      bw,
+      5,
+      ratio,
+      enemy.isBoss ? '#FFE285' : '#FF7894',
+      enemy.isBoss ? '#D98614' : '#C91F46',
+      enemy.isBoss
+    );
+
+    ctx.font = '800 10px system-ui, sans-serif';
+    ctx.strokeStyle = '#090612';
+    ctx.lineWidth = 2.4;
+    ctx.strokeText(`${enemy.hp}`, x, by + 13.5);
+    ctx.fillStyle = '#F7F2E7';
+    ctx.fillText(`${enemy.hp}`, x, by + 13.5);
+    ctx.restore();
+  }
+
+  function renderManaRibbon(points, color, baseRadius) {
+    if (!points || points.length < 2) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 1; i < points.length; i++) {
+      const p0 = points[i - 1];
+      const p1 = points[i];
+      const frac = i / points.length;
+
+      // Outer magical colored ribbon glow
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = frac * 0.44;
+      ctx.lineWidth = Math.max(1.5, baseRadius * 1.45 * frac);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+
+      // Hot inner white-gold mana filament
+      ctx.strokeStyle = '#FFF7D6';
+      ctx.globalAlpha = frac * 0.52;
+      ctx.lineWidth = Math.max(0.8, baseRadius * 0.48 * frac);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderStage(nowSec) {
+    ensureSpriteCache();
+    ctx.save();
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+
+    // Screen shake offset
+    if (screenShake > 0.1 && !prefersReducedMotion) {
+      const sx = (Math.random() - 0.5) * screenShake;
+      const sy = (Math.random() - 0.5) * screenShake;
+      ctx.translate(sx, sy);
+    }
+
+    // Clear Sanctum Amethyst-Obsidian Cabinet Background
+    const boardGrad = ctx.createLinearGradient(0, 0, 0, VH);
+    boardGrad.addColorStop(0, '#0D0A16');
+    boardGrad.addColorStop(0.55, '#130E22');
+    boardGrad.addColorStop(1, '#090710');
+    ctx.fillStyle = boardGrad;
+    ctx.fillRect(-10, -10, VW + 20, VH + 20);
+
+    const m = getLayoutMetrics();
+    const floorY = m.combatH - 22;
+
+    // 1. TOP TORCHLIT CAVERN BATTLE DIORAMA (~24% Canvas Height)
+    renderBattleDioramaBackdrop(m, floorY, nowSec);
+
+    // Hero & Enemies
+    renderHero(52, floorY, nowSec);
+
+    if (run && run.enemies) {
+      const slotCounts = {};
+      run.enemies.forEach((en) => {
+        if (en.hp <= 0) return;
+        const key = Math.round(en.slot);
+        const sIdx = slotCounts[key] || 0;
+        slotCounts[key] = sIdx + 1;
+        renderEnemy(en, floorY, nowSec, sIdx);
+      });
+    }
+
+    // Hero Charged Alchemy Orb Attack Projectile + Blazing Mana Ribbon
+    if (attackAnim) {
+      const p = Math.min(1, attackAnim.t / attackAnim.dur);
+      const ax = attackAnim.startX + (attackAnim.endX - attackAnim.startX) * p;
+      const ay = attackAnim.startY - Math.sin(p * Math.PI) * 18;
+
+      const cometPts = [];
+      for (let k = 5; k >= 0; k--) {
+        const tp = Math.max(0, p - k * 0.055);
+        cometPts.push({
+          x: attackAnim.startX + (attackAnim.endX - attackAnim.startX) * tp,
+          y: attackAnim.startY - Math.sin(tp * Math.PI) * 18
+        });
+      }
+      renderManaRibbon(cometPts, attackAnim.color, 8.5);
+
+      const projSp = spriteCache.orbs[attackAnim.orbType] || spriteCache.orbs.stone;
+      if (projSp) {
+        ctx.drawImage(projSp.canvas, ax - 17, ay - 17.5, 34, 34);
+      }
+    }
+
+    // Ornate Sculpted Burnished Brass Divider Rail between Diorama & Crucible Board
+    const railGrad = ctx.createLinearGradient(0, m.boardTop - 2, 0, m.boardTop + 3);
+    railGrad.addColorStop(0, '#FFE291');
+    railGrad.addColorStop(0.45, '#D49428');
+    railGrad.addColorStop(1, '#4C3107');
+    ctx.fillStyle = railGrad;
+    ctx.fillRect(0, m.boardTop - 1.5, VW, 4);
+
+    // 2. MAIN PACHINKO ALCHEMY CRUCIBLE (~76% Canvas Height)
+    // Faint Sacred Geometry Astrolabe Watermark in Pegboard Sanctum
+    const bgCx = VW * 0.5;
+    const bgCy = (m.pegTop + m.pegBottom) * 0.5;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 184, 65, 0.05)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(bgCx, bgCy, 126, 0, Math.PI * 2);
+    ctx.arc(bgCx, bgCy, 88, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const px = bgCx + Math.cos(a) * 126;
+      const py = bgCy + Math.sin(a) * 126;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    // Gilded Sanctum Side Guide Pillars with Brass Rivets
+    ctx.strokeStyle = 'rgba(138, 104, 198, 0.34)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(9, m.boardTop + 5);
+    ctx.lineTo(9, VH - 8);
+    ctx.moveTo(VW - 9, m.boardTop + 5);
+    ctx.lineTo(VW - 9, VH - 8);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(245, 184, 65, 0.45)';
+    for (let ry = m.boardTop + 28; ry < VH - 18; ry += 56) {
+      ctx.beginPath();
+      ctx.arc(9, ry, 2, 0, Math.PI * 2);
+      ctx.arc(VW - 9, ry, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bottom Bounce Net Relic Visual (Ethereal Emerald Rune Stream)
+    if (netCharges > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(23, 201, 146, 0.35)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(12, VH - 12);
+      ctx.lineTo(VW - 12, VH - 12);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = '#34ECAE';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([9, 5]);
+      ctx.beginPath();
+      ctx.moveTo(12, VH - 12);
+      ctx.lineTo(VW - 12, VH - 12);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Gilded Live Shot Charge Readout Plaques (Top Left & Right of Pegboard)
+    if (run) {
+      const mult = getCritMultiplier();
+      const total = Math.round(shotCharge * mult);
+      drawRoundedRect(15, m.boardTop + 8, 126, 24, 7);
+      ctx.fillStyle = 'rgba(24, 19, 38, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = mult > 1 ? '#F5B841' : 'rgba(245, 184, 65, 0.3)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      ctx.fillStyle = mult > 1 ? '#FFE18A' : '#F7F2E7';
+      ctx.font = '800 12px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(mult > 1 ? `✦ 蓄能 ${total} (×${mult})` : `蓄能伤害 ${total}`, 23, m.boardTop + 24);
+
+      if (run.relics.includes('every7_bolt')) {
+        const rem = 7 - (shotHits % 7);
+        drawRoundedRect(VW - 117, m.boardTop + 8, 102, 24, 7);
+        ctx.fillStyle = 'rgba(24, 19, 38, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(51, 216, 245, 0.42)';
+        ctx.stroke();
+        ctx.fillStyle = '#5EE6FF';
+        ctx.textAlign = 'right';
+        ctx.fillText(`导轨差 ${rem} 钉`, VW - 23, m.boardTop + 24);
+      }
+    }
+
+    // Curved Gravity Trajectory Preview + First Bounce!
+    if (run && gameState === 'playing' && turnPhase === 'aim') {
+      const selOrb = run.orbs[run.selectedOrbIdx] || ORB_CATALOG.stone;
+      const preview = computeTrajectoryPreview(aimAngle, selOrb);
+
+      // Primary Gravity Arc Pearls
+      for (let i = 1; i < preview.primaryArc.length; i++) {
+        const pt = preview.primaryArc[i];
+        const alpha = 0.88 - (i / preview.primaryArc.length) * 0.36;
+        ctx.fillStyle = `rgba(82, 232, 255, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Predicted Impact Rune Reticle + Highlighted First Peg
+      if (preview.impact) {
+        ctx.strokeStyle = '#FFE084';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(preview.impact.x, preview.impact.y, selOrb.radius + 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (preview.impact.peg) {
+          ctx.strokeStyle = 'rgba(245, 184, 65, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(preview.impact.peg.x, preview.impact.peg.y, preview.impact.peg.r + 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Predicted First Bounce Golden Arc
+      for (let i = 1; i < preview.bounceArc.length; i++) {
+        const pt = preview.bounceArc[i];
+        const alpha = 0.74 * (1 - i / preview.bounceArc.length);
+        ctx.fillStyle = `rgba(245, 184, 65, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 1.95, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Ornate Alchemical Crucible Launcher Turret
+    ctx.save();
+    ctx.translate(m.launchX, m.launchY);
+    ctx.rotate(aimAngle - Math.PI * 0.5);
+
+    const turretGrad = ctx.createLinearGradient(-12, -8, 12, 18);
+    turretGrad.addColorStop(0, '#362954');
+    turretGrad.addColorStop(0.6, '#1E1633');
+    turretGrad.addColorStop(1, '#120C20');
+    ctx.fillStyle = turretGrad;
+    ctx.strokeStyle = '#F5B841';
+    ctx.lineWidth = 1.7;
+    drawRoundedRect(-11.5, -8.5, 23, 25, 6.5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Burnished brass muzzle ring
+    ctx.fillStyle = '#FFE08A';
+    ctx.fillRect(-9.5, 12.5, 19, 3);
+    ctx.restore();
+
+    // Loaded 3D Swirling Potion Orb Preview inside Launcher Chamber
+    if (run && turnPhase === 'aim') {
+      const selOrb = run.orbs[run.selectedOrbIdx];
+      if (selOrb) {
+        const orbSp = spriteCache.orbs[selOrb.type] || spriteCache.orbs.stone;
+        if (orbSp) {
+          ctx.drawImage(orbSp.canvas, m.launchX - 13.5, m.launchY - 14, 27, 27);
+        }
+      }
+    }
+
+    // Render ~52 Offscreen Cached 3D Shaded Gem/Brass Pegs
+    if (run && run.pegs) {
+      for (let i = 0; i < run.pegs.length; i++) {
+        const p = run.pegs[i];
+        if (p.state === 'detonated') {
+          ctx.strokeStyle = 'rgba(242, 72, 107, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+          ctx.stroke();
+          continue;
+        }
+
+        if (p.state !== 'active') {
+          const sock = p.state === 'spent_emerald' ? spriteCache.pegs.spent_emerald : spriteCache.pegs.spent;
+          if (sock) {
+            ctx.drawImage(sock.canvas, p.x - sock.half, p.y - sock.half, sock.size, sock.size);
+          }
+          continue;
+        }
+
+        const scalePulse = 1 + p.pulse * 0.22;
+
+        if (p.kind === 'crit') {
+          // Pulsing golden sun-gem halo
+          if (!prefersReducedMotion) {
+            const haloAlpha = 0.18 + 0.12 * Math.sin(nowSec * 4.5 + p.id);
+            ctx.strokeStyle = `rgba(255, 214, 102, ${haloAlpha.toFixed(2)})`;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r + 3.2 + Math.sin(nowSec * 4.5 + p.id) * 1.3, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          const sp = spriteCache.pegs.crit;
+          const sz = sp.size * scalePulse;
+          ctx.drawImage(sp.canvas, p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+        } else if (p.kind === 'bomb') {
+          const armed = p.hp === 1;
+          const sp = armed ? spriteCache.pegs.bomb_armed : spriteCache.pegs.bomb_idle;
+          const wobble = armed && !prefersReducedMotion ? 1 + Math.sin(nowSec * 15) * 0.08 : 1;
+          const sz = sp.size * scalePulse * wobble;
+          ctx.drawImage(sp.canvas, p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+
+          // Visibly Sparking Lit Fuse once Hit Once!
+          if (armed) {
+            const fx = p.x + 8.2 * wobble;
+            const fy = p.y - 8.8 * wobble;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const sparkGlow = ctx.createRadialGradient(fx, fy, 0.5, fx, fy, 7.5);
+            sparkGlow.addColorStop(0, '#FFFFFF');
+            sparkGlow.addColorStop(0.45, '#FFB830');
+            sparkGlow.addColorStop(1, 'rgba(242, 72, 107, 0)');
+            ctx.fillStyle = sparkGlow;
+            ctx.beginPath();
+            ctx.arc(fx, fy, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#FFF2B2';
+            ctx.lineWidth = 1.25;
+            for (let k = 0; k < 5; k++) {
+              const ang = nowSec * 16 + k * 1.256;
+              const len = 2.6 + ((k + Math.sin(nowSec * 24 + k)) % 2.4);
+              ctx.beginPath();
+              ctx.moveTo(fx, fy);
+              ctx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        } else if (p.kind === 'shield' || p.kind === 'refresh') {
+          const sp = p.kind === 'shield' ? spriteCache.pegs.shield : spriteCache.pegs.refresh;
+          const sz = sp.size * scalePulse;
+          ctx.drawImage(sp.canvas, p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+        } else {
+          const sp = spriteCache.pegs.normal;
+          const sz = sp.size * scalePulse;
+          ctx.drawImage(sp.canvas, p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+        }
+      }
+    }
+
+    // Active Falling Swirling Glass Potion Orbs & Additive Sparkling Mana Ribbons
+    for (let i = 0; i < activeOrbs.length; i++) {
+      const orb = activeOrbs[i];
+      renderManaRibbon(orb.trail, orb.color, orb.r);
+
+      // Sparkling trail motes along ribbon
+      if (orb.trail.length > 3) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let t = 1; t < orb.trail.length; t += 2) {
+          const tp = orb.trail[t];
+          const frac = t / orb.trail.length;
+          ctx.fillStyle = '#FFF9DC';
+          ctx.globalAlpha = frac * 0.65;
+          ctx.beginPath();
+          ctx.arc(tp.x + Math.sin(t * 2.4 + nowSec * 9) * 2.2, tp.y, 1.25 * frac + 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      const orbSp = spriteCache.orbs[orb.type] || spriteCache.orbs.stone;
+      const drawScale = orb.r / 11.2;
+      const drawSz = orbSp.size * drawScale;
+      ctx.drawImage(orbSp.canvas, orb.x - drawSz * 0.5, orb.y - drawSz * 0.518, drawSz, drawSz);
+    }
+
+    // Dramatic Arcane Rune Circle Shockwaves
+    for (let i = 0; i < shockwaves.length; i++) {
+      const sw = shockwaves[i];
+      const prog = 1 - sw.life / sw.maxLife;
+      const curR = Math.max(3, sw.maxR * prog);
+      const alpha = Math.max(0, 1 - prog);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = sw.isRune ? 2.2 : 2.0;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, curR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (sw.isRune) {
+        // Inner inscribed rotating arcane hexagram & second ring
+        ctx.strokeStyle = '#FFE599';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, curR * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const rot = (sw.seed || 0) + prog * 1.9;
+        for (let tri = 0; tri < 2; tri++) {
+          ctx.beginPath();
+          for (let v = 0; v < 3; v++) {
+            const a = rot + tri * (Math.PI / 3) + (v / 3) * Math.PI * 2;
+            const vx = sw.x + Math.cos(a) * curR * 0.72;
+            const vy = sw.y + Math.sin(a) * curR * 0.72;
+            if (v === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Lightning / Arcane Bolts
+    for (let i = 0; i < bolts.length; i++) {
+      const b = bolts[i];
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, b.life / b.maxLife);
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      const midX = (b.x1 + b.x2) * 0.5 + (Math.random() - 0.5) * 16;
+      const midY = (b.y1 + b.y2) * 0.5 + (Math.random() - 0.5) * 14;
+      ctx.lineTo(midX, midY);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Capped Particles (<= 150)
+    for (let i = 0; i < particles.length; i++) {
+      const pt = particles[i];
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Floating Combat Text Popups
+    ctx.textAlign = 'center';
+    for (let i = 0; i < popups.length; i++) {
+      const pop = popups[i];
+      const alpha = Math.min(1, (pop.life / pop.maxLife) * 1.4);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.font = pop.big ? '800 13.5px system-ui, sans-serif' : '700 11.5px system-ui, sans-serif';
+      ctx.fillStyle = '#07050D';
+      ctx.fillText(pop.text, pop.x + 1.2, pop.y + 1.2);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.globalAlpha = 1;
+
+    // Subtle First-Floor Aim Hint Banner
+    if (run && run.floor === 1 && turnPhase === 'aim' && !isPointerAiming) {
+      ctx.fillStyle = 'rgba(245, 224, 178, 0.76)';
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✦ 按住画面任意处拖拽瞄准 · 松手发射魔珠 ✦', VW * 0.5, VH - 16);
+    }
+
+    ctx.restore();
+  }
+
+  // Simulation Update Step
+  function updateWorld(dt) {
+    const simDt = dt * fastForward;
+    screenShake = Math.max(0, screenShake - dt * 28);
+    heroCastFlash = Math.max(0, heroCastFlash - dt * 3.4);
+
+    if (!prefersReducedMotion) {
+      for (let i = 0; i < dioramaMotes.length; i++) {
+        const mt = dioramaMotes[i];
+        mt.ny -= mt.spdY * dt;
+        if (mt.ny < 0.04) {
+          mt.ny = 0.94;
+          mt.nx = (mt.nx + 0.29) % 1;
+        }
+      }
+    }
+
+    if (run) {
+      run.boardTime = (run.boardTime || 0) + simDt;
+      if (run.pegs) {
+        const hasOsc = run.pegs.some((p) => p.osc !== 0);
+        if (hasOsc) syncPegPositions(run.pegs, run.boardTime);
+        for (let i = 0; i < run.pegs.length; i++) {
+          if (run.pegs[i].pulse > 0) {
+            run.pegs[i].pulse = Math.max(0, run.pegs[i].pulse - dt * 4.5);
+          }
+        }
+      }
+
+      if (run.enemies) {
+        for (let i = 0; i < run.enemies.length; i++) {
+          const en = run.enemies[i];
+          en.visualSlot += (en.slot - en.visualSlot) * Math.min(1, simDt * 12);
+          if (en.hurtFlash > 0) en.hurtFlash = Math.max(0, en.hurtFlash - dt * 4.5);
+          if (en.lunge > 0) en.lunge = Math.max(0, en.lunge - simDt * 4.2);
+        }
+      }
+    }
+
+    if (gameState === 'playing') {
+      if (turnPhase === 'dropping') stepDroppingPhysics(simDt);
+      else if (turnPhase === 'attacking') stepHeroAttack(simDt);
+      else if (turnPhase === 'enemyTurn') stepEnemyTurn(simDt);
+    }
+
+    // Step Visual Effects
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 220 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.y -= 26 * dt;
+      p.life -= dt;
+      if (p.life <= 0) popups.splice(i, 1);
+    }
+
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      shockwaves[i].life -= dt;
+      if (shockwaves[i].life <= 0) shockwaves.splice(i, 1);
+    }
+
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      bolts[i].life -= dt;
+      if (bolts[i].life <= 0) bolts.splice(i, 1);
+    }
+  }
+
+  // Battery-Hygiene requestAnimationFrame Lifecycle (Pauses completely when document.hidden)
+  let rafId = 0;
+  let lastTime = performance.now();
+
+  function frame(now) {
+    if (document.hidden) {
+      rafId = 0;
+      return;
+    }
+    const dt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+
+    updateWorld(dt);
+    renderStage(now * 0.001);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function startLoop() {
+    if (rafId || document.hidden) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopLoop();
+      checkpointRun();
+    } else {
+      lastTime = performance.now();
+      startLoop();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    checkpointRun();
+  });
+
+  // Boot Cabinet
+  resizeCanvas();
+  refreshTitleScreen();
+  startLoop();
+})();
+</script>
+</body>
+</html>

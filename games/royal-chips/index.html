@@ -1,0 +1,3898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#061410">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="掌上俱乐部">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="王牌算筹：手机竖屏离线单文件扑克牌型构筑与可重排芯片倍率肉鸽游戏">
+<title>王牌算筹 · 牌型倍率构筑机柜</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23061410'/%3E%3Crect x='10' y='10' width='108' height='108' rx='22' fill='%23103327' stroke='%23EAB308' stroke-width='4'/%3E%3Crect x='24' y='24' width='50' height='68' rx='8' fill='%23FFFDF8' stroke='%23D6C7AE' stroke-width='2.5'/%3E%3Crect x='54' y='34' width='50' height='68' rx='8' fill='%23FFFDF8' stroke='%23EAB308' stroke-width='3'/%3E%3Cpath d='M79 53 L91 68 L79 83 L67 68 Z' fill='%23DC2626'/%3E%3Ccircle cx='40' cy='43' r='7' fill='%23111827'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-outer: #030907;
+    --bg-cabinet: #081C15;
+    --bg-panel: #140D0A;
+    --bg-elevated: #1F1510;
+    --felt-light: #133B2E;
+    --felt-mid: #0A231B;
+    --felt-dark: #061410;
+    --line-subtle: rgba(234, 179, 8, 0.20);
+    --line-strong: rgba(234, 179, 8, 0.42);
+    --gold-bright: #FDE047;
+    --gold-main: #EAB308;
+    --gold-warm: #F59E0B;
+    --gold-deep: #92400E;
+    --ivory-top: #FFFDF8;
+    --ivory-bot: #F3EDE0;
+    --suit-crimson: #DC2626;
+    --suit-ink: #111827;
+    --text-primary: #FAF6EE;
+    --text-muted: #B6C2BC;
+    --accent-amber: #F59E0B;
+    --accent-cyan: #38BDF8;
+    --accent-coral: #FB7185;
+    --accent-emerald: #10B981;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-card: "Georgia", "Times New Roman", ui-serif, serif;
+    --text-lg: 1.25rem;
+    --text-base: 0.9375rem;
+    --text-sm: 0.8125rem;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: radial-gradient(circle at 50% 42%, #0C241C 0%, var(--bg-outer) 75%);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  button {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* High-Roller Midnight Emerald Baize Table & Gilded Mahogany Cabinet */
+  .cabinet {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-width: 440px;
+    background: radial-gradient(ellipse at 50% 42%, #133B2E 0%, #0A231B 58%, #061410 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Subtle CSS Weave/Noise Felt Grain (0.045 opacity, 0 idle CPU) */
+  .cabinet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.045;
+    background-image:
+      repeating-linear-gradient(45deg, #FFFFFF 0px, #FFFFFF 1px, transparent 1px, transparent 4px),
+      repeating-linear-gradient(-45deg, #000000 0px, #000000 1px, transparent 1px, transparent 4px),
+      radial-gradient(#FFFFFF 0.75px, transparent 0.75px);
+    background-size: 6px 6px, 6px 6px, 5px 5px;
+  }
+
+  /* Overhead Casino Spotlight Vignette & Burnished Brass Inner Trim */
+  .cabinet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(250, 204, 21, 0.075) 0%, transparent 56%),
+      radial-gradient(ellipse at 50% 52%, transparent 50%, rgba(2, 8, 6, 0.72) 100%);
+    box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.24), inset 0 0 26px rgba(0, 0, 0, 0.65);
+  }
+
+  @media (min-width: 500px) {
+    .cabinet {
+      height: min(95dvh, 890px);
+      border: 2px solid rgba(234, 179, 8, 0.52);
+      border-radius: 22px;
+      box-shadow:
+        0 0 0 6px #1B100B,
+        0 0 0 7.5px rgba(245, 158, 11, 0.36),
+        0 28px 72px rgba(0, 0, 0, 0.88);
+    }
+  }
+
+  /* Top Mahogany & Brass VIP Dealer Rail HUD */
+  .hud {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, #1E130E 0%, #120B08 100%);
+    border-bottom: 1px solid rgba(234, 179, 8, 0.36);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.14);
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .hud-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgba(6, 12, 10, 0.58);
+    border: 1px solid rgba(234, 179, 8, 0.22);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+  }
+
+  .hud-pill .amber {
+    color: var(--gold-bright);
+    text-shadow: 0 0 8px rgba(234, 179, 8, 0.5);
+    font-weight: 800;
+  }
+  .hud-pill .cyan { color: var(--accent-cyan); }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    height: 35px;
+    min-width: 35px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(234, 179, 8, 0.34);
+    background: linear-gradient(180deg, #2A1B14 0%, #170F0B 100%);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 240, 195, 0.14);
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, background 140ms ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .icon-btn.active-amber {
+    border-color: var(--gold-main);
+    color: var(--gold-bright);
+    background: linear-gradient(180deg, #42280B 0%, #261605 100%);
+    box-shadow: 0 0 10px rgba(234, 179, 8, 0.25), inset 0 1px 0 rgba(253, 224, 71, 0.3);
+  }
+
+  .icon-btn.active-cyan {
+    border-color: var(--accent-cyan);
+    color: #BAE6FD;
+    background: linear-gradient(180deg, #0E344D 0%, #081E2E 100%);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(186, 230, 253, 0.3);
+  }
+
+  /* Collectible Embossed Joker Plaques Rack (5 Slots) */
+  .rack-wrap {
+    position: relative;
+    padding: 7px 10px 8px;
+    background: linear-gradient(180deg, rgba(16, 10, 8, 0.90) 0%, rgba(10, 24, 18, 0.88) 100%);
+    border-bottom: 1px solid rgba(234, 179, 8, 0.30);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+    flex-shrink: 0;
+    z-index: 18;
+  }
+
+  .rack-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #C7B99E;
+  }
+
+  .rack-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .chip-slot {
+    position: relative;
+    height: 60px;
+    border-radius: 10px;
+    border: 1px dashed rgba(234, 179, 8, 0.26);
+    background: radial-gradient(ellipse at 50% 50%, rgba(4, 12, 9, 0.78) 0%, rgba(2, 8, 6, 0.92) 100%);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.78);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 4px;
+    text-align: center;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .chip-slot.filled {
+    border-style: solid;
+    border-width: 1.5px;
+    cursor: pointer;
+    overflow: visible;
+  }
+
+  /* Ridged Poker Chip Metallic Notch Trim on Top & Bottom Edge */
+  .chip-slot.filled::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 2px;
+    bottom: 2px;
+    border-radius: 6px;
+    pointer-events: none;
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.26);
+    border-bottom: 1.5px dashed rgba(255, 255, 255, 0.20);
+  }
+
+  /* +筹码 Sapphire Blue Metallic Rim */
+  .chip-slot.cat-chip {
+    border-color: #38BDF8;
+    background:
+      radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.26) 0%, transparent 62%),
+      linear-gradient(180deg, #103352 0%, #091D33 58%, #051120 100%);
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(186, 230, 253, 0.55),
+      inset 0 0 0 1.5px rgba(2, 132, 199, 0.35);
+  }
+
+  /* +倍率 Ruby Crimson Metallic Rim */
+  .chip-slot.cat-add {
+    border-color: #FB7185;
+    background:
+      radial-gradient(circle at 50% 15%, rgba(251, 113, 133, 0.28) 0%, transparent 62%),
+      linear-gradient(180deg, #4E1423 0%, #2A0912 58%, #18040A 100%);
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(254, 205, 211, 0.55),
+      inset 0 0 0 1.5px rgba(225, 29, 72, 0.35);
+  }
+
+  /* ×倍率 Royal Gold Foil Metallic Rim */
+  .chip-slot.cat-mul {
+    border-color: #FACC15;
+    background:
+      radial-gradient(circle at 50% 15%, rgba(253, 224, 71, 0.32) 0%, transparent 64%),
+      linear-gradient(180deg, #54380A 0%, #2E1D04 58%, #1B1002 100%);
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.66),
+      0 0 10px rgba(234, 179, 8, 0.20),
+      inset 0 1px 0 rgba(254, 249, 195, 0.68),
+      inset 0 0 0 1.5px rgba(217, 119, 6, 0.42);
+  }
+
+  .chip-slot.selected {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 2px var(--gold-bright), 0 8px 16px rgba(0, 0, 0, 0.72);
+  }
+
+  @keyframes plaqueFirePop {
+    0% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-7px) scale(1.09) rotate(-2deg); }
+    100% { transform: translateY(-4px) scale(1.05) rotate(0deg); }
+  }
+
+  .chip-slot.firing {
+    animation: plaqueFirePop 200ms cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+    border-color: #FFFFFF;
+    box-shadow: 0 0 0 2px #FEF08A, 0 0 20px rgba(250, 204, 21, 0.75), 0 10px 18px rgba(0, 0, 0, 0.75);
+    z-index: 25;
+  }
+
+  .plaque-crest {
+    width: 14px;
+    height: 14px;
+    margin-bottom: 1px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+  }
+
+  .chip-slot-name {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #FFFDF8;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .chip-slot-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-top: 2px;
+    padding: 1px 5px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.42);
+    white-space: nowrap;
+  }
+
+  .cat-chip .chip-slot-tag { color: #7DD3FC; }
+  .cat-add .chip-slot-tag { color: #FDA4AF; }
+  .cat-mul .chip-slot-tag { color: #FDE047; }
+
+  .chip-empty-dot {
+    font-family: var(--font-card);
+    font-size: var(--text-sm);
+    color: rgba(234, 179, 8, 0.34);
+    font-weight: 700;
+  }
+
+  @keyframes popBadgeFloat {
+    0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.82); }
+    35% { opacity: 1; transform: translateX(-50%) translateY(-2px) scale(1.08); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+
+  .chip-pop {
+    position: absolute;
+    left: 50%;
+    bottom: -23px;
+    transform: translateX(-50%);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: var(--text-sm);
+    font-weight: 800;
+    white-space: nowrap;
+    z-index: 30;
+    pointer-events: none;
+    background: #140D0A;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+    animation: popBadgeFloat 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .chip-pop.pop-chip { color: #7DD3FC; border: 1.5px solid #38BDF8; }
+  .chip-pop.pop-add { color: #FDA4AF; border: 1.5px solid #FB7185; }
+  .chip-pop.pop-mul { color: #FDE047; border: 1.5px solid #FACC15; }
+
+  /* Chip Inspector Popover */
+  .chip-inspector {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: calc(100% + 5px);
+    background: linear-gradient(180deg, #21150F 0%, #140C08 100%);
+    border: 1px solid rgba(234, 179, 8, 0.52);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(253, 224, 71, 0.18);
+    z-index: 35;
+  }
+
+  .chip-inspector.hidden {
+    display: none;
+  }
+
+  .inspector-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .inspector-title {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+
+  .inspector-desc {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: 1.42;
+    margin-bottom: 9px;
+  }
+
+  .inspector-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr 0.8fr;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    height: 34px;
+    border-radius: 7px;
+    border: 1px solid rgba(234, 179, 8, 0.34);
+    background: linear-gradient(180deg, #2D1D14 0%, #180F0A 100%);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease, border-color 120ms ease, opacity 120ms ease;
+  }
+
+  .mini-btn:active { transform: scale(0.95); }
+  .mini-btn:disabled { opacity: 0.36; cursor: default; transform: none; }
+  .mini-btn.sell-btn {
+    border-color: rgba(251, 113, 133, 0.65);
+    background: linear-gradient(180deg, #45121F 0%, #260810 100%);
+    color: #FDA4AF;
+  }
+
+  /* Recessed Vintage Neon Casino Marquee & Blind Score Panel */
+  .score-panel {
+    position: relative;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, rgba(20, 13, 10, 0.92) 0%, rgba(12, 8, 6, 0.94) 100%);
+    border-bottom: 1px solid rgba(234, 179, 8, 0.34);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.52);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 12;
+  }
+
+  .blind-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .blind-title-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .blind-badge {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: linear-gradient(180deg, #2D1E14 0%, #19100A 100%);
+    border: 1px solid rgba(234, 179, 8, 0.48);
+    color: var(--gold-bright);
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .blind-badge.boss {
+    border-color: #FB7185;
+    color: #FFE4E6;
+    background: linear-gradient(180deg, #6E1426 0%, #3D0813 100%);
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.35), inset 0 1px 0 rgba(255, 200, 210, 0.25);
+  }
+
+  .boss-rule-text {
+    font-size: 0.78rem;
+    color: #FCD34D;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .target-nums {
+    font-size: var(--text-base);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .target-nums .cur {
+    color: var(--gold-bright);
+    text-shadow: 0 0 8px rgba(234, 179, 8, 0.45);
+  }
+  .target-nums .sep { color: #8C7E6A; margin: 0 2px; }
+  .target-nums .goal { color: var(--text-primary); }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    background: #070504;
+    border: 1px solid rgba(234, 179, 8, 0.28);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #CA8A04 0%, #FACC15 65%, #FEF08A 100%);
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+    transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease;
+  }
+
+  .progress-fill.cleared {
+    background: linear-gradient(90deg, #059669 0%, #10B981 60%, #6EE7B7 100%);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+  }
+
+  /* Recessed Vintage Neon Casino Marquee */
+  .formula-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 11px;
+    background:
+      radial-gradient(ellipse at 75% 50%, rgba(249, 115, 22, 0.08) 0%, transparent 65%),
+      linear-gradient(180deg, #080504 0%, #110B08 100%);
+    border: 1.5px solid rgba(234, 179, 8, 0.42);
+    box-shadow:
+      inset 0 3px 10px rgba(0, 0, 0, 0.92),
+      0 1px 0 rgba(253, 224, 71, 0.16);
+    min-height: 48px;
+  }
+
+  .hand-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .hand-name {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: #FFFBEB;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hand-name.warn {
+    color: #FDA4AF;
+    text-shadow: 0 0 8px rgba(244, 63, 94, 0.45);
+  }
+
+  .hand-sub {
+    font-size: 0.75rem;
+    color: #B6ACA0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-math {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .math-box {
+    min-width: 54px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    text-align: center;
+    position: relative;
+  }
+
+  /* Glowing Sapphire 筹码 Box */
+  .math-box.chips {
+    background: linear-gradient(180deg, #0D385E 0%, #071E36 100%);
+    border: 1.5px solid #38BDF8;
+    color: #E0F2FE;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.88);
+    box-shadow:
+      0 0 12px rgba(14, 165, 233, 0.34),
+      inset 0 1px 0 rgba(186, 230, 253, 0.5),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Blazing Ruby-Orange 倍率 Box */
+  .math-box.mult {
+    background: linear-gradient(180deg, #7A1622 0%, #3E080E 100%);
+    border: 1.5px solid #FB7185;
+    color: #FFF1F2;
+    text-shadow: 0 0 10px rgba(251, 113, 133, 0.92), 0 0 16px rgba(249, 115, 22, 0.72);
+    box-shadow:
+      0 0 14px rgba(244, 63, 94, 0.38),
+      inset 0 1px 0 rgba(254, 205, 211, 0.5),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+  }
+
+  @keyframes chipsPunch {
+    0% { transform: scale(1) rotate(0deg); }
+    45% {
+      transform: scale(1.19) rotate(-2.2deg);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.92), inset 0 1px 0 #FFFFFF;
+      border-color: #BAE6FD;
+    }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  @keyframes multPunch {
+    0% { transform: scale(1) rotate(0deg); }
+    45% {
+      transform: scale(1.21) rotate(2.2deg);
+      box-shadow: 0 0 26px rgba(249, 115, 22, 0.95), inset 0 1px 0 #FFFFFF;
+      border-color: #FDBA74;
+    }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .math-box.chips.pulse {
+    animation: chipsPunch 185ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+  .math-box.mult.pulse {
+    animation: multPunch 185ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+  .math-op {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
+  }
+
+  @keyframes jackpotSlam {
+    0% { transform: scale(0.84); opacity: 0.6; }
+    50% {
+      transform: scale(1.18) rotate(-1.5deg);
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.92), inset 0 1px 0 #FFFFFF;
+    }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .math-total {
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #713F12 0%, #3B1F06 100%);
+    border: 1.5px solid var(--gold-bright);
+    color: #FEF9C3;
+    font-size: 1rem;
+    font-weight: 900;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+    box-shadow: 0 0 14px rgba(234, 179, 8, 0.42), inset 0 1px 0 rgba(254, 249, 195, 0.55);
+  }
+
+  .math-total.hidden {
+    display: none;
+  }
+
+  .math-total.boom {
+    animation: jackpotSlam 300ms cubic-bezier(0.18, 1.3, 0.36, 1);
+  }
+
+  .counters-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: #C4B8A5;
+  }
+
+  .counter-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .counter-item b.cyan { color: #7DD3FC; font-weight: 800; }
+  .counter-item b.coral { color: #FDA4AF; font-weight: 800; }
+  .counter-item b.primary { color: var(--gold-bright); font-weight: 800; }
+
+  /* Main Velvet Emerald Baize Stage */
+  .stage-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    z-index: 10;
+  }
+
+  /* Battle Table View */
+  .battle-view {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 10px 10px;
+    gap: 8px;
+    position: relative;
+  }
+
+  .battle-view.hidden,
+  .shop-view.hidden {
+    display: none;
+  }
+
+  /* Silk-Screened Gold Baize Inner Table Line */
+  .cards-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 6px 4px;
+    border-radius: 16px;
+    border: 1px solid rgba(234, 179, 8, 0.16);
+    background: radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.16) 100%);
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .hand-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px 8px;
+    padding: 10px 2px 4px;
+  }
+
+  /* Subtle Fanned Card Arc Across Each 4-Card Row */
+  .hand-grid .playing-card:nth-child(4n+1) { --fan-rot: -2.2deg; --fan-y: 3px; }
+  .hand-grid .playing-card:nth-child(4n+2) { --fan-rot: -0.7deg; --fan-y: 0px; }
+  .hand-grid .playing-card:nth-child(4n+3) { --fan-rot: 0.7deg;  --fan-y: 0px; }
+  .hand-grid .playing-card:nth-child(4n+4) { --fan-rot: 2.2deg;  --fan-y: 3px; }
+
+  /* Physical Tactile Ivory Playing Cards */
+  .playing-card {
+    --fan-rot: 0deg;
+    --fan-y: 0px;
+    position: relative;
+    height: clamp(92px, 16.2dvh, 128px);
+    border-radius: 9px;
+    background: linear-gradient(165deg, #FFFDF8 0%, #F8F3E8 56%, #EFE6D5 100%);
+    border: 1px solid #D4C3A8;
+    padding: 6px 7px 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transform: translateY(var(--fan-y)) rotate(var(--fan-rot));
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.55),
+      0 2px 4px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 #FFFFFF,
+      inset 0 -2px 0 rgba(164, 141, 103, 0.42);
+    transition:
+      transform 165ms cubic-bezier(0.22, 1.25, 0.36, 1),
+      box-shadow 150ms ease,
+      border-color 150ms ease,
+      opacity 150ms ease;
+    z-index: 2;
+  }
+
+  /* Crisp Inner Hairline Poker Card Trim */
+  .playing-card::before {
+    content: "";
+    position: absolute;
+    inset: 3.5px;
+    border-radius: 6px;
+    border: 1px solid rgba(166, 142, 104, 0.28);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Foil Specular Reflection Overlay Layer */
+  .playing-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .playing-card.is-royal::before {
+    border-color: rgba(217, 119, 6, 0.46);
+    background: radial-gradient(circle at 50% 52%, rgba(245, 158, 11, 0.09) 0%, transparent 72%);
+  }
+
+  @media (hover: hover) {
+    .playing-card:hover:not(.selected):not(.active-step) {
+      transform: translateY(calc(var(--fan-y) - 5px)) rotate(calc(var(--fan-rot) * 0.45)) scale(1.02);
+      box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(253, 224, 71, 0.45),
+        inset 0 1px 0 #FFFFFF,
+        inset 0 -2px 0 rgba(164, 141, 103, 0.42);
+      z-index: 5;
+    }
+  }
+
+  /* Selected Spring Lift + Golden Selection Glow Ring */
+  .playing-card.selected {
+    transform: translateY(-13px) scale(1.04) rotate(0deg);
+    border-color: #FACC15;
+    box-shadow:
+      0 0 0 2px #FACC15,
+      0 0 18px rgba(250, 204, 21, 0.52),
+      0 14px 24px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 #FFFFFF;
+    z-index: 8;
+  }
+
+  .playing-card.selected.scoring-preview {
+    border-color: #FEF08A;
+    box-shadow:
+      0 0 0 2.5px #FDE047,
+      0 0 22px rgba(245, 158, 11, 0.72),
+      0 15px 26px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 #FFFFFF;
+  }
+
+  .playing-card.active-step {
+    transform: translateY(-16px) scale(1.08) rotate(-1.5deg);
+    border-color: #FFFFFF;
+    box-shadow:
+      0 0 0 3px #FEF08A,
+      0 0 28px rgba(250, 204, 21, 0.92),
+      0 18px 28px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 #FFFFFF;
+    z-index: 15;
+  }
+
+  .playing-card.debuffed {
+    opacity: 0.66;
+    filter: saturate(0.45) brightness(0.88);
+    border-style: dashed;
+    border-color: #991B1B;
+  }
+
+  /* Enhancement Shader 1: 镀金 (Metallic Brushed Gold Leaf + Specular Sheen) */
+  .playing-card.enh-gold {
+    background:
+      repeating-linear-gradient(112deg, rgba(255, 255, 255, 0.10) 0px, rgba(255, 255, 255, 0.10) 1px, transparent 1px, transparent 4px),
+      linear-gradient(145deg, #FFF9DB 0%, #F7D164 24%, #DDA028 50%, #FEF08A 74%, #C78717 100%);
+    border-color: #FDE047;
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.58),
+      0 0 12px rgba(234, 179, 8, 0.28),
+      inset 0 1px 0 #FFFFF0,
+      inset 0 -2px 0 rgba(120, 53, 15, 0.48);
+  }
+  .playing-card.enh-gold::before {
+    border-color: rgba(120, 53, 15, 0.36);
+  }
+  .playing-card.enh-gold::after {
+    background: linear-gradient(118deg, transparent 16%, rgba(255, 255, 255, 0.60) 34%, rgba(255, 250, 220, 0.14) 44%, transparent 62%);
+  }
+
+  /* Enhancement Shader 2: 全息 (Iridescent Rainbow-Prism Holographic Diagonal Sheen) */
+  .playing-card.enh-holo {
+    background:
+      linear-gradient(125deg,
+        #FFFDFB 0%,
+        #FCE7F3 15%,
+        #E0E7FF 30%,
+        #CCFBF1 46%,
+        #FEF9C3 62%,
+        #FAE8FF 78%,
+        #E0F2FE 92%,
+        #FFE4E6 100%);
+    border-color: #F472B6;
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.58),
+      0 0 14px rgba(236, 72, 153, 0.28),
+      inset 0 1px 0 #FFFFFF,
+      inset 0 -2px 0 rgba(147, 51, 234, 0.34);
+  }
+  .playing-card.enh-holo::before {
+    border-color: rgba(192, 132, 252, 0.45);
+  }
+  .playing-card.enh-holo::after {
+    background:
+      linear-gradient(125deg,
+        transparent 6%,
+        rgba(244, 63, 94, 0.22) 20%,
+        rgba(250, 204, 21, 0.20) 33%,
+        rgba(255, 255, 255, 0.56) 42%,
+        rgba(45, 212, 191, 0.24) 52%,
+        rgba(56, 189, 248, 0.26) 66%,
+        rgba(192, 132, 252, 0.26) 82%,
+        transparent 95%),
+      repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.16) 0px, rgba(255, 255, 255, 0.16) 1px, transparent 1px, transparent 5px);
+  }
+
+  /* Enhancement Shader 3: 玻璃 (Translucent Frosted Crystal + Crisp Cyan Refraction Rim) */
+  .playing-card.enh-glass {
+    background:
+      linear-gradient(155deg,
+        rgba(240, 249, 255, 0.90) 0%,
+        rgba(224, 242, 254, 0.82) 52%,
+        rgba(186, 230, 253, 0.76) 100%);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1.5px solid #7DD3FC;
+    box-shadow:
+      0 6px 15px rgba(0, 0, 0, 0.54),
+      0 0 14px rgba(56, 189, 248, 0.30),
+      inset 0 1px 1px #FFFFFF,
+      inset 0 0 12px rgba(56, 189, 248, 0.32);
+  }
+  .playing-card.enh-glass::before {
+    border-color: rgba(14, 165, 233, 0.38);
+  }
+  .playing-card.enh-glass::after {
+    background:
+      linear-gradient(132deg,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(255, 255, 255, 0.10) 22%,
+        transparent 23%,
+        transparent 47%,
+        rgba(255, 255, 255, 0.44) 53%,
+        transparent 61%,
+        rgba(125, 211, 252, 0.24) 100%);
+  }
+
+  .playing-card.selected.enh-gold,
+  .playing-card.selected.enh-holo,
+  .playing-card.selected.enh-glass {
+    border-color: #FACC15;
+    box-shadow:
+      0 0 0 2.5px #FACC15,
+      0 0 20px rgba(250, 204, 21, 0.62),
+      0 14px 24px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 #FFFFFF;
+  }
+
+  .card-top {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    line-height: 1;
+    gap: 2px;
+  }
+
+  .card-corner {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+  }
+
+  .card-rank {
+    font-family: var(--font-card);
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+
+  .card-suit {
+    font-size: 0.92rem;
+    font-weight: 800;
+  }
+
+  /* Authentic Casino Crimson (♥/♦) & Deep Ink (♠/♣) */
+  .suit-S, .suit-C { color: var(--suit-ink); }
+  .suit-H, .suit-D { color: var(--suit-crimson); }
+  .playing-card.enh-gold .suit-H,
+  .playing-card.enh-gold .suit-D { color: #B91C1C; }
+
+  .card-mid {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    pointer-events: none;
+  }
+
+  .court-medallion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .court-crown {
+    width: 24px;
+    height: 14px;
+    margin-bottom: -1px;
+    filter: drop-shadow(0 1px 1px rgba(120, 53, 15, 0.35));
+  }
+
+  .court-crown.ace-crown {
+    width: 22px;
+    height: 11px;
+  }
+
+  .card-emblem {
+    font-size: 1.95rem;
+    line-height: 1;
+    opacity: 0.9;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.75));
+  }
+
+  .playing-card.is-royal .card-emblem,
+  .playing-card.is-ace .card-emblem {
+    font-size: 1.65rem;
+    opacity: 0.96;
+  }
+
+  .enh-tag {
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  }
+
+  .enh-tag.gold {
+    color: #451A03;
+    border: 1px solid #B45309;
+    background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%);
+  }
+
+  .enh-tag.holo {
+    color: #500724;
+    border: 1px solid #DB2777;
+    background: linear-gradient(135deg, #FBCFE8 0%, #DDD6FE 50%, #A5F3FC 100%);
+  }
+
+  .enh-tag.glass {
+    color: #082F49;
+    border: 1px solid #0284C7;
+    background: linear-gradient(180deg, #E0F2FE 0%, #7DD3FC 100%);
+  }
+
+  .card-bot {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    line-height: 1;
+    gap: 2px;
+  }
+
+  .card-chip-val {
+    padding: 1.5px 4.5px;
+    border-radius: 4px;
+    background: rgba(17, 24, 39, 0.10);
+    color: #1F2937;
+    font-weight: 800;
+  }
+
+  .card-role-tag {
+    padding: 1.5px 4.5px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+  .card-role-tag.score {
+    color: #FEF3C7;
+    background: linear-gradient(180deg, #B45309 0%, #78350F 100%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  .card-role-tag.dead {
+    color: #FFE4E6;
+    background: #991B1B;
+  }
+
+  .card-pop {
+    position: absolute;
+    left: 50%;
+    top: -16px;
+    transform: translateX(-50%);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: var(--text-sm);
+    font-weight: 900;
+    white-space: nowrap;
+    background: #120B08;
+    border: 1.5px solid #38BDF8;
+    color: #7DD3FC;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.75);
+    z-index: 25;
+    pointer-events: none;
+    animation: popBadgeFloat 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .card-pop.pop-mult {
+    border-color: #FB7185;
+    color: #FDA4AF;
+  }
+  .card-pop.pop-xmult {
+    border-color: #FACC15;
+    color: #FDE047;
+  }
+
+  /* Battle Action Controls */
+  .action-bar {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 0.85fr;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .act-btn {
+    height: 46px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(234, 179, 8, 0.4);
+    background: linear-gradient(180deg, #281A12 0%, #160E09 100%);
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms ease, box-shadow 130ms ease;
+  }
+
+  .act-btn:active { transform: translateY(1px) scale(0.97); }
+  .act-btn:disabled { opacity: 0.36; cursor: default; transform: none; box-shadow: none; }
+
+  .act-btn.play-btn {
+    background: linear-gradient(180deg, #10B981 0%, #059669 58%, #047857 100%);
+    border-color: #6EE7B7;
+    color: #ECFDF5;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 3px 0 #064E3B, 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .act-btn.discard-btn {
+    background: linear-gradient(180deg, #BE123C 0%, #881337 100%);
+    border-color: #FDA4AF;
+    color: #FFF1F2;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 3px 0 #4C0519, 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .act-btn.sort-btn {
+    font-size: var(--text-sm);
+    color: #E7D8B9;
+  }
+
+  /* Black Market Shop View - Velvet Display Trays & Embossed Gold Price Tags */
+  .shop-view {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .shop-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .payout-banner {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background:
+      radial-gradient(ellipse at 85% 20%, rgba(250, 204, 21, 0.14) 0%, transparent 60%),
+      linear-gradient(180deg, #1B120C 0%, #100A07 100%);
+    border: 1.5px solid rgba(234, 179, 8, 0.52);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .payout-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: #FFFBEB;
+  }
+
+  .payout-top .earned {
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #FEF08A 0%, #EAB308 100%);
+    color: #261403;
+    font-weight: 900;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  .payout-detail {
+    font-size: 0.78rem;
+    color: #C7B99E;
+  }
+
+  .next-boss-tip {
+    font-size: 0.78rem;
+    color: #FCD34D;
+    font-weight: 600;
+    padding-top: 2px;
+  }
+
+  /* Recessed Velvet Display Trays */
+  .shop-section {
+    background:
+      radial-gradient(ellipse at 50% 25%, #163026 0%, #091712 72%, #050E0B 100%);
+    border: 1px solid rgba(234, 179, 8, 0.36);
+    border-radius: 13px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow:
+      inset 0 3px 12px rgba(0, 0, 0, 0.78),
+      0 4px 12px rgba(0, 0, 0, 0.42);
+  }
+
+  .shop-sec-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #E7D29E;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(234, 179, 8, 0.18);
+  }
+
+  .shop-sec-title span:last-child {
+    font-weight: 600;
+    color: #9FB3AA;
+    font-size: 0.73rem;
+  }
+
+  .shop-items-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .shop-card {
+    position: relative;
+    background: linear-gradient(180deg, #211610 0%, #140D09 100%);
+    border: 1px solid rgba(234, 179, 8, 0.38);
+    border-radius: 10px;
+    padding: 9px 9px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 240, 200, 0.12);
+  }
+
+  .shop-card.plaque-chip {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: linear-gradient(180deg, #102B46 0%, #091829 100%);
+  }
+  .shop-card.plaque-add {
+    border-color: rgba(251, 113, 133, 0.65);
+    background: linear-gradient(180deg, #3D121F 0%, #1F0810 100%);
+  }
+  .shop-card.plaque-mul {
+    border-color: rgba(250, 204, 21, 0.75);
+    background: linear-gradient(180deg, #422C0A 0%, #211504 100%);
+  }
+
+  .shop-card.sold {
+    opacity: 0.42;
+    filter: grayscale(0.45);
+  }
+
+  .shop-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .shop-item-name {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #FFFDF8;
+  }
+
+  .shop-item-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1.5px 6px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+  }
+  .shop-item-badge.cyan { color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.45); }
+  .shop-item-badge.coral { color: #FDA4AF; border: 1px solid rgba(251, 113, 133, 0.45); }
+  .shop-item-badge.amber { color: #FDE047; border: 1px solid rgba(250, 204, 21, 0.5); }
+  .shop-item-badge.emerald { color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.45); }
+
+  .shop-item-desc {
+    font-size: 0.77rem;
+    color: #C7C0B6;
+    line-height: 1.38;
+  }
+
+  /* Embossed Gold $ Price Tag Buy Button */
+  .buy-btn {
+    height: 35px;
+    width: 100%;
+    border-radius: 7px;
+    border: 1px solid #FEF08A;
+    background: linear-gradient(180deg, #FEF08A 0%, #FACC15 38%, #CA8A04 100%);
+    color: #1F1204;
+    font-size: var(--text-sm);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #78350F, 0 4px 10px rgba(0, 0, 0, 0.48), inset 0 1px 0 #FFFFFF;
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  .buy-btn:active { transform: translateY(1px) scale(0.97); }
+  .buy-btn:disabled {
+    opacity: 0.55;
+    border-color: rgba(234, 179, 8, 0.22);
+    background: rgba(10, 14, 12, 0.65);
+    color: #8A8277;
+    box-shadow: none;
+    cursor: default;
+    transform: none;
+  }
+
+  .shop-footer {
+    padding: 9px 10px;
+    background: linear-gradient(180deg, #1B110C 0%, #110A07 100%);
+    border-top: 1px solid rgba(234, 179, 8, 0.36);
+    display: grid;
+    grid-template-columns: 1fr 1.45fr;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .reroll-btn {
+    height: 44px;
+    border-radius: 10px;
+    border: 1.5px solid #38BDF8;
+    background: linear-gradient(180deg, #0E3A5C 0%, #082036 100%);
+    color: #E0F2FE;
+    font-size: var(--text-base);
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #082F49, 0 5px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(186, 230, 253, 0.35);
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  .reroll-btn:active { transform: translateY(1px) scale(0.97); }
+  .reroll-btn:disabled { opacity: 0.38; cursor: default; transform: none; box-shadow: none; }
+
+  .next-blind-btn {
+    height: 44px;
+    border-radius: 10px;
+    border: 1.5px solid #6EE7B7;
+    background: linear-gradient(180deg, #10B981 0%, #059669 60%, #047857 100%);
+    color: #ECFDF5;
+    font-size: var(--text-base);
+    font-weight: 800;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    box-shadow: 0 3px 0 #064E3B, 0 5px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 120ms ease;
+  }
+  .next-blind-btn:active { transform: translateY(1px) scale(0.97); }
+
+  /* Modals & Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, rgba(7, 24, 18, 0.88) 0%, rgba(3, 8, 6, 0.94) 100%);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 50;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-height: 89dvh;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(234, 179, 8, 0.12) 0%, transparent 58%),
+      linear-gradient(180deg, #1D130E 0%, #110B08 100%);
+    border: 1.5px solid rgba(234, 179, 8, 0.52);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 4px rgba(10, 26, 20, 0.85),
+      0 26px 64px rgba(0, 0, 0, 0.88),
+      inset 0 1px 0 rgba(254, 240, 138, 0.25);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .modal-title {
+    font-size: var(--text-lg);
+    font-weight: 900;
+    color: var(--gold-bright);
+    letter-spacing: 0.02em;
+  }
+
+  /* Start Screen Luxury Casino Title Crest */
+  .casino-crest-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 4px 0 2px;
+    gap: 4px;
+  }
+
+  .crest-svg {
+    width: 108px;
+    height: 68px;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+  }
+
+  .crest-kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: #EAB308;
+    text-transform: uppercase;
+  }
+
+  .crest-title {
+    font-size: 1.72rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    background: linear-gradient(180deg, #FFFDF5 0%, #FDE047 48%, #D97706 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+  }
+
+  .crest-divider {
+    width: 72%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(234, 179, 8, 0.65) 50%, transparent 100%);
+    margin-top: 2px;
+  }
+
+  .modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tab-btn {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(234, 179, 8, 0.28);
+    background: #1A110C;
+    color: #B6ACA0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    border-color: var(--gold-main);
+    color: var(--gold-bright);
+    background: linear-gradient(180deg, #3B2509 0%, #211404 100%);
+    box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.28);
+  }
+
+  .level-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .level-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(12, 26, 20, 0.65);
+    border: 1px solid rgba(234, 179, 8, 0.22);
+    font-size: var(--text-sm);
+  }
+
+  .level-row-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lvl-tag {
+    color: var(--gold-bright);
+    font-weight: 800;
+  }
+
+  .lvl-formula {
+    font-weight: 800;
+  }
+  .lvl-formula .c { color: #7DD3FC; }
+  .lvl-formula .m { color: #FDA4AF; }
+
+  /* Ivory Miniature Cards in Deck View for Crisp Crimson/Ink Suit Contrast */
+  .deck-summary-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .suit-stat-card {
+    padding: 7px;
+    border-radius: 8px;
+    background: linear-gradient(165deg, #FFFDF8 0%, #EDE3D0 100%);
+    border: 1px solid #D4C3A8;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 #FFFFFF;
+    text-align: center;
+    font-size: var(--text-base);
+    font-weight: 900;
+  }
+
+  .mini-deck-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+  }
+
+  .mini-card-tile {
+    padding: 5px 3px;
+    border-radius: 6px;
+    background: linear-gradient(165deg, #FFFDF8 0%, #EDE3D0 100%);
+    border: 1px solid #CBB99B;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 #FFFFFF;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .mini-card-tile.spent {
+    opacity: 0.34;
+  }
+
+  .mini-card-tile.has-enh {
+    border: 1.5px solid #F59E0B;
+    background: linear-gradient(145deg, #FFFBEB 0%, #FDE68A 100%);
+  }
+
+  .pack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 8px;
+    padding: 12px 2px 4px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .stat-tile {
+    padding: 10px 8px;
+    border-radius: 10px;
+    background: radial-gradient(ellipse at 50% 20%, #143629 0%, #091B14 100%);
+    border: 1px solid rgba(234, 179, 8, 0.34);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+
+  .stat-tile-val {
+    font-size: var(--text-lg);
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  }
+
+  .stat-tile-lbl {
+    font-size: 0.75rem;
+    color: #B8C4BE;
+    margin-top: 2px;
+  }
+
+  .rules-card {
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: rgba(8, 22, 17, 0.72);
+    border: 1px solid rgba(234, 179, 8, 0.24);
+    font-size: var(--text-sm);
+    color: #C9D3CE;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rules-card b {
+    color: var(--gold-bright);
+  }
+
+  .primary-cta {
+    height: 46px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #FEF08A;
+    background: linear-gradient(180deg, #FEF08A 0%, #FACC15 40%, #CA8A04 100%);
+    color: #1F1204;
+    font-size: var(--text-base);
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #78350F, 0 8px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 #FFFFFF;
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  .primary-cta:active { transform: translateY(1px) scale(0.98); }
+  .primary-cta:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: none; }
+
+  .secondary-cta {
+    height: 42px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(234, 179, 8, 0.36);
+    background: linear-gradient(180deg, #2A1B14 0%, #170F0B 100%);
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .danger-cta {
+    height: 42px;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(251, 113, 133, 0.65);
+    background: linear-gradient(180deg, #521122 0%, #2C0811 100%);
+    color: #FDA4AF;
+    font-size: var(--text-base);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 68px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #241710 0%, #140C08 100%);
+    border: 1.5px solid var(--gold-main);
+    color: #FFFBEB;
+    padding: 7px 15px;
+    border-radius: 99px;
+    font-size: var(--text-sm);
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78), 0 0 12px rgba(234, 179, 8, 0.28);
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* iPad Portrait & Landscape Responsive Cabinet Adaptation */
+  @media (min-width: 680px) and (min-height: 900px) {
+    .cabinet {
+      max-width: 520px !important;
+      height: min(94dvh, 1020px) !important;
+    }
+  }
+  @media (min-width: 680px) and (max-height: 899px) {
+    .cabinet {
+      max-width: min(450px, 58dvh) !important;
+      height: 94dvh !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="cabinet" id="cabinet">
+  <!-- Top HUD -->
+  <header class="hud">
+    <a href="../../index.html" class="icon-btn" style="text-decoration:none;">← 游戏盒</a>
+    <div class="hud-center">
+      <span class="hud-pill" id="hudStageText">第 1/8 幕 · 小盲</span>
+      <span class="hud-pill"><span class="amber" id="hudCredits">$4</span></span>
+    </div>
+    <div class="hud-actions">
+      <button type="button" class="icon-btn" id="btnFast" title="切换极速算筹">极速</button>
+      <button type="button" class="icon-btn" id="btnSound" title="切换音效">音</button>
+      <button type="button" class="icon-btn" id="btnMenu">牌库</button>
+    </div>
+  </header>
+
+  <!-- Reorderable Rule Chip Rack (5 Slots) -->
+  <section class="rack-wrap" aria-label="规则芯片槽">
+    <div class="rack-header">
+      <span id="rackCountLabel">算筹序列 0/5 (左 → 右依次结算)</span>
+      <span>点选芯片可调序</span>
+    </div>
+    <div class="rack-grid" id="rackGrid"></div>
+
+    <!-- Floating Chip Inspector -->
+    <div class="chip-inspector hidden" id="chipInspector">
+      <div class="inspector-top">
+        <span class="inspector-title" id="inspTitle">芯片名称</span>
+        <span class="shop-item-badge" id="inspBadge">+筹码</span>
+      </div>
+      <div class="inspector-desc" id="inspDesc">效果描述</div>
+      <div class="inspector-actions">
+        <button type="button" class="mini-btn" id="btnChipLeft">← 左移</button>
+        <button type="button" class="mini-btn" id="btnChipRight">右移 →</button>
+        <button type="button" class="mini-btn sell-btn" id="btnChipSell">出售 +$2</button>
+        <button type="button" class="mini-btn" id="btnChipClose">收起</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blind Target & Live Formula Panel -->
+  <section class="score-panel">
+    <div class="blind-row">
+      <div class="blind-title-group">
+        <span class="blind-badge" id="blindBadge">小盲注</span>
+        <span class="boss-rule-text" id="bossRuleText"></span>
+      </div>
+      <div class="target-nums">
+        <span class="cur" id="roundScoreText">0</span>
+        <span class="sep">/</span>
+        <span class="goal" id="targetScoreText">300</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="formula-bar">
+      <div class="hand-info">
+        <div class="hand-name" id="formulaHandName">选择 1 至 5 张手牌</div>
+        <div class="hand-sub" id="formulaHandSub">凑齐牌型并利用芯片倍率击穿盲注</div>
+      </div>
+      <div class="formula-math">
+        <div class="math-box chips" id="formulaChips">0</div>
+        <span class="math-op">×</span>
+        <div class="math-box mult" id="formulaMult">0</div>
+        <div class="math-total hidden" id="formulaTotal">= 0</div>
+      </div>
+    </div>
+    <div class="counters-strip">
+      <div class="counter-group">
+        <span class="counter-item">出牌 <b class="cyan" id="handsLeftText">4</b></span>
+        <span class="counter-item">弃牌 <b class="coral" id="discardsLeftText">3</b></span>
+      </div>
+      <span class="counter-item">牌堆 <b class="primary" id="deckRemainText">44/52</b></span>
+    </div>
+  </section>
+
+  <!-- Main Interactive Stage -->
+  <main class="stage-main">
+    <!-- Battle Table View -->
+    <section class="battle-view" id="battleView">
+      <div class="cards-area">
+        <div class="hand-grid" id="handGrid"></div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="act-btn play-btn" id="btnPlayHand" disabled>出牌</button>
+        <button type="button" class="act-btn discard-btn" id="btnDiscard" disabled>弃牌</button>
+        <button type="button" class="act-btn sort-btn" id="btnSort">理牌: 点数</button>
+      </div>
+    </section>
+
+    <!-- Black Market Shop View -->
+    <section class="shop-view hidden" id="shopView">
+      <div class="shop-scroll">
+        <div class="payout-banner">
+          <div class="payout-top">
+            <span id="payoutTitle">盲注击破 · 黑市整备</span>
+            <span class="earned" id="payoutEarned">+$6</span>
+          </div>
+          <div class="payout-detail" id="payoutDetail">过关底薪 $4 · 剩余出牌 $2 · 利息 $0</div>
+          <div class="next-boss-tip" id="nextBossTip">本幕首领预告: 红心静默</div>
+        </div>
+
+        <div class="shop-section">
+          <div class="shop-sec-title">
+            <span>规则芯片架</span>
+            <span>购入后可在顶部自由调序</span>
+          </div>
+          <div class="shop-items-grid" id="shopChipsGrid"></div>
+        </div>
+
+        <div class="shop-section">
+          <div class="shop-sec-title">
+            <span>牌型升级模块</span>
+            <span>永久提升本局基础算力</span>
+          </div>
+          <div class="shop-items-grid" id="shopUpgradesGrid"></div>
+        </div>
+
+        <div class="shop-section">
+          <div class="shop-sec-title">
+            <span>牌组改造包</span>
+            <span>强化单牌或销毁废牌压缩牌库</span>
+          </div>
+          <div class="shop-items-grid" id="shopPacksGrid"></div>
+        </div>
+      </div>
+
+      <div class="shop-footer">
+        <button type="button" class="reroll-btn" id="btnRerollShop">$2 刷新商店</button>
+        <button type="button" class="next-blind-btn" id="btnNextBlind">迎战下一盲注 →</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Start / Welcome Overlay -->
+  <div class="overlay hidden" id="startOverlay">
+    <div class="modal-box">
+      <div class="casino-crest-head">
+        <svg class="crest-svg" viewBox="0 0 140 86" aria-hidden="true">
+          <ellipse cx="70" cy="48" rx="56" ry="30" fill="#0B261D" stroke="#EAB308" stroke-width="2"/>
+          <ellipse cx="70" cy="48" rx="51" ry="25" fill="none" stroke="#FDE047" stroke-width="0.9" stroke-dasharray="4 3"/>
+          <g transform="translate(36,20) rotate(-14)">
+            <rect x="0" y="0" width="32" height="44" rx="4" fill="#FFFDF8" stroke="#D4C3A8" stroke-width="1.5"/>
+            <text x="5" y="12" fill="#111827" font-size="10" font-weight="900" font-family="Georgia, serif">A</text>
+            <path d="M16 17 C12 23 9 26 9 29 C9 31.5 11 33 13.5 33 C15 33 15.8 32 16 31 C16.2 32 17 33 18.5 33 C21 33 23 31.5 23 29 C23 26 20 23 16 17 Z" fill="#111827"/>
+          </g>
+          <g transform="translate(72,14) rotate(13)">
+            <rect x="0" y="0" width="32" height="44" rx="4" fill="#FFFDF8" stroke="#EAB308" stroke-width="1.6"/>
+            <text x="5" y="12" fill="#DC2626" font-size="10" font-weight="900" font-family="Georgia, serif">A</text>
+            <path d="M16 17 L23 26 L16 35 L9 26 Z" fill="#DC2626"/>
+          </g>
+          <path d="M53 20 L56 9 L63 15 L70 4 L77 15 L84 9 L87 20 Z" fill="#FACC15" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="54" y="19.5" width="32" height="3" rx="1.2" fill="#D97706" stroke="#92400E" stroke-width="0.9"/>
+          <circle cx="70" cy="64" r="13" fill="#7F1D1D" stroke="#FDE047" stroke-width="2"/>
+          <circle cx="70" cy="64" r="9.5" fill="none" stroke="#FEF08A" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+          <text x="70" y="68" text-anchor="middle" fill="#FEF08A" font-size="11" font-weight="900" font-family="Georgia, serif">$</text>
+        </svg>
+        <div class="crest-kicker">ROYAL CHIPS · HIGH ROLLER</div>
+        <h1 class="crest-title">王牌算筹</h1>
+        <div class="crest-divider"></div>
+      </div>
+      <div class="modal-body">
+        <div class="stat-grid">
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="startBestAnte">1</div>
+            <div class="stat-tile-lbl">最高抵达幕</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="startBestHand">0</div>
+            <div class="stat-tile-lbl">最高单手分</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="startWins">0</div>
+            <div class="stat-tile-lbl">通关次数</div>
+          </div>
+        </div>
+        <div class="rules-card">
+          <div><b>1. 构筑牌型：</b>每手摸 8 张牌，点选至多 5 张打出德州扑克牌型，实时预览基础 <b>筹码 × 倍率</b>。</div>
+          <div><b>2. 芯片调序：</b>顶部最多装备 5 枚规则芯片，<b>从左向右</b> 依次触发。把 <b>+倍率</b> 排在 <b>×倍率</b> 左侧可引爆指数级得分！</div>
+          <div><b>3. 黑市运营：</b>利用剩余出牌赏金与持仓利息（每存 $5 得 $1，上限 $5），升级牌型等级并改造精简牌库，突破 8 幕首领盲注！</div>
+        </div>
+      </div>
+      <button type="button" class="primary-cta" id="btnStartNewRun">开启算筹牌局</button>
+      <a href="../../index.html" style="display:block;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid rgba(234,179,8,0.32);color:#E2E8F0;text-decoration:none;font-size:0.875rem;font-weight:600;">← 返回掌上俱乐部</a>
+    </div>
+  </div>
+
+  <!-- Deck / Hand Levels / Rules Modal -->
+  <div class="overlay hidden" id="menuOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">战术终端</h2>
+        <button type="button" class="icon-btn" id="btnCloseMenu">关闭</button>
+      </div>
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" data-tab="hands">牌型等级</button>
+        <button type="button" class="tab-btn" data-tab="deck">本局牌库</button>
+        <button type="button" class="tab-btn" data-tab="rules">战绩与重开</button>
+      </div>
+      <div class="modal-body" id="menuModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Deck Modification Pack Modal -->
+  <div class="overlay hidden" id="packOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="packModalTitle">牌组改造包</h2>
+      </div>
+      <div class="modal-body">
+        <div class="inspector-desc" id="packModalDesc">从抽选的卡牌中选择目标</div>
+        <div class="pack-grid" id="packCardsGrid"></div>
+      </div>
+      <button type="button" class="primary-cta" id="btnConfirmPack" disabled>确认改造</button>
+      <button type="button" class="secondary-cta" id="btnSkipPack">跳过改造</button>
+    </div>
+  </div>
+
+  <!-- Victory / Game Over Modal -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="endModalTitle">算筹结算</h2>
+      </div>
+      <div class="modal-body">
+        <div class="inspector-desc" id="endModalSub"></div>
+        <div class="stat-grid">
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="endAnteVal">1</div>
+            <div class="stat-tile-lbl">抵达幕数</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="endBestHandVal">0</div>
+            <div class="stat-tile-lbl">本局最高单手</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="endDeckSizeVal">52</div>
+            <div class="stat-tile-lbl">终局牌库张数</div>
+          </div>
+        </div>
+        <div class="rules-card" id="endChipsSummary"></div>
+      </div>
+      <button type="button" class="primary-cta hidden" id="btnContinueEndless">进入无尽算筹 (第 9 幕+)</button>
+      <button type="button" class="primary-cta" id="btnRestartRun">开启全新一局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Conditional PWA manifest & Service Worker only on HTTP/HTTPS (zero file:// CORS errors)
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = '../../manifest.webmanifest';
+    document.head.appendChild(link);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {});
+      });
+    }
+  }
+
+  const STORAGE_KEY = 'arcade_chips_v1';
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const SUITS = [
+    { id: 'S', sym: '♠', name: '黑桃' },
+    { id: 'H', sym: '♥', name: '红桃' },
+    { id: 'C', sym: '♣', name: '梅花' },
+    { id: 'D', sym: '♦', name: '方片' }
+  ];
+  const SUIT_SYM = { S: '♠', H: '♥', C: '♣', D: '♦' };
+  const SUIT_ORDER = { S: 4, H: 3, C: 2, D: 1 };
+
+  const RANK_LABEL = {
+    2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9', 10: '10',
+    11: 'J', 12: 'Q', 13: 'K', 14: 'A'
+  };
+
+  // 9 Poker Hand Definitions & Upgrade Scaling
+  const HAND_TYPES = [
+    { id: 'straight_flush', name: '同花顺', baseChips: 100, baseMult: 8, dChips: 40, dMult: 4 },
+    { id: 'four_kind',      name: '四条',   baseChips: 60,  baseMult: 7, dChips: 30, dMult: 3 },
+    { id: 'full_house',     name: '葫芦',   baseChips: 40,  baseMult: 4, dChips: 25, dMult: 2 },
+    { id: 'flush',          name: '同花',   baseChips: 35,  baseMult: 4, dChips: 25, dMult: 2 },
+    { id: 'straight',       name: '顺子',   baseChips: 30,  baseMult: 4, dChips: 30, dMult: 3 },
+    { id: 'three_kind',     name: '三条',   baseChips: 30,  baseMult: 3, dChips: 20, dMult: 2 },
+    { id: 'two_pair',       name: '两对',   baseChips: 20,  baseMult: 2, dChips: 20, dMult: 1 },
+    { id: 'pair',           name: '对子',   baseChips: 10,  baseMult: 2, dChips: 15, dMult: 1 },
+    { id: 'high_card',      name: '高牌',   baseChips: 5,   baseMult: 1, dChips: 10, dMult: 1 }
+  ];
+  const HAND_MAP = Object.fromEntries(HAND_TYPES.map(h => [h.id, h]));
+
+  // 8 Tactical Boss Blind Modifiers
+  const BOSS_POOL = [
+    { id: 'heart_mute',  name: '红心静默', desc: '红桃牌不计牌面筹码与卡牌强化' },
+    { id: 'must_five',   name: '满载协议', desc: '每次必须出满 5 张牌' },
+    { id: 'cut_discard', name: '算力削减', desc: '本局弃牌次数减 1' },
+    { id: 'royal_strip', name: '王权剥夺', desc: '人头牌 J/Q/K 基础分与强化归零' },
+    { id: 'spade_lock',  name: '黑桃封锁', desc: '黑桃牌不计牌面筹码与卡牌强化' },
+    { id: 'half_mult',   name: '阻尼力场', desc: '所有牌型初始倍率减半 (向上取整)' },
+    { id: 'no_repeat',   name: '多态校验', desc: '本局重复打出的同种牌型计 0 分' },
+    { id: 'minor_damp',  name: '晶格衰减', desc: '梅花与方片牌面基础筹码减半' }
+  ];
+  const BOSS_MAP = Object.fromEntries(BOSS_POOL.map(b => [b.id, b]));
+
+  // Ante 1..8 Target Base Scores (Small 1x, Big 1.5x, Boss 2x), plus Endless exponential scaling
+  const ANTE_BASES = [0, 300, 800, 2200, 5500, 12000, 25000, 50000, 100000];
+
+  function getBlindTarget(ante, blindIndex) {
+    let base = ante <= 8
+      ? ANTE_BASES[ante]
+      : Math.round(100000 * Math.pow(2.35, ante - 8));
+    const mult = blindIndex === 0 ? 1 : (blindIndex === 1 ? 1.5 : 2);
+    return Math.round(base * mult);
+  }
+
+  // 21 Distinct Rule Chips (+筹码, +倍率, ×倍率)
+  const RULE_CHIPS = [
+    // Additive Chips (+筹码)
+    { id: 'blue_boost',    name: '蓝晶增压', short: '+60筹',   cat: 'chip', price: 4, desc: '每次出牌固定 +60 筹码' },
+    { id: 'odd_array',     name: '奇数阵列', short: '奇+25筹', cat: 'chip', price: 5, desc: '每张有效计分的 A/3/5/7/9 提供 +25 筹码' },
+    { id: 'even_matrix',   name: '偶数矩阵', short: '偶+24筹', cat: 'chip', price: 5, desc: '每张有效计分的 2/4/6/8/10 提供 +24 筹码' },
+    { id: 'remnant_calc',  name: '残存算力', short: '弃×45筹', cat: 'chip', price: 5, desc: '每剩余 1 次弃牌提供 +45 筹码' },
+    { id: 'thin_blade',    name: '精简刀锋', short: '削牌+筹', cat: 'chip', price: 6, desc: '保底 +20 筹码；总牌库每比 52 张少 1 张额外 +20 筹码' },
+    { id: 'deep_pulse',    name: '深渊脉冲', short: '黑+24筹', cat: 'chip', price: 5, desc: '每张有效计分的 ♠ 或 ♣ 提供 +24 筹码' },
+
+    // Additive Mult (+倍率)
+    { id: 'twin_res',      name: '双子谐振', short: '对+10倍', cat: 'add',  price: 4, desc: '打出的牌含对子时 +10 倍率 (对子/两对/三条/葫芦/四条)' },
+    { id: 'spectrum',      name: '同色光谱', short: '花+14倍', cat: 'add',  price: 5, desc: '打出的牌含同花时 +14 倍率' },
+    { id: 'step_seq',      name: '阶梯序列', short: '顺+15倍', cat: 'add',  price: 5, desc: '打出的牌含顺子时 +15 倍率' },
+    { id: 'minimalist',    name: '极简主义', short: '≤3张+16', cat: 'add',  price: 5, desc: '单次出牌张数 ≤ 3 张时 +16 倍率' },
+    { id: 'royal_medal',   name: '皇室勋章', short: '人头+5倍', cat: 'add', price: 5, desc: '每张有效计分的 J/Q/K 提供 +5 倍率' },
+    { id: 'fibonacci',     name: '斐波那契', short: '斐+6倍',  cat: 'add',  price: 6, desc: '每张有效计分的 A/2/3/5/8 提供 +6 倍率' },
+    { id: 'greed_vault',   name: '贪婪金库', short: '$5→+3倍', cat: 'add',  price: 6, desc: '每持有 $5 资金提供 +3 倍率' },
+    { id: 'crimson_pulse', name: '绯红脉冲', short: '红+4倍',  cat: 'add',  price: 5, desc: '每张有效计分的 ♥ 或 ♦ 提供 +4 倍率' },
+
+    // Multiplicative Mult (×倍率)
+    { id: 'overclock_core', name: '超频核心', short: '×2倍',   cat: 'mul',  price: 7, desc: '无条件 ×2 倍率 (建议排在 +倍率 芯片右侧)' },
+    { id: 'all_in',         name: '孤注一掷', short: '0弃×3倍', cat: 'mul', price: 7, desc: '剩余 0 次弃牌时 ×3 倍率' },
+    { id: 'obsidian_prism', name: '黑金棱镜', short: '纯黑×2.5', cat: 'mul', price: 7, desc: '打出的所有牌全为 ♠ 或 ♣ 时 ×2.5 倍率' },
+    { id: 'solar_prism',    name: '赤金棱镜', short: '纯红×2.5', cat: 'mul', price: 7, desc: '打出的所有牌全为 ♥ 或 ♦ 时 ×2.5 倍率' },
+    { id: 'glass_cannon',   name: '玻璃大炮', short: '×2.5/-1手', cat: 'mul', price: 7, desc: '×2.5 倍率，每局出牌次数上限 -1 (保底 1 次)' },
+    { id: 'final_engine',   name: '终局引擎', short: '末手×2.5', cat: 'mul', price: 6, desc: '本盲注最后 1 次出牌时 ×2.5 倍率' },
+    { id: 'link_mirror',    name: '连携镜像', short: '复制首槽', cat: 'mul', price: 8, desc: '在当前位置再次触发最左侧槽位芯片的算筹效果' }
+  ];
+  const CHIP_MAP = Object.fromEntries(RULE_CHIPS.map(c => [c.id, c]));
+
+  const PACK_DEFS = [
+    { id: 'pack_gold',    kind: 'enh', enh: 'gold',  name: '镀金改造包', badge: '+35筹码', badgeCls: 'amber', price: 4, desc: '抽选 6 张牌，任选 1 张升级为镀金卡 (+35 筹码)' },
+    { id: 'pack_holo',    kind: 'enh', enh: 'holo',  name: '全息改造包', badge: '+8倍率',  badgeCls: 'coral', price: 4, desc: '抽选 6 张牌，任选 1 张升级为全息卡 (+8 倍率)' },
+    { id: 'pack_glass',   kind: 'enh', enh: 'glass', name: '超频玻璃包', badge: '×2倍率',  badgeCls: 'cyan',  price: 5, desc: '抽选 6 张牌，任选 1 张升级为超频玻璃卡 (×2 倍率)' },
+    { id: 'pack_destroy', kind: 'destroy',           name: '废牌销毁包', badge: '删1-2张', badgeCls: 'coral', price: 4, desc: '抽选 6 张牌，永久销毁至多 2 张废牌以精简牌库' }
+  ];
+
+  // Persistent Save Schema ('arcade_chips_v1')
+  function defaultSave() {
+    return {
+      bestAnte: 1,
+      bestHandScore: 0,
+      wins: 0,
+      soundOn: true,
+      fastMode: false,
+      savedRun: null
+    };
+  }
+
+  let save = defaultSave();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      save = { ...defaultSave(), ...parsed };
+    }
+  } catch (_) {}
+
+  function persistSave() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+    } catch (_) {}
+  }
+
+  // Procedural Web Audio API Ascending Synthesizer (100% offline)
+  class ChipSynth {
+    constructor() {
+      this.ctx = null;
+    }
+
+    unlock() {
+      if (!save.soundOn) return;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    tone(freq, dur, type = 'triangle', peak = 0.1, slideTo = null, delaySec = 0) {
+      if (!save.soundOn || !this.ctx || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime + delaySec;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(40, freq), now);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.015);
+    }
+
+    cardFlip(lifting) {
+      this.unlock();
+      this.tone(lifting ? 340 : 250, 0.055, 'triangle', 0.08, lifting ? 480 : 190);
+    }
+
+    scoreStep(stepIdx, kind) {
+      this.unlock();
+      const pitch = 277.18 * Math.pow(1.072, Math.min(stepIdx, 20));
+      if (kind === 'chip') {
+        this.tone(pitch, 0.09, 'sine', 0.11, pitch * 1.04);
+        this.tone(pitch * 2, 0.07, 'triangle', 0.045);
+      } else if (kind === 'add') {
+        this.tone(pitch * 1.12, 0.11, 'triangle', 0.12, pitch * 1.22);
+      } else if (kind === 'mul') {
+        this.tone(pitch * 0.75, 0.16, 'sawtooth', 0.08, pitch * 1.5);
+        this.tone(pitch * 1.5, 0.16, 'triangle', 0.11, pitch * 1.65);
+      } else if (kind === 'debuff') {
+        this.tone(135, 0.09, 'sawtooth', 0.07, 88);
+      }
+    }
+
+    boom(big) {
+      this.unlock();
+      this.tone(big ? 130.81 : 164.81, 0.24, 'triangle', 0.14, 98);
+      this.tone(big ? 523.25 : 440, 0.18, 'sine', 0.11, big ? 659.25 : 523.25, 0.02);
+    }
+
+    coin() {
+      this.unlock();
+      this.tone(987.77, 0.07, 'sine', 0.09);
+      this.tone(1318.51, 0.11, 'triangle', 0.09, null, 0.05);
+    }
+
+    fanfare() {
+      this.unlock();
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+        this.tone(n, 0.14, 'triangle', 0.11, null, i * 0.065);
+      });
+    }
+
+    fail() {
+      this.unlock();
+      [311.13, 277.18, 233.08, 174.61].forEach((n, i) => {
+        this.tone(n, 0.17, 'sawtooth', 0.07, null, i * 0.09);
+      });
+    }
+  }
+
+  const synth = new ChipSynth();
+
+  // Utility Helpers
+  function formatNum(n) {
+    const v = Math.floor(Number(n) || 0);
+    if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+    if (v >= 1e7) return (v / 1e6).toFixed(2) + 'M';
+    return v.toLocaleString('en-US');
+  }
+
+  function formatMult(m) {
+    const rounded = Math.round(m * 100) / 100;
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(/\.0$/, '');
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  // Active Runtime State
+  let run = save.savedRun || null;
+  let isScoring = false;
+  let selectedChipIdx = -1;
+  let activeMenuTab = 'hands';
+  let confirmRestartArmed = false;
+  let activePackState = null; // { pack, candidateIds, pickedIds }
+  let toastTimer = null;
+
+  // DOM References
+  const el = {
+    hudStageText: document.getElementById('hudStageText'),
+    hudCredits: document.getElementById('hudCredits'),
+    btnFast: document.getElementById('btnFast'),
+    btnSound: document.getElementById('btnSound'),
+    btnMenu: document.getElementById('btnMenu'),
+    rackCountLabel: document.getElementById('rackCountLabel'),
+    rackGrid: document.getElementById('rackGrid'),
+    chipInspector: document.getElementById('chipInspector'),
+    inspTitle: document.getElementById('inspTitle'),
+    inspBadge: document.getElementById('inspBadge'),
+    inspDesc: document.getElementById('inspDesc'),
+    btnChipLeft: document.getElementById('btnChipLeft'),
+    btnChipRight: document.getElementById('btnChipRight'),
+    btnChipSell: document.getElementById('btnChipSell'),
+    btnChipClose: document.getElementById('btnChipClose'),
+    blindBadge: document.getElementById('blindBadge'),
+    bossRuleText: document.getElementById('bossRuleText'),
+    roundScoreText: document.getElementById('roundScoreText'),
+    targetScoreText: document.getElementById('targetScoreText'),
+    progressFill: document.getElementById('progressFill'),
+    formulaHandName: document.getElementById('formulaHandName'),
+    formulaHandSub: document.getElementById('formulaHandSub'),
+    formulaChips: document.getElementById('formulaChips'),
+    formulaMult: document.getElementById('formulaMult'),
+    formulaTotal: document.getElementById('formulaTotal'),
+    handsLeftText: document.getElementById('handsLeftText'),
+    discardsLeftText: document.getElementById('discardsLeftText'),
+    deckRemainText: document.getElementById('deckRemainText'),
+    battleView: document.getElementById('battleView'),
+    handGrid: document.getElementById('handGrid'),
+    btnPlayHand: document.getElementById('btnPlayHand'),
+    btnDiscard: document.getElementById('btnDiscard'),
+    btnSort: document.getElementById('btnSort'),
+    shopView: document.getElementById('shopView'),
+    payoutTitle: document.getElementById('payoutTitle'),
+    payoutEarned: document.getElementById('payoutEarned'),
+    payoutDetail: document.getElementById('payoutDetail'),
+    nextBossTip: document.getElementById('nextBossTip'),
+    shopChipsGrid: document.getElementById('shopChipsGrid'),
+    shopUpgradesGrid: document.getElementById('shopUpgradesGrid'),
+    shopPacksGrid: document.getElementById('shopPacksGrid'),
+    btnRerollShop: document.getElementById('btnRerollShop'),
+    btnNextBlind: document.getElementById('btnNextBlind'),
+    startOverlay: document.getElementById('startOverlay'),
+    startBestAnte: document.getElementById('startBestAnte'),
+    startBestHand: document.getElementById('startBestHand'),
+    startWins: document.getElementById('startWins'),
+    btnStartNewRun: document.getElementById('btnStartNewRun'),
+    menuOverlay: document.getElementById('menuOverlay'),
+    btnCloseMenu: document.getElementById('btnCloseMenu'),
+    menuModalBody: document.getElementById('menuModalBody'),
+    packOverlay: document.getElementById('packOverlay'),
+    packModalTitle: document.getElementById('packModalTitle'),
+    packModalDesc: document.getElementById('packModalDesc'),
+    packCardsGrid: document.getElementById('packCardsGrid'),
+    btnConfirmPack: document.getElementById('btnConfirmPack'),
+    btnSkipPack: document.getElementById('btnSkipPack'),
+    endOverlay: document.getElementById('endOverlay'),
+    endModalTitle: document.getElementById('endModalTitle'),
+    endModalSub: document.getElementById('endModalSub'),
+    endAnteVal: document.getElementById('endAnteVal'),
+    endBestHandVal: document.getElementById('endBestHandVal'),
+    endDeckSizeVal: document.getElementById('endDeckSizeVal'),
+    endChipsSummary: document.getElementById('endChipsSummary'),
+    btnContinueEndless: document.getElementById('btnContinueEndless'),
+    btnRestartRun: document.getElementById('btnRestartRun'),
+    toastBox: document.getElementById('toastBox')
+  };
+
+  function showToast(msg) {
+    el.toastBox.textContent = msg;
+    el.toastBox.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.toastBox.classList.remove('show');
+    }, 1850);
+  }
+
+  function checkpointRun() {
+    if (isScoring) return;
+    save.savedRun = run;
+    persistSave();
+  }
+
+  // Create a fresh 52-card run
+  function createNewRun() {
+    let nextId = 1;
+    const deck = [];
+    for (const s of SUITS) {
+      for (let r = 2; r <= 14; r++) {
+        deck.push({ id: 'c' + (nextId++), suit: s.id, rank: r, enh: null });
+      }
+    }
+    const handLevels = {};
+    const handCounts = {};
+    for (const h of HAND_TYPES) {
+      handLevels[h.id] = 1;
+      handCounts[h.id] = 0;
+    }
+    const bossSchedule = shuffle(BOSS_POOL.map(b => b.id));
+
+    run = {
+      phase: 'battle', // 'battle' | 'shop'
+      ante: 1,
+      blindIndex: 0, // 0: 小盲, 1: 大盲, 2: 首领
+      credits: 4,
+      baseHands: 4,
+      baseDiscards: 3,
+      handSize: 8,
+      sortMode: 'rank', // 'rank' | 'suit'
+      deck,
+      drawPile: [],
+      hand: [],
+      selectedIds: [],
+      chips: [], // array of { uid, id }
+      nextItemUid: 1,
+      handLevels,
+      handCounts,
+      bossSchedule,
+      roundScore: 0,
+      targetScore: 300,
+      handsLeft: 4,
+      discardsLeft: 3,
+      playedHandTypes: [],
+      runBestHand: 0,
+      endlessUnlocked: false,
+      lastPayout: null,
+      shop: null
+    };
+
+    startBlind();
+  }
+
+  function getBossForAnte(ante) {
+    if (!run) return BOSS_POOL[0];
+    const idx = (ante - 1) % run.bossSchedule.length;
+    return BOSS_MAP[run.bossSchedule[idx]] || BOSS_POOL[0];
+  }
+
+  function getActiveBoss() {
+    if (!run || run.blindIndex !== 2) return null;
+    return getBossForAnte(run.ante);
+  }
+
+  function sortHandArray(cards) {
+    const mode = run ? run.sortMode : 'rank';
+    cards.sort((a, b) => {
+      if (mode === 'suit') {
+        if (SUIT_ORDER[b.suit] !== SUIT_ORDER[a.suit]) return SUIT_ORDER[b.suit] - SUIT_ORDER[a.suit];
+        return b.rank - a.rank;
+      }
+      if (b.rank !== a.rank) return b.rank - a.rank;
+      return SUIT_ORDER[b.suit] - SUIT_ORDER[a.suit];
+    });
+  }
+
+  function drawCardsUpToHandSize() {
+    const needed = Math.max(0, run.handSize - run.hand.length);
+    for (let i = 0; i < needed; i++) {
+      if (run.drawPile.length === 0) {
+        // Reshuffle unheld deck cards if drawPile exhausted mid-blind
+        const inHandSet = new Set(run.hand.map(c => c.id));
+        const recycle = run.deck.filter(c => !inHandSet.has(c.id));
+        if (recycle.length === 0) break;
+        run.drawPile = shuffle(recycle.map(c => ({ ...c })));
+        showToast('牌堆耗尽 · 弃牌已重洗');
+      }
+      const nextCard = run.drawPile.pop();
+      if (nextCard) run.hand.push(nextCard);
+    }
+    sortHandArray(run.hand);
+  }
+
+  function startBlind() {
+    run.phase = 'battle';
+    run.targetScore = getBlindTarget(run.ante, run.blindIndex);
+    run.roundScore = 0;
+    run.playedHandTypes = [];
+    run.selectedIds = [];
+    selectedChipIdx = -1;
+
+    const glassCannons = run.chips.filter(c => c.id === 'glass_cannon').length;
+    run.handsLeft = Math.max(1, run.baseHands - glassCannons);
+
+    const boss = getActiveBoss();
+    const discardPenalty = (boss && boss.id === 'cut_discard') ? 1 : 0;
+    run.discardsLeft = Math.max(0, run.baseDiscards - discardPenalty);
+
+    run.drawPile = shuffle(run.deck.map(c => ({ ...c })));
+    run.hand = [];
+    drawCardsUpToHandSize();
+
+    checkpointRun();
+    renderAll();
+  }
+
+  // Hand Level Stats
+  function getHandLevelStats(typeId) {
+    const def = HAND_MAP[typeId];
+    const lvl = (run && run.handLevels[typeId]) || 1;
+    const chips = def.baseChips + (lvl - 1) * def.dChips;
+    let mult = def.baseMult + (lvl - 1) * def.dMult;
+    const boss = getActiveBoss();
+    if (boss && boss.id === 'half_mult') {
+      mult = Math.max(1, Math.ceil(mult / 2));
+    }
+    return { lvl, chips, mult, rawMult: def.baseMult + (lvl - 1) * def.dMult };
+  }
+
+  function isCardDebuffed(card, boss) {
+    if (!boss) return false;
+    if (boss.id === 'heart_mute' && card.suit === 'H') return true;
+    if (boss.id === 'spade_lock' && card.suit === 'S') return true;
+    if (boss.id === 'royal_strip' && card.rank >= 11 && card.rank <= 13) return true;
+    return false;
+  }
+
+  function getCardChipValue(card, boss) {
+    let val = card.rank === 14 ? 11 : (card.rank >= 11 ? 10 : card.rank);
+    if (boss && boss.id === 'minor_damp' && (card.suit === 'C' || card.suit === 'D')) {
+      val = Math.ceil(val / 2);
+    }
+    return val;
+  }
+
+  // Poker Hand Evaluator (supports 1..5 cards + A-2-3-4-5 Wheel Straight)
+  function evaluatePokerHand(cards) {
+    if (!cards || cards.length === 0) return null;
+    const n = cards.length;
+    const isFlush = n === 5 && cards.every(c => c.suit === cards[0].suit);
+
+    const uniqueRanks = Array.from(new Set(cards.map(c => c.rank))).sort((a, b) => a - b);
+    let isStraight = false;
+    if (n === 5 && uniqueRanks.length === 5) {
+      if (uniqueRanks[4] - uniqueRanks[0] === 4) {
+        isStraight = true;
+      } else if (
+        uniqueRanks[0] === 2 &&
+        uniqueRanks[1] === 3 &&
+        uniqueRanks[2] === 4 &&
+        uniqueRanks[3] === 5 &&
+        uniqueRanks[4] === 14
+      ) {
+        isStraight = true;
+      }
+    }
+
+    const byRank = new Map();
+    for (const c of cards) {
+      if (!byRank.has(c.rank)) byRank.set(c.rank, []);
+      byRank.get(c.rank).push(c);
+    }
+    const groups = Array.from(byRank.entries())
+      .sort((a, b) => (b[1].length - a[1].length) || (b[0] - a[0]))
+      .map(entry => entry[1]);
+
+    let typeId = 'high_card';
+    let scoringSet = new Set();
+
+    if (isFlush && isStraight) {
+      typeId = 'straight_flush';
+      cards.forEach(c => scoringSet.add(c.id));
+    } else if (groups[0].length === 4) {
+      typeId = 'four_kind';
+      groups[0].forEach(c => scoringSet.add(c.id));
+    } else if (groups[0].length === 3 && groups[1] && groups[1].length === 2) {
+      typeId = 'full_house';
+      cards.forEach(c => scoringSet.add(c.id));
+    } else if (isFlush) {
+      typeId = 'flush';
+      cards.forEach(c => scoringSet.add(c.id));
+    } else if (isStraight) {
+      typeId = 'straight';
+      cards.forEach(c => scoringSet.add(c.id));
+    } else if (groups[0].length === 3) {
+      typeId = 'three_kind';
+      groups[0].forEach(c => scoringSet.add(c.id));
+    } else if (groups[0].length === 2 && groups[1] && groups[1].length === 2) {
+      typeId = 'two_pair';
+      groups[0].forEach(c => scoringSet.add(c.id));
+      groups[1].forEach(c => scoringSet.add(c.id));
+    } else if (groups[0].length === 2) {
+      typeId = 'pair';
+      groups[0].forEach(c => scoringSet.add(c.id));
+    } else {
+      typeId = 'high_card';
+      scoringSet.add(groups[0][0].id);
+    }
+
+    const scoringCards = cards.filter(c => scoringSet.has(c.id));
+    const stats = getHandLevelStats(typeId);
+
+    return {
+      typeId,
+      name: HAND_MAP[typeId].name,
+      lvl: stats.lvl,
+      baseChips: stats.chips,
+      baseMult: stats.mult,
+      scoringIds: scoringSet,
+      scoringCards,
+      containsPair: groups[0].length >= 2,
+      containsFlush: isFlush,
+      containsStraight: isStraight,
+      allBlack: cards.every(c => c.suit === 'S' || c.suit === 'C'),
+      allRed: cards.every(c => c.suit === 'H' || c.suit === 'D')
+    };
+  }
+
+  // Evaluate a single Rule Chip effect during scoring
+  function evalRuleChip(chipId, ctx) {
+    const validScoring = ctx.validScoringCards;
+    switch (chipId) {
+      case 'blue_boost':
+        return { triggered: true, kind: 'chip', val: 60, label: '+60筹' };
+      case 'odd_array': {
+        const cnt = validScoring.filter(c => [14, 3, 5, 7, 9].includes(c.rank)).length;
+        return cnt > 0 ? { triggered: true, kind: 'chip', val: cnt * 25, label: '+' + (cnt * 25) + '筹' } : { triggered: false };
+      }
+      case 'even_matrix': {
+        const cnt = validScoring.filter(c => [2, 4, 6, 8, 10].includes(c.rank)).length;
+        return cnt > 0 ? { triggered: true, kind: 'chip', val: cnt * 24, label: '+' + (cnt * 24) + '筹' } : { triggered: false };
+      }
+      case 'remnant_calc': {
+        const cnt = ctx.discardsLeft;
+        return cnt > 0 ? { triggered: true, kind: 'chip', val: cnt * 45, label: '+' + (cnt * 45) + '筹' } : { triggered: false };
+      }
+      case 'thin_blade': {
+        const diff = Math.max(0, 52 - ctx.deckSize);
+        const val = 20 + diff * 20;
+        return { triggered: true, kind: 'chip', val, label: '+' + val + '筹' };
+      }
+      case 'deep_pulse': {
+        const cnt = validScoring.filter(c => c.suit === 'S' || c.suit === 'C').length;
+        return cnt > 0 ? { triggered: true, kind: 'chip', val: cnt * 24, label: '+' + (cnt * 24) + '筹' } : { triggered: false };
+      }
+      case 'twin_res':
+        return ctx.ev.containsPair ? { triggered: true, kind: 'add', val: 10, label: '+10倍' } : { triggered: false };
+      case 'spectrum':
+        return ctx.ev.containsFlush ? { triggered: true, kind: 'add', val: 14, label: '+14倍' } : { triggered: false };
+      case 'step_seq':
+        return ctx.ev.containsStraight ? { triggered: true, kind: 'add', val: 15, label: '+15倍' } : { triggered: false };
+      case 'minimalist':
+        return ctx.playedCards.length <= 3 ? { triggered: true, kind: 'add', val: 16, label: '+16倍' } : { triggered: false };
+      case 'royal_medal': {
+        const cnt = validScoring.filter(c => c.rank >= 11 && c.rank <= 13).length;
+        return cnt > 0 ? { triggered: true, kind: 'add', val: cnt * 5, label: '+' + (cnt * 5) + '倍' } : { triggered: false };
+      }
+      case 'fibonacci': {
+        const cnt = validScoring.filter(c => [14, 2, 3, 5, 8].includes(c.rank)).length;
+        return cnt > 0 ? { triggered: true, kind: 'add', val: cnt * 6, label: '+' + (cnt * 6) + '倍' } : { triggered: false };
+      }
+      case 'greed_vault': {
+        const units = Math.floor(ctx.credits / 5);
+        return units > 0 ? { triggered: true, kind: 'add', val: units * 3, label: '+' + (units * 3) + '倍' } : { triggered: false };
+      }
+      case 'crimson_pulse': {
+        const cnt = validScoring.filter(c => c.suit === 'H' || c.suit === 'D').length;
+        return cnt > 0 ? { triggered: true, kind: 'add', val: cnt * 4, label: '+' + (cnt * 4) + '倍' } : { triggered: false };
+      }
+      case 'overclock_core':
+        return { triggered: true, kind: 'mul', val: 2, label: '×2倍' };
+      case 'all_in':
+        return ctx.discardsLeft === 0 ? { triggered: true, kind: 'mul', val: 3, label: '×3倍' } : { triggered: false };
+      case 'obsidian_prism':
+        return ctx.ev.allBlack ? { triggered: true, kind: 'mul', val: 2.5, label: '×2.5倍' } : { triggered: false };
+      case 'solar_prism':
+        return ctx.ev.allRed ? { triggered: true, kind: 'mul', val: 2.5, label: '×2.5倍' } : { triggered: false };
+      case 'glass_cannon':
+        return { triggered: true, kind: 'mul', val: 2.5, label: '×2.5倍' };
+      case 'final_engine':
+        return ctx.handsLeftAfter === 0 ? { triggered: true, kind: 'mul', val: 2.5, label: '×2.5倍' } : { triggered: false };
+      case 'link_mirror': {
+        if (ctx.slotIndex > 0 && ctx.rack[0] && ctx.rack[0].id !== 'link_mirror') {
+          return evalRuleChip(ctx.rack[0].id, { ...ctx, slotIndex: 0 });
+        }
+        return { triggered: false };
+      }
+      default:
+        return { triggered: false };
+    }
+  }
+
+  function getSelectedCardsInOrder() {
+    if (!run) return [];
+    const sel = new Set(run.selectedIds);
+    return run.hand.filter(c => sel.has(c.id));
+  }
+
+  // Animated Scoring Sequence
+  async function playSelectedHand() {
+    if (!run || run.phase !== 'battle' || isScoring) return;
+    const playedCards = getSelectedCardsInOrder();
+    if (playedCards.length === 0 || playedCards.length > 5 || run.handsLeft <= 0) return;
+
+    const boss = getActiveBoss();
+    const reqFive = boss && boss.id === 'must_five' && run.hand.length >= 5;
+    if (reqFive && playedCards.length < 5) {
+      showToast('首领限制: 每次必须出满 5 张牌');
+      return;
+    }
+
+    isScoring = true;
+    selectedChipIdx = -1;
+    renderChipInspector();
+    el.btnPlayHand.disabled = true;
+    el.btnDiscard.disabled = true;
+    el.btnSort.disabled = true;
+
+    const stepDelay = (save.fastMode || REDUCED_MOTION) ? 75 : 230;
+    const ev = evaluatePokerHand(playedCards);
+    run.handsLeft -= 1;
+    run.handCounts[ev.typeId] = (run.handCounts[ev.typeId] || 0) + 1;
+    el.handsLeftText.textContent = String(run.handsLeft);
+
+    const isRepeatBlocked = boss && boss.id === 'no_repeat' && run.playedHandTypes.includes(ev.typeId);
+    if (!run.playedHandTypes.includes(ev.typeId)) {
+      run.playedHandTypes.push(ev.typeId);
+    }
+
+    let chips = isRepeatBlocked ? 0 : ev.baseChips;
+    let mult = isRepeatBlocked ? 0 : ev.baseMult;
+    let stepCount = 0;
+
+    el.formulaTotal.classList.add('hidden');
+    el.formulaChips.textContent = formatNum(chips);
+    el.formulaMult.textContent = formatMult(mult);
+
+    if (isRepeatBlocked) {
+      el.formulaHandName.textContent = ev.name + ' · 首领拦截';
+      el.formulaHandName.classList.add('warn');
+      el.formulaHandSub.textContent = '多态校验: 重复牌型本次计 0 分';
+      synth.scoreStep(0, 'debuff');
+      await sleep(stepDelay * 2);
+    } else {
+      el.formulaHandName.textContent = ev.name + ' Lv.' + ev.lvl;
+      el.formulaHandName.classList.remove('warn');
+      el.formulaHandSub.textContent = '正在逐张结算算筹序列...';
+
+      // Phase 1: Scoring Cards
+      const validScoringCards = [];
+      for (const card of ev.scoringCards) {
+        const cardDom = el.handGrid.querySelector('[data-cid="' + card.id + '"]');
+        if (cardDom) cardDom.classList.add('active-step');
+
+        if (isCardDebuffed(card, boss)) {
+          showCardPop(cardDom, '失效', 'pop-mult');
+          synth.scoreStep(stepCount++, 'debuff');
+          await sleep(stepDelay);
+          if (cardDom) cardDom.classList.remove('active-step');
+          continue;
+        }
+
+        validScoringCards.push(card);
+        const addC = getCardChipValue(card, boss);
+        chips += addC;
+        el.formulaChips.textContent = formatNum(chips);
+        pulseBox(el.formulaChips);
+        showCardPop(cardDom, '+' + addC + '筹', '');
+        synth.scoreStep(stepCount++, 'chip');
+        await sleep(stepDelay);
+
+        if (card.enh === 'gold') {
+          chips += 35;
+          el.formulaChips.textContent = formatNum(chips);
+          pulseBox(el.formulaChips);
+          showCardPop(cardDom, '+35筹', '');
+          synth.scoreStep(stepCount++, 'chip');
+          await sleep(stepDelay);
+        } else if (card.enh === 'holo') {
+          mult += 8;
+          el.formulaMult.textContent = formatMult(mult);
+          pulseBox(el.formulaMult);
+          showCardPop(cardDom, '+8倍', 'pop-mult');
+          synth.scoreStep(stepCount++, 'add');
+          await sleep(stepDelay);
+        } else if (card.enh === 'glass') {
+          mult = Math.round(mult * 2 * 100) / 100;
+          el.formulaMult.textContent = formatMult(mult);
+          pulseBox(el.formulaMult);
+          showCardPop(cardDom, '×2倍', 'pop-xmult');
+          synth.scoreStep(stepCount++, 'mul');
+          await sleep(stepDelay);
+        }
+
+        if (cardDom) cardDom.classList.remove('active-step');
+      }
+
+      // Phase 2: Rule Chip Rack (Strictly Left -> Right: Slot 0 .. N-1)
+      const ctx = {
+        ev,
+        playedCards,
+        validScoringCards,
+        discardsLeft: run.discardsLeft,
+        handsLeftAfter: run.handsLeft,
+        credits: run.credits,
+        deckSize: run.deck.length,
+        rack: run.chips,
+        slotIndex: 0
+      };
+
+      for (let i = 0; i < run.chips.length; i++) {
+        ctx.slotIndex = i;
+        const res = evalRuleChip(run.chips[i].id, ctx);
+        if (!res || !res.triggered) continue;
+
+        const slotDom = el.rackGrid.children[i];
+        if (slotDom) slotDom.classList.add('firing');
+
+        if (res.kind === 'chip') {
+          chips += res.val;
+          el.formulaChips.textContent = formatNum(chips);
+          pulseBox(el.formulaChips);
+          showChipPop(slotDom, res.label, 'pop-chip');
+          synth.scoreStep(stepCount++, 'chip');
+        } else if (res.kind === 'add') {
+          mult = Math.round((mult + res.val) * 100) / 100;
+          el.formulaMult.textContent = formatMult(mult);
+          pulseBox(el.formulaMult);
+          showChipPop(slotDom, res.label, 'pop-add');
+          synth.scoreStep(stepCount++, 'add');
+        } else if (res.kind === 'mul') {
+          mult = Math.round(mult * res.val * 100) / 100;
+          el.formulaMult.textContent = formatMult(mult);
+          pulseBox(el.formulaMult);
+          showChipPop(slotDom, res.label, 'pop-mul');
+          synth.scoreStep(stepCount++, 'mul');
+        }
+
+        await sleep(stepDelay);
+        if (slotDom) slotDom.classList.remove('firing');
+      }
+    }
+
+    // Final Hand Score Slam
+    const handScore = Math.floor(chips * mult + 1e-6);
+    el.formulaTotal.textContent = '= ' + formatNum(handScore);
+    el.formulaTotal.classList.remove('hidden');
+    el.formulaTotal.classList.add('boom');
+    synth.boom(handScore >= run.targetScore * 0.5);
+
+    run.roundScore += handScore;
+    run.runBestHand = Math.max(run.runBestHand || 0, handScore);
+    if (handScore > save.bestHandScore) {
+      save.bestHandScore = handScore;
+    }
+
+    updateProgressUI();
+    await sleep((save.fastMode || REDUCED_MOTION) ? 160 : 420);
+    el.formulaTotal.classList.remove('boom');
+
+    // Remove played cards from hand
+    const playedSet = new Set(playedCards.map(c => c.id));
+    run.hand = run.hand.filter(c => !playedSet.has(c.id));
+    run.selectedIds = [];
+
+    isScoring = false;
+
+    // Check Blind Clear vs Defeat vs Next Hand
+    if (run.roundScore >= run.targetScore) {
+      handleBlindCleared();
+    } else if (run.handsLeft <= 0) {
+      handleGameOver();
+    } else {
+      drawCardsUpToHandSize();
+      checkpointRun();
+      renderAll();
+    }
+  }
+
+  function pulseBox(node) {
+    if (!node) return;
+    node.classList.remove('pulse');
+    void node.offsetWidth;
+    node.classList.add('pulse');
+    setTimeout(() => node.classList.remove('pulse'), 195);
+  }
+
+  function showCardPop(cardDom, text, extraCls) {
+    if (!cardDom) return;
+    const old = cardDom.querySelector('.card-pop');
+    if (old) old.remove();
+    const badge = document.createElement('div');
+    badge.className = 'card-pop' + (extraCls ? ' ' + extraCls : '');
+    badge.textContent = text;
+    cardDom.appendChild(badge);
+    setTimeout(() => badge.remove(), 420);
+  }
+
+  function showChipPop(slotDom, text, cls) {
+    if (!slotDom) return;
+    const old = slotDom.querySelector('.chip-pop');
+    if (old) old.remove();
+    const badge = document.createElement('div');
+    badge.className = 'chip-pop ' + cls;
+    badge.textContent = text;
+    slotDom.appendChild(badge);
+    setTimeout(() => badge.remove(), 450);
+  }
+
+  function discardSelectedCards() {
+    if (!run || run.phase !== 'battle' || isScoring) return;
+    if (run.discardsLeft <= 0 || run.selectedIds.length === 0) return;
+
+    synth.cardFlip(false);
+    const dropSet = new Set(run.selectedIds);
+    run.hand = run.hand.filter(c => !dropSet.has(c.id));
+    run.selectedIds = [];
+    run.discardsLeft -= 1;
+
+    drawCardsUpToHandSize();
+    checkpointRun();
+    renderAll();
+  }
+
+  function handleBlindCleared() {
+    synth.fanfare();
+    save.bestAnte = Math.max(save.bestAnte, run.ante);
+
+    const baseReward = 4;
+    const handBonus = run.handsLeft;
+    const interest = Math.min(5, Math.floor(run.credits / 5));
+    const totalEarned = baseReward + handBonus + interest;
+    run.credits += totalEarned;
+    run.lastPayout = { baseReward, handBonus, interest, totalEarned };
+
+    // First-time Ante 8 Boss Victory celebration
+    const justBeatAnte8Boss = (run.ante === 8 && run.blindIndex === 2 && !run.endlessUnlocked);
+    if (justBeatAnte8Boss) {
+      run.endlessUnlocked = true;
+      save.wins = (save.wins || 0) + 1;
+    }
+
+    // Advance blind pointer for next fight
+    if (run.blindIndex < 2) {
+      run.blindIndex += 1;
+    } else {
+      run.ante += 1;
+      run.blindIndex = 0;
+      save.bestAnte = Math.max(save.bestAnte, run.ante);
+    }
+
+    run.phase = 'shop';
+    run.selectedIds = [];
+    generateShopStock();
+    checkpointRun();
+    renderAll();
+
+    if (justBeatAnte8Boss) {
+      openEndModal(true);
+    }
+  }
+
+  function handleGameOver() {
+    synth.fail();
+    save.bestAnte = Math.max(save.bestAnte, run.ante);
+    const finishedRun = run;
+    run = null;
+    save.savedRun = null;
+    persistSave();
+    openEndModal(false, finishedRun);
+  }
+
+  function openEndModal(isVictory, snapshot) {
+    const targetRun = snapshot || run;
+    el.endModalTitle.textContent = isVictory ? '第 8 幕通关 · 王牌算筹师' : '算筹终止 · 盲注未达标';
+    el.endModalSub.textContent = isVictory
+      ? '你已击穿全部 8 幕盲注防线！可进入无尽算筹挑战极限倍率，或开启全新牌局。'
+      : '未能在本盲注耗尽出牌前达成目标分数，战绩已写入街机档案。';
+    el.endAnteVal.textContent = String(isVictory ? 8 : (targetRun ? targetRun.ante : 1));
+    el.endBestHandVal.textContent = formatNum(targetRun ? targetRun.runBestHand : 0);
+    el.endDeckSizeVal.textContent = String(targetRun ? targetRun.deck.length : 52);
+
+    const chipNames = (targetRun && targetRun.chips.length > 0)
+      ? targetRun.chips.map(c => CHIP_MAP[c.id].name).join(' → ')
+      : '未装备规则芯片';
+    el.endChipsSummary.innerHTML = '<div><b>本局算筹序列：</b>' + chipNames + '</div>';
+
+    if (isVictory) {
+      el.btnContinueEndless.classList.remove('hidden');
+    } else {
+      el.btnContinueEndless.classList.add('hidden');
+    }
+    el.endOverlay.classList.remove('hidden');
+  }
+
+  // Black Market Shop Generation
+  function generateShopStock() {
+    const ownedIds = new Set(run.chips.map(c => c.id));
+    const availableChips = shuffle(RULE_CHIPS.filter(c => !ownedIds.has(c.id)));
+    const chipOffers = availableChips.slice(0, 2).map(c => ({
+      offerId: 'sc_' + (run.nextItemUid++),
+      chipId: c.id,
+      price: c.price,
+      sold: false
+    }));
+
+    // Hand Level Upgrade Modules (pick 2 distinct: specific hands + chance of all-hands module)
+    const handPool = shuffle(HAND_TYPES.map(h => ({
+      kind: 'single',
+      handId: h.id,
+      name: h.name + '升级',
+      price: (h.id === 'pair' || h.id === 'two_pair' || h.id === 'high_card' || h.id === 'three_kind') ? 3 : 4
+    })));
+    const upgradeCandidates = [handPool[0], handPool[1]];
+    if (Math.random() < 0.32) {
+      upgradeCandidates[1] = {
+        kind: 'all',
+        handId: 'all',
+        name: '全牌型升级',
+        price: 6
+      };
+    }
+    const upgradeOffers = upgradeCandidates.map(u => ({
+      offerId: 'su_' + (run.nextItemUid++),
+      ...u,
+      sold: false
+    }));
+
+    // Deck Modification Packs (pick 2 distinct from 4 pack types)
+    const packOffers = shuffle(PACK_DEFS).slice(0, 2).map(p => ({
+      offerId: 'sp_' + (run.nextItemUid++),
+      packId: p.id,
+      price: p.price,
+      sold: false
+    }));
+
+    run.shop = {
+      chips: chipOffers,
+      upgrades: upgradeOffers,
+      packs: packOffers
+    };
+  }
+
+  function buyShopChip(offerId) {
+    if (!run || run.phase !== 'shop' || !run.shop) return;
+    const offer = run.shop.chips.find(o => o.offerId === offerId);
+    if (!offer || offer.sold) return;
+    if (run.chips.length >= 5) {
+      showToast('芯片槽已满，请先点选顶部芯片出售');
+      return;
+    }
+    if (run.credits < offer.price) {
+      showToast('资金不足');
+      return;
+    }
+    run.credits -= offer.price;
+    offer.sold = true;
+    run.chips.push({ uid: 'rc_' + (run.nextItemUid++), id: offer.chipId });
+    synth.coin();
+    checkpointRun();
+    renderAll();
+  }
+
+  function buyShopUpgrade(offerId) {
+    if (!run || run.phase !== 'shop' || !run.shop) return;
+    const offer = run.shop.upgrades.find(o => o.offerId === offerId);
+    if (!offer || offer.sold || run.credits < offer.price) return;
+
+    run.credits -= offer.price;
+    offer.sold = true;
+    if (offer.kind === 'all') {
+      for (const h of HAND_TYPES) {
+        run.handLevels[h.id] = (run.handLevels[h.id] || 1) + 1;
+      }
+      showToast('全部 9 种牌型升至更高阶');
+    } else {
+      run.handLevels[offer.handId] = (run.handLevels[offer.handId] || 1) + 1;
+      showToast(HAND_MAP[offer.handId].name + ' 升至 Lv.' + run.handLevels[offer.handId]);
+    }
+    synth.coin();
+    checkpointRun();
+    renderAll();
+  }
+
+  function buyShopPack(offerId) {
+    if (!run || run.phase !== 'shop' || !run.shop) return;
+    const offer = run.shop.packs.find(o => o.offerId === offerId);
+    if (!offer || offer.sold || run.credits < offer.price) return;
+    const pack = PACK_DEFS.find(p => p.id === offer.packId);
+    if (!pack) return;
+
+    if (pack.kind === 'destroy' && run.deck.length <= 16) {
+      showToast('牌库已达最低 16 张安全下限');
+      return;
+    }
+
+    run.credits -= offer.price;
+    offer.sold = true;
+    synth.coin();
+
+    // Draw 6 candidate cards (prioritize un-enhanced cards for enhancement packs)
+    let pool = shuffle(run.deck);
+    if (pack.kind === 'enh') {
+      const plain = pool.filter(c => c.enh !== pack.enh);
+      const same = pool.filter(c => c.enh === pack.enh);
+      pool = [...plain, ...same];
+    }
+    const candidates = pool.slice(0, Math.min(6, pool.length));
+
+    activePackState = {
+      pack,
+      candidateIds: candidates.map(c => c.id),
+      pickedIds: []
+    };
+
+    checkpointRun();
+    renderAll();
+    openPackModal();
+  }
+
+  function openPackModal() {
+    if (!activePackState || !run) return;
+    const { pack } = activePackState;
+    el.packModalTitle.textContent = pack.name;
+    el.packModalDesc.textContent = pack.kind === 'destroy'
+      ? '点选 1 至 2 张不需要的卡牌永久销毁 (当前牌库 ' + run.deck.length + ' 张)'
+      : '点选 1 张卡牌赋予【' + (pack.enh === 'gold' ? '镀金 +35筹码' : pack.enh === 'holo' ? '全息 +8倍率' : '超频玻璃 ×2倍率') + '】';
+    renderPackModalCards();
+    el.packOverlay.classList.remove('hidden');
+  }
+
+  function renderPackModalCards() {
+    if (!activePackState || !run) return;
+    const { pack, candidateIds, pickedIds } = activePackState;
+    const maxPick = pack.kind === 'destroy'
+      ? Math.min(2, Math.max(1, run.deck.length - 16))
+      : 1;
+
+    el.packCardsGrid.innerHTML = '';
+    for (const cid of candidateIds) {
+      const card = run.deck.find(c => c.id === cid);
+      if (!card) continue;
+      const isPicked = pickedIds.includes(cid);
+      const cardEl = buildCardElement(card, {
+        selected: isPicked,
+        scoring: false,
+        debuffed: false,
+        boss: null
+      });
+      cardEl.addEventListener('click', () => {
+        synth.cardFlip(!isPicked);
+        if (isPicked) {
+          activePackState.pickedIds = activePackState.pickedIds.filter(id => id !== cid);
+        } else if (maxPick === 1) {
+          activePackState.pickedIds = [cid];
+        } else if (activePackState.pickedIds.length < maxPick) {
+          activePackState.pickedIds.push(cid);
+        }
+        renderPackModalCards();
+      });
+      el.packCardsGrid.appendChild(cardEl);
+    }
+
+    el.btnConfirmPack.disabled = pickedIds.length === 0;
+    el.btnConfirmPack.textContent = pack.kind === 'destroy'
+      ? '确认销毁 (' + pickedIds.length + '/' + maxPick + ')'
+      : '确认改造';
+  }
+
+  function confirmPackAction() {
+    if (!activePackState || !run) return;
+    const { pack, pickedIds } = activePackState;
+    if (pickedIds.length === 0) return;
+
+    if (pack.kind === 'destroy') {
+      const drop = new Set(pickedIds);
+      run.deck = run.deck.filter(c => !drop.has(c.id));
+      showToast('已销毁 ' + pickedIds.length + ' 张卡牌，剩余 ' + run.deck.length + ' 张');
+    } else {
+      const target = run.deck.find(c => c.id === pickedIds[0]);
+      if (target) {
+        target.enh = pack.enh;
+        showToast(RANK_LABEL[target.rank] + SUIT_SYM[target.suit] + ' 已完成强化');
+      }
+    }
+    synth.coin();
+    activePackState = null;
+    el.packOverlay.classList.add('hidden');
+    checkpointRun();
+    renderAll();
+  }
+
+  function rerollShop() {
+    if (!run || run.phase !== 'shop' || run.credits < 2) return;
+    run.credits -= 2;
+    synth.cardFlip(true);
+    generateShopStock();
+    checkpointRun();
+    renderAll();
+  }
+
+  // Reorder & Sell Rule Chips
+  function moveChip(dir) {
+    if (!run || isScoring || selectedChipIdx < 0 || selectedChipIdx >= run.chips.length) return;
+    const targetIdx = selectedChipIdx + dir;
+    if (targetIdx < 0 || targetIdx >= run.chips.length) return;
+    const tmp = run.chips[selectedChipIdx];
+    run.chips[selectedChipIdx] = run.chips[targetIdx];
+    run.chips[targetIdx] = tmp;
+    selectedChipIdx = targetIdx;
+    synth.cardFlip(true);
+    checkpointRun();
+    renderAll();
+  }
+
+  function sellSelectedChip() {
+    if (!run || isScoring || selectedChipIdx < 0 || selectedChipIdx >= run.chips.length) return;
+    const item = run.chips[selectedChipIdx];
+    const def = CHIP_MAP[item.id];
+    const sellVal = Math.max(2, Math.floor(def.price / 2));
+    run.chips.splice(selectedChipIdx, 1);
+    run.credits += sellVal;
+    selectedChipIdx = -1;
+    synth.coin();
+    showToast('已出售 ' + def.name + ' +$' + sellVal);
+    checkpointRun();
+    renderAll();
+  }
+
+  // Pure Event-Driven DOM Rendering
+  function getCardCourtCrownSvg(rank) {
+    if (rank === 13) {
+      return '<svg class="court-crown" viewBox="0 0 32 18" aria-hidden="true">' +
+        '<path d="M3 15L5 5L11 10L16 2L21 10L27 5L29 15Z" fill="#F59E0B" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<rect x="4" y="14.5" width="24" height="2.5" rx="1" fill="#D97706" stroke="#92400E" stroke-width="0.8"/>' +
+        '<circle cx="16" cy="10.5" r="1.7" fill="#FEF08A"/>' +
+        '<circle cx="9.5" cy="11.8" r="1.2" fill="#FEF08A"/>' +
+        '<circle cx="22.5" cy="11.8" r="1.2" fill="#FEF08A"/>' +
+      '</svg>';
+    }
+    if (rank === 12) {
+      return '<svg class="court-crown" viewBox="0 0 32 18" aria-hidden="true">' +
+        '<path d="M4 15C4 9 8 6 11 10L16 3L21 10C24 6 28 9 28 15Z" fill="#F59E0B" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<rect x="4.5" y="14.5" width="23" height="2.5" rx="1" fill="#D97706" stroke="#92400E" stroke-width="0.8"/>' +
+        '<path d="M16 7.5L17.8 10.5L16 13.5L14.2 10.5Z" fill="#FEF08A"/>' +
+      '</svg>';
+    }
+    if (rank === 11) {
+      return '<svg class="court-crown" viewBox="0 0 32 18" aria-hidden="true">' +
+        '<path d="M5 15L7 7L12.5 11L16 4.5L19.5 11L25 7L27 15Z" fill="#EAB308" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<rect x="5" y="14.5" width="22" height="2.4" rx="1" fill="#B45309"/>' +
+        '<circle cx="16" cy="11" r="1.5" fill="#FEF08A"/>' +
+      '</svg>';
+    }
+    if (rank === 14) {
+      return '<svg class="court-crown ace-crown" viewBox="0 0 32 14" aria-hidden="true">' +
+        '<path d="M9 12L11 6L14 9L16 2.5L18 9L21 6L23 12Z" fill="#F59E0B" stroke="#92400E" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '</svg>';
+    }
+    return '';
+  }
+
+  function getPlaqueCrestSvg(cat) {
+    if (cat === 'chip') {
+      return '<svg class="plaque-crest" viewBox="0 0 20 20" aria-hidden="true">' +
+        '<circle cx="10" cy="10" r="8" fill="#0369A1" stroke="#7DD3FC" stroke-width="1.5"/>' +
+        '<path d="M10 4.5L14.5 10L10 15.5L5.5 10Z" fill="#E0F2FE"/>' +
+      '</svg>';
+    }
+    if (cat === 'add') {
+      return '<svg class="plaque-crest" viewBox="0 0 20 20" aria-hidden="true">' +
+        '<circle cx="10" cy="10" r="8" fill="#9F1239" stroke="#FDA4AF" stroke-width="1.5"/>' +
+        '<path d="M10 4.5V15.5M4.5 10H15.5" stroke="#FFE4E6" stroke-width="2.2" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    return '<svg class="plaque-crest" viewBox="0 0 20 20" aria-hidden="true">' +
+      '<circle cx="10" cy="10" r="8" fill="#92400E" stroke="#FDE047" stroke-width="1.5"/>' +
+      '<path d="M10 3.8L11.8 8.2L16.2 10L11.8 11.8L10 16.2L8.2 11.8L3.8 10L8.2 8.2Z" fill="#FEF9C3"/>' +
+    '</svg>';
+  }
+
+  function buildCardElement(card, opts) {
+    const div = document.createElement('div');
+    div.className = 'playing-card';
+    div.dataset.cid = card.id;
+    if (card.rank >= 11 && card.rank <= 13) div.classList.add('is-royal');
+    else if (card.rank === 14) div.classList.add('is-ace');
+    if (card.enh) div.classList.add('enh-' + card.enh);
+    if (opts.selected) div.classList.add('selected');
+    if (opts.scoring) div.classList.add('scoring-preview');
+    if (opts.debuffed) div.classList.add('debuffed');
+
+    const suitCls = 'suit-' + card.suit;
+    const chipVal = getCardChipValue(card, opts.boss);
+
+    let enhHtml = '';
+    if (card.enh === 'gold') enhHtml = '<span class="enh-tag gold">镀金</span>';
+    else if (card.enh === 'holo') enhHtml = '<span class="enh-tag holo">全息</span>';
+    else if (card.enh === 'glass') enhHtml = '<span class="enh-tag glass">玻璃</span>';
+
+    let roleHtml = '';
+    if (opts.debuffed) {
+      roleHtml = '<span class="card-role-tag dead">失效</span>';
+    } else if (opts.scoring) {
+      roleHtml = '<span class="card-role-tag score">计分</span>';
+    }
+
+    const crownSvg = getCardCourtCrownSvg(card.rank);
+    const centerArt =
+      '<div class="court-medallion">' +
+        crownSvg +
+        '<span class="card-emblem ' + suitCls + '">' + SUIT_SYM[card.suit] + '</span>' +
+      '</div>';
+
+    div.innerHTML =
+      '<div class="card-top">' +
+        '<span class="card-corner ' + suitCls + '">' +
+          '<span class="card-rank">' + RANK_LABEL[card.rank] + '</span>' +
+          '<span class="card-suit">' + SUIT_SYM[card.suit] + '</span>' +
+        '</span>' +
+        enhHtml +
+      '</div>' +
+      '<div class="card-mid">' + centerArt + '</div>' +
+      '<div class="card-bot">' +
+        '<span class="card-chip-val">+' + (opts.debuffed ? 0 : chipVal) + '</span>' +
+        roleHtml +
+      '</div>';
+
+    return div;
+  }
+
+  function renderHUD() {
+    el.btnSound.textContent = save.soundOn ? '音' : '静';
+    el.btnSound.classList.toggle('active-amber', !!save.soundOn);
+    el.btnFast.classList.toggle('active-cyan', !!save.fastMode);
+
+    if (!run) {
+      el.hudStageText.textContent = '第 1/8 幕 · 待命';
+      el.hudCredits.textContent = '$4';
+      return;
+    }
+
+    const blindNames = ['小盲', '大盲', '首领'];
+    const anteText = run.ante <= 8 ? ('第 ' + run.ante + '/8 幕') : ('无尽第 ' + run.ante + ' 幕');
+    el.hudStageText.textContent = anteText + ' · ' + (run.phase === 'shop' ? '黑市' : blindNames[run.blindIndex]);
+    el.hudCredits.textContent = '$' + run.credits;
+  }
+
+  function renderRack() {
+    const chips = run ? run.chips : [];
+    el.rackCountLabel.textContent = '算筹序列 ' + chips.length + '/5 (左 → 右依次结算)';
+    el.rackGrid.innerHTML = '';
+
+    for (let i = 0; i < 5; i++) {
+      const slot = document.createElement('div');
+      if (i < chips.length) {
+        const def = CHIP_MAP[chips[i].id];
+        slot.className = 'chip-slot filled cat-' + def.cat + (selectedChipIdx === i ? ' selected' : '');
+        slot.innerHTML =
+          getPlaqueCrestSvg(def.cat) +
+          '<div class="chip-slot-name">' + def.name + '</div>' +
+          '<div class="chip-slot-tag">' + def.short + '</div>';
+        slot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isScoring) return;
+          synth.cardFlip(selectedChipIdx !== i);
+          selectedChipIdx = (selectedChipIdx === i) ? -1 : i;
+          renderRack();
+          renderChipInspector();
+        });
+      } else {
+        slot.className = 'chip-slot';
+        slot.innerHTML = '<span class="chip-empty-dot">' + (i + 1) + '</span>';
+      }
+      el.rackGrid.appendChild(slot);
+    }
+  }
+
+  function renderChipInspector() {
+    if (!run || selectedChipIdx < 0 || selectedChipIdx >= run.chips.length) {
+      el.chipInspector.classList.add('hidden');
+      return;
+    }
+    const def = CHIP_MAP[run.chips[selectedChipIdx].id];
+    const sellVal = Math.max(2, Math.floor(def.price / 2));
+
+    el.inspTitle.textContent = (selectedChipIdx + 1) + '号槽 · ' + def.name;
+    if (def.cat === 'chip') {
+      el.inspBadge.textContent = '+筹码';
+      el.inspBadge.className = 'shop-item-badge cyan';
+    } else if (def.cat === 'add') {
+      el.inspBadge.textContent = '+倍率';
+      el.inspBadge.className = 'shop-item-badge coral';
+    } else {
+      el.inspBadge.textContent = '×倍率';
+      el.inspBadge.className = 'shop-item-badge amber';
+    }
+
+    let extraNote = '';
+    if (def.id === 'greed_vault') {
+      extraNote = ' (当前提供 +' + (Math.floor(run.credits / 5) * 3) + ' 倍率)';
+    } else if (def.id === 'thin_blade') {
+      extraNote = ' (当前提供 +' + (20 + Math.max(0, 52 - run.deck.length) * 20) + ' 筹码)';
+    } else if (def.id === 'link_mirror') {
+      if (selectedChipIdx === 0) {
+        extraNote = ' (当前在最左侧无法自复制，请右移)';
+      } else if (run.chips[0]) {
+        extraNote = ' (当前复制：' + CHIP_MAP[run.chips[0].id].name + ')';
+      }
+    }
+
+    el.inspDesc.textContent = def.desc + extraNote;
+    el.btnChipLeft.disabled = selectedChipIdx <= 0;
+    el.btnChipRight.disabled = selectedChipIdx >= run.chips.length - 1;
+    el.btnChipSell.textContent = '出售 +$' + sellVal;
+    el.chipInspector.classList.remove('hidden');
+  }
+
+  function updateProgressUI() {
+    if (!run) return;
+    const target = run.phase === 'shop' ? getBlindTarget(run.ante, run.blindIndex) : run.targetScore;
+    const cur = run.phase === 'shop' ? 0 : run.roundScore;
+    el.roundScoreText.textContent = formatNum(cur);
+    el.targetScoreText.textContent = formatNum(target);
+    const pct = Math.min(100, Math.round((cur / Math.max(1, target)) * 100));
+    el.progressFill.style.width = pct + '%';
+    el.progressFill.classList.toggle('cleared', cur >= target);
+  }
+
+  function renderScorePanelAndPreview() {
+    if (!run) return;
+    const fullBlindNames = ['小盲注', '大盲注', '首领盲注'];
+    const isBoss = run.blindIndex === 2;
+    const boss = isBoss ? getBossForAnte(run.ante) : null;
+
+    el.blindBadge.textContent = (run.phase === 'shop' ? '下一战 · ' : '') + (isBoss ? ('首领: ' + boss.name) : fullBlindNames[run.blindIndex]);
+    el.blindBadge.classList.toggle('boss', isBoss);
+    el.bossRuleText.textContent = boss ? boss.desc : ('第 ' + run.ante + ' 幕常规盲注');
+
+    updateProgressUI();
+
+    el.handsLeftText.textContent = String(run.handsLeft);
+    el.discardsLeftText.textContent = String(run.discardsLeft);
+    el.deckRemainText.textContent = run.drawPile.length + '/' + run.deck.length;
+
+    if (run.phase === 'shop') {
+      el.formulaHandName.textContent = '黑市整备中';
+      el.formulaHandName.classList.remove('warn');
+      el.formulaHandSub.textContent = '购入芯片与模块后迎战 ' + formatNum(getBlindTarget(run.ante, run.blindIndex)) + ' 分目标';
+      el.formulaChips.textContent = '0';
+      el.formulaMult.textContent = '0';
+      el.formulaTotal.classList.add('hidden');
+      return;
+    }
+
+    const selected = getSelectedCardsInOrder();
+    el.formulaTotal.classList.add('hidden');
+
+    if (selected.length === 0) {
+      el.formulaHandName.textContent = '选择 1 至 5 张手牌';
+      el.formulaHandName.classList.remove('warn');
+      if (boss && boss.id === 'no_repeat' && run.playedHandTypes.length > 0) {
+        const usedNames = run.playedHandTypes.map(id => HAND_MAP[id].name).join('/');
+        el.formulaHandSub.textContent = '禁用重复牌型: ' + usedNames;
+      } else {
+        el.formulaHandSub.textContent = '支持高牌至同花顺 (含 A-2-3-4-5 顺子)';
+      }
+      el.formulaChips.textContent = '0';
+      el.formulaMult.textContent = '0';
+      return;
+    }
+
+    const ev = evaluatePokerHand(selected);
+    const reqFive = boss && boss.id === 'must_five' && run.hand.length >= 5 && selected.length < 5;
+    const repeatBlocked = boss && boss.id === 'no_repeat' && run.playedHandTypes.includes(ev.typeId);
+
+    if (reqFive) {
+      el.formulaHandName.textContent = ev.name + ' Lv.' + ev.lvl + ' (需满5张)';
+      el.formulaHandName.classList.add('warn');
+      el.formulaHandSub.textContent = '满载协议: 必须选满 5 张牌才可出牌';
+      el.formulaChips.textContent = formatNum(ev.baseChips);
+      el.formulaMult.textContent = formatMult(ev.baseMult);
+    } else if (repeatBlocked) {
+      el.formulaHandName.textContent = ev.name + ' (已用过 · 计0分)';
+      el.formulaHandName.classList.add('warn');
+      el.formulaHandSub.textContent = '多态校验限制: 请换用其他牌型得分';
+      el.formulaChips.textContent = '0';
+      el.formulaMult.textContent = '0';
+    } else {
+      el.formulaHandName.textContent = ev.name + ' Lv.' + ev.lvl;
+      el.formulaHandName.classList.remove('warn');
+      el.formulaHandSub.textContent = '已选 ' + selected.length + '/5 张 · 计分牌 ' + ev.scoringCards.length + ' 张';
+      el.formulaChips.textContent = formatNum(ev.baseChips);
+      el.formulaMult.textContent = formatMult(ev.baseMult);
+    }
+  }
+
+  function renderBattleTable() {
+    if (!run || run.phase !== 'battle') {
+      el.battleView.classList.add('hidden');
+      return;
+    }
+    el.battleView.classList.remove('hidden');
+
+    const boss = getActiveBoss();
+    const selected = getSelectedCardsInOrder();
+    const ev = selected.length > 0 ? evaluatePokerHand(selected) : null;
+    const selSet = new Set(run.selectedIds);
+
+    el.handGrid.innerHTML = '';
+    for (const card of run.hand) {
+      const isSel = selSet.has(card.id);
+      const isScoringCard = Boolean(isSel && ev && ev.scoringIds.has(card.id));
+      const debuffed = isCardDebuffed(card, boss);
+      const cardEl = buildCardElement(card, {
+        selected: isSel,
+        scoring: isScoringCard,
+        debuffed,
+        boss
+      });
+      cardEl.addEventListener('click', () => {
+        if (isScoring) return;
+        const idx = run.selectedIds.indexOf(card.id);
+        if (idx >= 0) {
+          run.selectedIds.splice(idx, 1);
+          synth.cardFlip(false);
+        } else {
+          if (run.selectedIds.length >= 5) {
+            showToast('单手最多选择 5 张牌');
+            return;
+          }
+          run.selectedIds.push(card.id);
+          synth.cardFlip(true);
+        }
+        checkpointRun();
+        renderScorePanelAndPreview();
+        renderBattleTable();
+      });
+      el.handGrid.appendChild(cardEl);
+    }
+
+    const reqFiveBlock = boss && boss.id === 'must_five' && run.hand.length >= 5 && selected.length < 5;
+    el.btnPlayHand.disabled = isScoring || selected.length === 0 || run.handsLeft <= 0 || reqFiveBlock;
+    el.btnPlayHand.textContent = reqFiveBlock && selected.length > 0
+      ? '需满 5 张'
+      : ('出牌' + (selected.length > 0 ? ' (' + selected.length + ')' : ''));
+
+    el.btnDiscard.disabled = isScoring || selected.length === 0 || run.discardsLeft <= 0;
+    el.btnDiscard.textContent = '弃牌' + (selected.length > 0 ? ' (' + selected.length + ')' : '');
+
+    el.btnSort.disabled = isScoring;
+    el.btnSort.textContent = run.sortMode === 'rank' ? '理牌: 点数' : '理牌: 花色';
+  }
+
+  function renderShop() {
+    if (!run || run.phase !== 'shop' || !run.shop) {
+      el.shopView.classList.add('hidden');
+      return;
+    }
+    el.shopView.classList.remove('hidden');
+
+    if (run.lastPayout) {
+      const p = run.lastPayout;
+      el.payoutEarned.textContent = '+$' + p.totalEarned;
+      el.payoutDetail.textContent = '过关底薪 $' + p.baseReward + ' · 剩余出牌 $' + p.handBonus + ' · 持仓利息 $' + p.interest;
+    }
+
+    const upcomingBoss = getBossForAnte(run.ante);
+    el.nextBossTip.textContent = '第 ' + run.ante + ' 幕首领情报: ' + upcomingBoss.name + ' (' + upcomingBoss.desc + ')';
+
+    // 1. Rule Chips
+    el.shopChipsGrid.innerHTML = '';
+    for (const offer of run.shop.chips) {
+      const def = CHIP_MAP[offer.chipId];
+      const badgeCls = def.cat === 'chip' ? 'cyan' : (def.cat === 'add' ? 'coral' : 'amber');
+      const badgeTxt = def.cat === 'chip' ? '+筹码' : (def.cat === 'add' ? '+倍率' : '×倍率');
+      const card = document.createElement('div');
+      card.className = 'shop-card plaque-' + def.cat + (offer.sold ? ' sold' : '');
+      const canAfford = !offer.sold && run.credits >= offer.price && run.chips.length < 5;
+      const btnLabel = offer.sold
+        ? '已购入'
+        : (run.chips.length >= 5 ? '槽位已满' : '$' + offer.price + ' 购入');
+      card.innerHTML =
+        '<div>' +
+          '<div class="shop-card-head">' +
+            '<span class="shop-item-name">' + def.name + '</span>' +
+            '<span class="shop-item-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+          '</div>' +
+          '<div class="shop-item-desc" style="margin-top:4px;">' + def.desc + '</div>' +
+        '</div>' +
+        '<button type="button" class="buy-btn">' + btnLabel + '</button>';
+      const btn = card.querySelector('button');
+      btn.disabled = !canAfford;
+      btn.addEventListener('click', () => buyShopChip(offer.offerId));
+      el.shopChipsGrid.appendChild(card);
+    }
+
+    // 2. Hand Level Upgrades
+    el.shopUpgradesGrid.innerHTML = '';
+    for (const offer of run.shop.upgrades) {
+      const card = document.createElement('div');
+      card.className = 'shop-card' + (offer.sold ? ' sold' : '');
+      let descText = '';
+      let badgeText = '';
+      if (offer.kind === 'all') {
+        badgeText = '全系+1级';
+        descText = '全部 9 种扑克牌型同时提升 1 级基础筹码与倍率';
+      } else {
+        const h = HAND_MAP[offer.handId];
+        const curLvl = run.handLevels[offer.handId] || 1;
+        badgeText = 'Lv.' + curLvl + '→' + (curLvl + 1);
+        descText = '永久提升 +' + h.dChips + ' 基础筹码 与 +' + h.dMult + ' 基础倍率';
+      }
+      const canAfford = !offer.sold && run.credits >= offer.price;
+      card.innerHTML =
+        '<div>' +
+          '<div class="shop-card-head">' +
+            '<span class="shop-item-name">' + offer.name + '</span>' +
+            '<span class="shop-item-badge emerald">' + badgeText + '</span>' +
+          '</div>' +
+          '<div class="shop-item-desc" style="margin-top:4px;">' + descText + '</div>' +
+        '</div>' +
+        '<button type="button" class="buy-btn">' + (offer.sold ? '已升级' : '$' + offer.price + ' 升级') + '</button>';
+      const btn = card.querySelector('button');
+      btn.disabled = !canAfford;
+      btn.addEventListener('click', () => buyShopUpgrade(offer.offerId));
+      el.shopUpgradesGrid.appendChild(card);
+    }
+
+    // 3. Deck Modification Packs
+    el.shopPacksGrid.innerHTML = '';
+    for (const offer of run.shop.packs) {
+      const pack = PACK_DEFS.find(p => p.id === offer.packId);
+      const card = document.createElement('div');
+      card.className = 'shop-card' + (offer.sold ? ' sold' : '');
+      const minDeckBlocked = pack.kind === 'destroy' && run.deck.length <= 16;
+      const canAfford = !offer.sold && !minDeckBlocked && run.credits >= offer.price;
+      const btnLabel = offer.sold ? '已开启' : (minDeckBlocked ? '已达下限' : '$' + offer.price + ' 开启');
+      card.innerHTML =
+        '<div>' +
+          '<div class="shop-card-head">' +
+            '<span class="shop-item-name">' + pack.name + '</span>' +
+            '<span class="shop-item-badge ' + pack.badgeCls + '">' + pack.badge + '</span>' +
+          '</div>' +
+          '<div class="shop-item-desc" style="margin-top:4px;">' + pack.desc + '</div>' +
+        '</div>' +
+        '<button type="button" class="buy-btn">' + btnLabel + '</button>';
+      const btn = card.querySelector('button');
+      btn.disabled = !canAfford;
+      btn.addEventListener('click', () => buyShopPack(offer.offerId));
+      el.shopPacksGrid.appendChild(card);
+    }
+
+    el.btnRerollShop.disabled = run.credits < 2;
+    const nextNames = ['小盲注', '大盲注', '首领盲注'];
+    el.btnNextBlind.textContent = '迎战' + nextNames[run.blindIndex] + ' (' + formatNum(getBlindTarget(run.ante, run.blindIndex)) + ') →';
+  }
+
+  function renderMenuModal() {
+    confirmRestartArmed = false;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === activeMenuTab);
+    });
+
+    if (activeMenuTab === 'hands') {
+      let html = '<div class="level-list">';
+      for (const h of HAND_TYPES) {
+        const lvl = run ? (run.handLevels[h.id] || 1) : 1;
+        const chips = h.baseChips + (lvl - 1) * h.dChips;
+        const mult = h.baseMult + (lvl - 1) * h.dMult;
+        const cnt = run ? (run.handCounts[h.id] || 0) : 0;
+        html +=
+          '<div class="level-row">' +
+            '<div class="level-row-left">' +
+              '<span class="lvl-tag">Lv.' + lvl + '</span>' +
+              '<b>' + h.name + '</b>' +
+              '<span style="color:var(--text-muted)">出牌 ' + cnt + ' 次</span>' +
+            '</div>' +
+            '<div class="lvl-formula"><span class="c">' + chips + '</span> × <span class="m">' + mult + '</span></div>' +
+          '</div>';
+      }
+      html += '</div>';
+      el.menuModalBody.innerHTML = html;
+      return;
+    }
+
+    if (activeMenuTab === 'deck') {
+      const deck = run ? run.deck.slice() : [];
+      const drawSet = new Set(run ? run.drawPile.map(c => c.id) : []);
+      const suitCounts = { S: 0, H: 0, C: 0, D: 0 };
+      for (const c of deck) suitCounts[c.suit] = (suitCounts[c.suit] || 0) + 1;
+
+      deck.sort((a, b) => (SUIT_ORDER[b.suit] - SUIT_ORDER[a.suit]) || (b.rank - a.rank));
+
+      let html =
+        '<div class="deck-summary-row">' +
+          '<div class="suit-stat-card suit-S">♠ ' + suitCounts.S + '</div>' +
+          '<div class="suit-stat-card suit-H">♥ ' + suitCounts.H + '</div>' +
+          '<div class="suit-stat-card suit-C">♣ ' + suitCounts.C + '</div>' +
+          '<div class="suit-stat-card suit-D">♦ ' + suitCounts.D + '</div>' +
+        '</div>' +
+        '<div class="inspector-desc">总牌库 ' + deck.length + ' 张 (高亮 = 未抽牌堆 ' + drawSet.size + ' 张；暗色 = 本局已摸出/弃置；金框 = 已强化卡)</div>' +
+        '<div class="mini-deck-grid">';
+
+      for (const c of deck) {
+        const inDraw = run && run.phase === 'battle' ? drawSet.has(c.id) : true;
+        const enhMark = c.enh === 'gold' ? '金' : (c.enh === 'holo' ? '全' : (c.enh === 'glass' ? '玻' : ''));
+        html +=
+          '<div class="mini-card-tile suit-' + c.suit + (!inDraw ? ' spent' : '') + (c.enh ? ' has-enh' : '') + '">' +
+            RANK_LABEL[c.rank] + SUIT_SYM[c.suit] + (enhMark ? '·' + enhMark : '') +
+          '</div>';
+      }
+      html += '</div>';
+      el.menuModalBody.innerHTML = html;
+      return;
+    }
+
+    // 'rules' tab
+    el.menuModalBody.innerHTML =
+      '<div class="stat-grid">' +
+        '<div class="stat-tile"><div class="stat-tile-val">' + save.bestAnte + '</div><div class="stat-tile-lbl">最高幕数</div></div>' +
+        '<div class="stat-tile"><div class="stat-tile-val">' + formatNum(save.bestHandScore) + '</div><div class="stat-tile-lbl">单手纪录</div></div>' +
+        '<div class="stat-tile"><div class="stat-tile-val">' + save.wins + '</div><div class="stat-tile-lbl">通关次数</div></div>' +
+      '</div>' +
+      '<div class="rules-card">' +
+        '<div><b>算筹结算顺序：</b>牌型基础分 → 计分牌面与强化 (镀金+35筹 / 全息+8倍 / 玻璃×2倍) → 顶部芯片架从左至右 (1→5槽)。</div>' +
+        '<div><b>调序秘诀：</b>务必将 <b>+倍率</b> 芯片移至 <b>×倍率</b> 芯片左侧，先加后乘即可成倍放大！</div>' +
+        '<div><b>利息经济：</b>过关立得 $4，每剩 1 次出牌 +$1，每持有 $5 额外得 $1 利息 (利息上限 $5)。</div>' +
+      '</div>' +
+      '<button type="button" class="danger-cta" id="btnAbandonRun">放弃当前进度并重开新局</button>';
+
+    const abandonBtn = document.getElementById('btnAbandonRun');
+    if (abandonBtn) {
+      abandonBtn.addEventListener('click', () => {
+        if (!confirmRestartArmed) {
+          confirmRestartArmed = true;
+          abandonBtn.textContent = '再次点击确认重开新局';
+          return;
+        }
+        el.menuOverlay.classList.add('hidden');
+        createNewRun();
+        showToast('已开启全新算筹牌局');
+      });
+    }
+  }
+
+  function renderStartOverlay() {
+    el.startBestAnte.textContent = String(save.bestAnte);
+    el.startBestHand.textContent = formatNum(save.bestHandScore);
+    el.startWins.textContent = String(save.wins);
+  }
+
+  function renderAll() {
+    renderHUD();
+    renderRack();
+    renderChipInspector();
+    if (run) {
+      renderScorePanelAndPreview();
+      renderBattleTable();
+      renderShop();
+    }
+  }
+
+  // Event Wiring
+  el.btnPlayHand.addEventListener('click', () => {
+    playSelectedHand();
+  });
+
+  el.btnDiscard.addEventListener('click', () => {
+    discardSelectedCards();
+  });
+
+  el.btnSort.addEventListener('click', () => {
+    if (!run || isScoring) return;
+    run.sortMode = run.sortMode === 'rank' ? 'suit' : 'rank';
+    sortHandArray(run.hand);
+    synth.cardFlip(true);
+    checkpointRun();
+    renderBattleTable();
+  });
+
+  el.btnFast.addEventListener('click', () => {
+    save.fastMode = !save.fastMode;
+    persistSave();
+    renderHUD();
+    showToast(save.fastMode ? '极速算筹已开启' : '标准算筹动画已恢复');
+  });
+
+  el.btnSound.addEventListener('click', () => {
+    save.soundOn = !save.soundOn;
+    if (save.soundOn) synth.unlock();
+    persistSave();
+    renderHUD();
+  });
+
+  el.btnMenu.addEventListener('click', () => {
+    if (isScoring) return;
+    selectedChipIdx = -1;
+    renderRack();
+    renderChipInspector();
+    renderMenuModal();
+    el.menuOverlay.classList.remove('hidden');
+  });
+
+  el.btnCloseMenu.addEventListener('click', () => {
+    el.menuOverlay.classList.add('hidden');
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeMenuTab = btn.dataset.tab;
+      renderMenuModal();
+    });
+  });
+
+  el.btnChipLeft.addEventListener('click', (e) => {
+    e.stopPropagation();
+    moveChip(-1);
+  });
+
+  el.btnChipRight.addEventListener('click', (e) => {
+    e.stopPropagation();
+    moveChip(1);
+  });
+
+  el.btnChipSell.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sellSelectedChip();
+  });
+
+  el.btnChipClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectedChipIdx = -1;
+    renderRack();
+    renderChipInspector();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (selectedChipIdx >= 0 && !el.chipInspector.contains(e.target) && !el.rackGrid.contains(e.target)) {
+      selectedChipIdx = -1;
+      renderRack();
+      renderChipInspector();
+    }
+  });
+
+  el.btnRerollShop.addEventListener('click', () => {
+    rerollShop();
+  });
+
+  el.btnNextBlind.addEventListener('click', () => {
+    if (!run || run.phase !== 'shop') return;
+    synth.cardFlip(true);
+    startBlind();
+  });
+
+  el.btnConfirmPack.addEventListener('click', () => {
+    confirmPackAction();
+  });
+
+  el.btnSkipPack.addEventListener('click', () => {
+    activePackState = null;
+    el.packOverlay.classList.add('hidden');
+  });
+
+  el.btnStartNewRun.addEventListener('click', () => {
+    synth.unlock();
+    el.startOverlay.classList.add('hidden');
+    createNewRun();
+  });
+
+  el.btnContinueEndless.addEventListener('click', () => {
+    el.endOverlay.classList.add('hidden');
+    showToast('已进入无尽算筹第 9 幕黑市');
+    renderAll();
+  });
+
+  el.btnRestartRun.addEventListener('click', () => {
+    el.endOverlay.classList.add('hidden');
+    createNewRun();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      checkpointRun();
+    }
+  });
+
+  // Boot & Seamless Resume
+  if (run && run.deck && run.handLevels) {
+    renderAll();
+    showToast('已恢复第 ' + run.ante + ' 幕存档');
+  } else {
+    renderHUD();
+    renderRack();
+    renderStartOverlay();
+    el.startOverlay.classList.remove('hidden');
+  }
+})();
+</script>
+</body>
+</html>

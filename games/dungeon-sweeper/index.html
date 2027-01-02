@@ -1,0 +1,3806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120D0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="掌上俱乐部">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="地牢扫雷：哥特火把暗黑奇幻肉鸽扫雷与经典无猜排雷双模式离线竖屏游戏">
+<title>地牢扫雷 · 战术推演与无猜排雷</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090706'/%3E%3Crect x='12' y='12' width='104' height='104' rx='20' fill='%231B130F' stroke='%23D99B38' stroke-width='4'/%3E%3Crect x='24' y='24' width='36' height='36' rx='7' fill='%23281E18' stroke='%2359412A' stroke-width='2'/%3E%3Ctext x='42' y='50' text-anchor='middle' font-family='serif' font-weight='900' font-size='24' fill='%23F5B841'%3E3%3C/text%3E%3Crect x='68' y='24' width='36' height='36' rx='7' fill='%23231210' stroke='%23E11D48' stroke-width='2'/%3E%3Cpath d='M75 31l7 5 4-5 4 5 7-5-3 14-8 10-8-10z' fill='%23DC2626'/%3E%3Ccircle cx='82' cy='42' r='2' fill='%23FEF08A'/%3E%3Ccircle cx='90' cy='42' r='2' fill='%23FEF08A'/%3E%3Crect x='24' y='68' width='36' height='36' rx='7' fill='%23221514' stroke='%23D99B38' stroke-width='2'/%3E%3Ccircle cx='42' cy='88' r='9' fill='%23E11D48'/%3E%3Crect x='39' y='74' width='6' height='5' rx='1' fill='%23F5C76B'/%3E%3Crect x='68' y='68' width='36' height='36' rx='7' fill='%23140E0B' stroke='%233A2A1D' stroke-width='2'/%3E%3Cpath d='M76 94l20-16M96 94L76 78' stroke='%23F5C76B' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-outer: #060403;
+    --bg-cabinet: #120D0B;
+    --bg-panel: #1A120E;
+    --bg-panel-deep: #130D0A;
+    --bg-elevated: #281D17;
+    --bg-elevated-hi: #34261E;
+    --line-subtle: #33241B;
+    --line-strong: #543B28;
+    --gold-carved: #D99B38;
+    --gold-bright: #F6CB72;
+    --gold-deep: #8C5E1A;
+    --text-primary: #F5EAD6;
+    --text-muted: #B39D82;
+    --accent-amber: #E5A93C;
+    --accent-cyan: #4CC9F0;
+    --accent-coral: #F43F5E;
+    --accent-ruby: #D92638;
+    --accent-emerald: #34D399;
+    --accent-amethyst: #C084FC;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-display: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, var(--font-sans);
+    --text-lg: 1.22rem;
+    --text-base: 0.92rem;
+    --text-sm: 0.8rem;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: radial-gradient(circle at 50% 24%, #1A110C 0%, #090605 58%, #040302 100%);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cabinet {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-width: 444px;
+    background: radial-gradient(circle at 50% 18%, #261A14 0%, #120D0B 62%, #090706 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Subtle stone grain texture (opacity 0.04) */
+  .cabinet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    pointer-events: none;
+    z-index: 2;
+    background-image:
+      repeating-radial-gradient(circle at 17% 31%, #FFF5E1 0, #FFF5E1 1px, transparent 1px, transparent 4px),
+      repeating-radial-gradient(circle at 83% 67%, #000000 0, #000000 1px, transparent 1px, transparent 5px),
+      repeating-linear-gradient(125deg, #FFE6BA 0, #FFE6BA 1px, transparent 1px, transparent 7px);
+    background-size: 19px 19px, 23px 23px, 31px 31px;
+  }
+
+  /* Warm torchlight edge vignette */
+  .cabinet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(235, 130, 45, 0.11) 0%, transparent 45%),
+      radial-gradient(ellipse at 88% 8%, rgba(235, 130, 45, 0.11) 0%, transparent 45%),
+      radial-gradient(circle at 50% 48%, transparent 54%, rgba(5, 3, 2, 0.64) 100%);
+  }
+
+  @media (min-width: 500px) {
+    .cabinet {
+      height: min(96dvh, 896px);
+      border: 1px solid rgba(217, 155, 56, 0.48);
+      border-radius: 18px;
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.88),
+        0 0 36px rgba(217, 120, 40, 0.08),
+        inset 0 0 0 1px rgba(255, 224, 166, 0.1);
+    }
+  }
+
+  /* Top Gothic Vault HUD */
+  .hud {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, #221712 0%, #160F0C 100%);
+    border-bottom: 1px solid rgba(217, 155, 56, 0.34);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 228, 178, 0.1);
+    gap: 8px;
+    z-index: 8;
+    flex-shrink: 0;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .brand-gem {
+    color: var(--gold-carved);
+    font-size: 0.78rem;
+    line-height: 1;
+    text-shadow: 0 0 8px rgba(217, 155, 56, 0.55);
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(180deg, #FFF1C9 0%, #E5AA46 58%, #B57922 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+    white-space: nowrap;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid #5D422B;
+    background: linear-gradient(180deg, #2E2119 0%, #1D1510 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 190, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.58), 0 2px 4px rgba(0, 0, 0, 0.4);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, background 140ms ease, color 140ms ease;
+  }
+
+  .icon-btn:hover {
+    border-color: rgba(217, 155, 56, 0.65);
+  }
+
+  .icon-btn:active {
+    transform: translateY(1px) scale(0.96);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+  }
+
+  .icon-btn.active-toggle {
+    border-color: var(--gold-carved);
+    color: var(--gold-bright);
+    background: linear-gradient(180deg, #3A2717 0%, #24170D 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 175, 0.22), 0 0 10px rgba(217, 155, 56, 0.18);
+  }
+
+  /* Mode Bar & Gilded Segmented Switch */
+  .mode-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: linear-gradient(180deg, #19120E 0%, #130D0A 100%);
+    border-bottom: 1px solid var(--line-subtle);
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 7;
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: stretch;
+    background: #0B0806;
+    border: 1px solid #4A3525;
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+  }
+
+  .seg-opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 27px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .seg-opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+  }
+
+  .seg-opt.selected {
+    background: linear-gradient(180deg, #33241B 0%, #221812 100%);
+    color: var(--text-primary);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 190, 0.14), 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  .seg-opt.selected.amber {
+    color: var(--gold-bright);
+    background: linear-gradient(180deg, #3D2916 0%, #26190D 100%);
+    box-shadow: inset 0 0 0 1px rgba(217, 155, 56, 0.62), inset 0 1px 0 rgba(255, 235, 185, 0.2);
+  }
+
+  .seg-opt.selected.cyan {
+    color: #7DD3FC;
+    background: linear-gradient(180deg, #172B36 0%, #101D26 100%);
+    box-shadow: inset 0 0 0 1px rgba(76, 201, 240, 0.52), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  }
+
+  .mode-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    white-space: nowrap;
+    min-width: 0;
+    background: rgba(11, 8, 6, 0.65);
+    border: 1px solid rgba(217, 155, 56, 0.25);
+    border-radius: 7px;
+    padding: 3px 9px;
+  }
+
+  .mode-meta strong {
+    color: var(--gold-bright);
+    font-weight: 800;
+    text-shadow: 0 0 8px rgba(217, 155, 56, 0.35);
+  }
+
+  /* Tactile Fantasy Character Plaque (RPG Status Banner) */
+  .status-panel {
+    position: relative;
+    background: linear-gradient(180deg, rgba(28, 20, 15, 0.94) 0%, rgba(18, 13, 10, 0.96) 100%);
+    border-bottom: 1px solid rgba(217, 155, 56, 0.32);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    padding: 7px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+    z-index: 7;
+  }
+
+  .hero-plaque {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 7px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #231913 0%, #160F0C 100%);
+    border: 1px solid rgba(217, 155, 56, 0.38);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 228, 178, 0.12),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.65),
+      0 3px 8px rgba(0, 0, 0, 0.42);
+  }
+
+  .hero-crest-medallion {
+    position: relative;
+    width: 42px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: radial-gradient(circle at 50% 38%, #3B271A 0%, #17100C 100%);
+    border: 1px solid var(--gold-carved);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.3), 0 2px 6px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 2px;
+  }
+
+  .hero-crest-svg-wrap {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-crest-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-lv-ribbon {
+    position: absolute;
+    bottom: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 6px;
+    height: 15px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #432B14 0%, #24160A 100%);
+    border: 1px solid var(--gold-carved);
+    font-size: 0.69rem;
+    font-weight: 900;
+    line-height: 13px;
+    color: var(--gold-bright);
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  }
+
+  .hero-bars-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hero-top-vitals {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Sculpted Blood-Ruby Glass HP Bar */
+  .ruby-vial-bar {
+    position: relative;
+    flex: 1;
+    height: 20px;
+    border-radius: 6px;
+    background: #0A0405;
+    border: 1px solid #6E3A2C;
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.9),
+      0 1px 0 rgba(255, 225, 175, 0.08);
+    overflow: hidden;
+  }
+
+  .hp-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(180deg, #FF6678 0%, #D92036 48%, #820D1B 100%);
+    box-shadow: 0 0 10px rgba(225, 29, 72, 0.45);
+    transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+  }
+
+  .hp-fill.warn {
+    background: linear-gradient(180deg, #FF7A59 0%, #C81E32 50%, #730C18 100%);
+  }
+
+  .hp-fill.danger {
+    background: linear-gradient(180deg, #FF3B56 0%, #A80B20 52%, #59040E 100%);
+    animation: rubyDangerPulse 0.95s infinite alternate ease-in-out;
+  }
+
+  @keyframes rubyDangerPulse {
+    0% { filter: brightness(0.95); }
+    100% { filter: brightness(1.32); }
+  }
+
+  /* Glass specular highlight on HP & EXP vials */
+  .ruby-vial-bar::after,
+  .mana-exp-wrap::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 3px;
+    right: 3px;
+    height: 36%;
+    border-radius: 4px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.03) 100%);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .vial-readout {
+    position: relative;
+    z-index: 4;
+    height: 100%;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #FFF5F5;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8);
+  }
+
+  .vial-tag {
+    letter-spacing: 0.03em;
+    color: rgba(255, 236, 224, 0.9);
+  }
+
+  /* Shimmering Azure Runic Shield Counter */
+  .shield-badge {
+    height: 20px;
+    padding: 0 7px 0 5px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #13222E 0%, #0B141C 100%);
+    border: 1px solid #355973;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14);
+    transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  }
+
+  .shield-badge.has-shield {
+    background: linear-gradient(135deg, #153448 0%, #0E2333 55%, #1A445E 100%);
+    border-color: #4CC9F0;
+    box-shadow: 0 0 10px rgba(76, 201, 240, 0.28), inset 0 1px 0 rgba(224, 242, 254, 0.28);
+  }
+
+  .shield-mini-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .shield-lbl {
+    font-size: 0.7rem;
+    color: #93C5FD;
+    font-weight: 700;
+  }
+
+  .vital-val {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .shield-badge .vital-val {
+    font-size: 0.82rem;
+    color: #7DD3FC;
+    text-shadow: 0 0 8px rgba(76, 201, 240, 0.45);
+  }
+
+  .vital-val.cyan { color: var(--accent-cyan); }
+  .vital-val.coral { color: var(--accent-coral); }
+  .vital-val.emerald { color: #FFF5F5; }
+  .vital-val.amber { color: var(--gold-bright); }
+
+  /* Golden Mana/EXP Bar & Ignited Level-Up Plaque */
+  .mana-exp-wrap {
+    position: relative;
+    width: 100%;
+    height: 21px;
+    border-radius: 6px;
+    background: #0C0805;
+    border: 1px solid #594022;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.88);
+    overflow: hidden;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .exp-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, #8F5B14 0%, #D99B38 55%, #FDE08D 100%);
+    box-shadow: 0 0 8px rgba(217, 155, 56, 0.35);
+    transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mana-exp-wrap.ignited {
+    border-color: #FDE08D;
+    box-shadow: 0 0 14px rgba(245, 184, 65, 0.48), inset 0 0 8px rgba(253, 224, 141, 0.35);
+    animation: goldenManaIgnite 1.25s infinite alternate ease-in-out;
+  }
+
+  @keyframes goldenManaIgnite {
+    0% {
+      box-shadow: 0 0 7px rgba(217, 155, 56, 0.32), inset 0 0 6px rgba(245, 184, 65, 0.2);
+      border-color: #D99B38;
+    }
+    100% {
+      box-shadow: 0 0 18px rgba(253, 224, 141, 0.72), inset 0 0 12px rgba(253, 224, 141, 0.48);
+      border-color: #FFF3C4;
+    }
+  }
+
+  .levelup-btn {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    padding: 0 8px;
+    border: none;
+    background: linear-gradient(90deg, rgba(168, 102, 16, 0.92) 0%, rgba(226, 164, 52, 0.96) 50%, rgba(168, 102, 16, 0.92) 100%);
+    color: #1A0E05;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(255, 245, 210, 0.55);
+    transition: transform 120ms ease, filter 120ms ease;
+  }
+
+  .levelup-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .levelup-btn:active {
+    transform: scale(0.98);
+  }
+
+  .rule-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    padding: 1px 2px 0;
+  }
+
+  .rule-text {
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .relic-trigger {
+    padding: 1px 8px;
+    border-radius: 5px;
+    background: rgba(217, 155, 56, 0.12);
+    border: 1px solid rgba(217, 155, 56, 0.4);
+    color: var(--gold-bright);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 140ms ease, border-color 140ms ease;
+  }
+
+  .relic-trigger:hover {
+    background: rgba(217, 155, 56, 0.22);
+    border-color: var(--gold-bright);
+  }
+
+  /* Classic Status Plaque */
+  .classic-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #221813 0%, #150F0C 100%);
+    border: 1px solid rgba(217, 155, 56, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 228, 178, 0.1);
+  }
+
+  .classic-stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-right: 8px;
+    border-right: 1px solid var(--line-subtle);
+  }
+
+  .classic-stat:last-child {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .vital-label {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Torchlit Stone Floor Stage & 3D Carved Stone Slabs */
+  .board-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .grid {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    justify-content: center;
+    align-content: center;
+    touch-action: manipulation;
+    padding: 6px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #0D0907 0%, #090605 100%);
+    border: 1px solid rgba(217, 155, 56, 0.34);
+    box-shadow:
+      inset 0 3px 10px rgba(0, 0, 0, 0.9),
+      0 10px 26px rgba(0, 0, 0, 0.68),
+      0 0 0 1px rgba(0, 0, 0, 0.75);
+  }
+
+  .grid.dense {
+    gap: 3px;
+    padding: 5px;
+  }
+
+  /* Subtle Combat Board Shake */
+  .grid.board-shake {
+    animation: dungeonShake 230ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+
+  .grid.board-shake-heavy {
+    animation: dungeonShakeHeavy 310ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+
+  @keyframes dungeonShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-2.5px, 1.5px, 0); }
+    45% { transform: translate3d(2.5px, -1.5px, 0); }
+    70% { transform: translate3d(-1.5px, -1px, 0); }
+    88% { transform: translate3d(1px, 1px, 0); }
+  }
+
+  @keyframes dungeonShakeHeavy {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    18% { transform: translate3d(-4.5px, 2.5px, 0); }
+    38% { transform: translate3d(4.5px, -2.5px, 0); }
+    58% { transform: translate3d(-3px, -1.5px, 0); }
+    78% { transform: translate3d(2.5px, 1.5px, 0); }
+  }
+
+  .tile {
+    position: relative;
+    width: var(--tile-size, 38px);
+    height: var(--tile-size, 38px);
+    border-radius: 6px;
+    border: 1px solid #48372B;
+    background: linear-gradient(180deg, #372B23 0%, #271E18 56%, #1D1612 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 235, 200, 0.14),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.65),
+      0 2px 4px rgba(0, 0, 0, 0.45);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-lg);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 95ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, border-color 140ms ease, box-shadow 95ms ease;
+  }
+
+  .grid.dense .tile {
+    font-size: var(--text-base);
+    border-radius: 5px;
+  }
+
+  /* Subtle faint carved rune diamond engraving in unrevealed stone slab center */
+  .tile.unrevealed::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    transform: rotate(45deg);
+    border: 1px solid rgba(235, 196, 136, 0.16);
+    background: rgba(10, 7, 5, 0.36);
+    box-shadow: 0 1px 0 rgba(255, 235, 200, 0.08);
+    pointer-events: none;
+  }
+
+  .tile.unrevealed.marked::before,
+  .tile.unrevealed.flagged::before,
+  .tile.unrevealed.scouted::before {
+    display: none;
+  }
+
+  .tile.unrevealed:hover {
+    border-color: #6B503B;
+  }
+
+  /* Physical stone slab depression on press */
+  .tile.unrevealed:active {
+    transform: translateY(2px) scale(0.965);
+    background: linear-gradient(180deg, #231B16 0%, #1A1410 100%);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.78),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+      0 0 1px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Recessed sunken dark cobble slab for revealed safe floor */
+  .tile.revealed {
+    background: radial-gradient(circle at 50% 42%, #18120E 0%, #0E0A08 100%);
+    border-color: #241A14;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+    cursor: default;
+  }
+
+  .tile.revealed.chordable {
+    cursor: pointer;
+  }
+
+  .tile.revealed.chordable:active {
+    background: #1D1510;
+  }
+
+  /* Conquered monster cobble slab */
+  .tile.slain-cell {
+    background: radial-gradient(circle at 50% 45%, #211611 0%, #120C09 100%);
+    border-color: #38261B;
+  }
+
+  .slain-center-wrap {
+    width: 58%;
+    height: 58%;
+    opacity: 0.76;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .slain-center-wrap .tile-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .slain-corner {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    opacity: 0.92;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slain-corner .tile-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Floor Items waiting for pickup */
+  .tile.item-ready {
+    background: radial-gradient(circle at 50% 50%, rgba(225, 29, 72, 0.22) 0%, #180E0E 88%);
+    border-color: rgba(244, 63, 94, 0.65);
+    box-shadow: inset 0 0 10px rgba(225, 29, 72, 0.22), inset 0 2px 4px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+  }
+
+  .tile.item-ready.shield-item {
+    background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.2) 0%, #10171E 88%);
+    border-color: rgba(217, 155, 56, 0.72);
+    box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.2), inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+
+  .tile.item-ready.scroll-item {
+    background: radial-gradient(circle at 50% 50%, rgba(217, 155, 56, 0.24) 0%, #1B140E 88%);
+    border-color: rgba(246, 203, 114, 0.72);
+    box-shadow: inset 0 0 10px rgba(217, 155, 56, 0.24), inset 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+
+  .tile.item-ready:active {
+    transform: scale(0.93);
+  }
+
+  /* Scouted unslain monsters */
+  .tile.scouted {
+    background: radial-gradient(circle at 50% 54%, rgba(76, 201, 240, 0.16) 0%, #211814 85%);
+    border: 1px dashed rgba(76, 201, 240, 0.75);
+    box-shadow:
+      inset 0 0 10px rgba(76, 201, 240, 0.2),
+      0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Lv.9 Horned Dragon Boss Fiery Frame Glow */
+  .tile.scouted.boss-scouted {
+    background: radial-gradient(circle at 50% 54%, rgba(239, 68, 68, 0.34) 0%, #26100D 85%);
+    border: 1px solid #F59E0B;
+    box-shadow:
+      inset 0 0 12px rgba(239, 68, 68, 0.52),
+      0 0 11px rgba(245, 158, 11, 0.42);
+  }
+
+  /* End-of-game revealed mine & fatal blast */
+  .tile.end-monster {
+    background: radial-gradient(circle at 50% 50%, #291D17 0%, #140E0B 90%);
+    border-color: #5C4332;
+  }
+
+  .tile.fatal-hit {
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.48) 0%, #2E0B10 88%);
+    border: 1px solid #FB7185;
+    box-shadow: inset 0 0 12px rgba(244, 63, 94, 0.65), 0 0 10px rgba(244, 63, 94, 0.35);
+  }
+
+  .tile.flagged {
+    border-color: rgba(225, 29, 72, 0.68);
+    background: linear-gradient(180deg, #362221 0%, #221514 100%);
+  }
+
+  .tile.marked {
+    border-color: rgba(217, 155, 56, 0.66);
+    background: linear-gradient(180deg, #38291D 0%, #241A12 100%);
+  }
+
+  /* Glowing Runic Clue Numeral Palette: 1 sky-cyan, 2 emerald, 3 warm gold, 4 amethyst, 5+ blazing crimson */
+  .c-1 {
+    color: #4CC9F0;
+    text-shadow: 0 0 9px rgba(76, 201, 240, 0.42), 0 1px 2px rgba(0, 0, 0, 0.92);
+  }
+  .c-2 {
+    color: #34D399;
+    text-shadow: 0 0 9px rgba(52, 211, 153, 0.4), 0 1px 2px rgba(0, 0, 0, 0.92);
+  }
+  .c-3 {
+    color: #F5B841;
+    text-shadow: 0 0 10px rgba(245, 184, 65, 0.45), 0 1px 2px rgba(0, 0, 0, 0.92);
+  }
+  .c-4 {
+    color: #C084FC;
+    text-shadow: 0 0 10px rgba(192, 132, 252, 0.45), 0 1px 2px rgba(0, 0, 0, 0.92);
+  }
+  .c-5, .c-6, .c-7, .c-8 {
+    color: #FF4757;
+    text-shadow: 0 0 11px rgba(255, 71, 87, 0.56), 0 1px 2px rgba(0, 0, 0, 0.95);
+  }
+
+  .tile-svg {
+    width: 72%;
+    height: 72%;
+    pointer-events: none;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.65));
+  }
+
+  .tile.scouted .tile-svg {
+    width: 74%;
+    height: 74%;
+    margin-top: 3px;
+  }
+
+  .corner-clue {
+    position: absolute;
+    bottom: 1px;
+    right: 3px;
+    font-size: 0.75rem;
+    font-weight: 900;
+    line-height: 1;
+    pointer-events: none;
+    background: rgba(10, 7, 5, 0.76);
+    padding: 1px 3px;
+    border-radius: 3px;
+  }
+
+  .monster-lvl {
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(12, 8, 6, 0.82);
+    font-size: 0.66rem;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--text-primary);
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  }
+
+  .monster-lvl.boss {
+    color: #FEF08A;
+    background: rgba(127, 29, 29, 0.9);
+    border: 1px solid rgba(245, 158, 11, 0.6);
+  }
+
+  .mark-note {
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+    pointer-events: none;
+  }
+
+  .mark-note.dragon-mark {
+    color: #FB7185;
+    text-shadow: 0 0 8px rgba(244, 63, 94, 0.45), 0 1px 2px rgba(0, 0, 0, 0.95);
+  }
+
+  .wrong-x {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FF4757;
+    font-size: var(--text-lg);
+    font-weight: 900;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    pointer-events: none;
+  }
+
+  /* Diagonal Sword-Slash Combat Flash Overlay */
+  .slash-fx {
+    position: absolute;
+    inset: -3px;
+    pointer-events: none;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: combatFlashFade 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .slash-fx .slash-ghost {
+    position: absolute;
+    width: 72%;
+    height: 72%;
+    opacity: 0.85;
+    animation: monsterGhostPop 440ms ease-out forwards;
+  }
+
+  .slash-fx .slash-ghost .tile-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .slash-fx .slash-blade-svg {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    filter: drop-shadow(0 0 6px rgba(253, 224, 141, 0.95));
+  }
+
+  @keyframes combatFlashFade {
+    0% { opacity: 1; transform: scale(0.92); }
+    25% { opacity: 1; transform: scale(1.08); }
+    100% { opacity: 0; transform: scale(1.16); }
+  }
+
+  @keyframes monsterGhostPop {
+    0% { opacity: 0.95; transform: scale(1.05); filter: brightness(1.6); }
+    55% { opacity: 0.65; transform: scale(0.96); filter: brightness(1.1); }
+    100% { opacity: 0; transform: scale(0.82); }
+  }
+
+  /* Toast Notification */
+  .stage-toast {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: linear-gradient(180deg, rgba(38, 27, 20, 0.97) 0%, rgba(22, 15, 11, 0.98) 100%);
+    border: 1px solid var(--gold-carved);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78), 0 0 12px rgba(217, 155, 56, 0.22);
+    color: var(--text-primary);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    max-width: 93%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 16;
+    transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stage-toast.warn {
+    border-color: #F59E0B;
+    color: #FEF3C7;
+  }
+
+  .stage-toast.danger {
+    border-color: var(--accent-coral);
+    color: #FFE4E6;
+  }
+
+  .stage-toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Quick Long-Press Stamp Popover */
+  .quick-popover {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    background: linear-gradient(180deg, #281D16 0%, #17100C 100%);
+    border: 1px solid var(--gold-carved);
+    border-radius: 10px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.88), 0 0 14px rgba(217, 155, 56, 0.24);
+    z-index: 18;
+  }
+
+  .quick-popover.hidden {
+    display: none;
+  }
+
+  .qp-btn {
+    width: 31px;
+    height: 31px;
+    border-radius: 6px;
+    border: 1px solid #59412E;
+    background: linear-gradient(180deg, #35271E 0%, #221913 100%);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qp-btn:active {
+    transform: scale(0.92);
+  }
+
+  .qp-btn.boss { color: #FB7185; border-color: rgba(244, 63, 94, 0.5); }
+  .qp-btn.clear { color: var(--text-muted); }
+
+  /* Bottom Single-Handed Control Bar */
+  .bottom-bar {
+    position: relative;
+    background: linear-gradient(180deg, #1B130F 0%, #120C09 100%);
+    border-top: 1px solid rgba(217, 155, 56, 0.34);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 228, 178, 0.08);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 8;
+  }
+
+  .stamp-strip {
+    display: inline-flex;
+    align-items: center;
+    background: #0B0806;
+    border: 1px solid #4A3525;
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+  }
+
+  .stamp-opt {
+    position: relative;
+    min-width: 26px;
+    height: 29px;
+    padding: 0 5px;
+    border-radius: 6px;
+    font-size: var(--text-sm);
+    font-weight: 800;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 140ms ease, color 140ms ease;
+  }
+
+  .stamp-opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+  }
+
+  .stamp-opt.selected {
+    background: linear-gradient(180deg, #3D2916 0%, #26190D 100%);
+    color: var(--gold-bright);
+    box-shadow: inset 0 0 0 1px rgba(217, 155, 56, 0.65);
+  }
+
+  .classic-bottom-wrap {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .classic-bottom-wrap .segmented {
+    flex: 1;
+  }
+
+  .classic-bottom-wrap .seg-opt {
+    flex: 1;
+    height: 33px;
+    font-size: var(--text-base);
+  }
+
+  /* Overlays / Gothic Vault Sheets */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 4, 3, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 12px;
+    z-index: 25;
+    opacity: 1;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sheet {
+    width: 100%;
+    max-height: 91%;
+    overflow-y: auto;
+    background: radial-gradient(circle at 50% 0%, #2B1E16 0%, #17100C 68%, #110C09 100%);
+    border: 1px solid var(--gold-carved);
+    border-radius: 16px;
+    box-shadow:
+      0 20px 48px rgba(0, 0, 0, 0.88),
+      inset 0 0 0 1px rgba(255, 228, 178, 0.12);
+    padding: 18px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .sheet-crest-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-bottom: 1px solid rgba(217, 155, 56, 0.25);
+    padding-bottom: 10px;
+  }
+
+  .sheet-kicker {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--gold-carved);
+    text-transform: uppercase;
+  }
+
+  .sheet h2 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    line-height: 1.28;
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
+
+  .sheet p {
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+  }
+
+  .summary-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line-subtle);
+    font-size: 0.88rem;
+  }
+
+  .summary-row span:first-child {
+    color: var(--text-muted);
+  }
+
+  .summary-row strong {
+    color: var(--gold-bright);
+    font-weight: 800;
+  }
+
+  /* Illuminated Gilded Dungeon Tarot / Artifact Plaques */
+  .relic-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .relic-choice-btn {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    padding: 11px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(217, 155, 56, 0.58);
+    background: linear-gradient(135deg, #2B1E15 0%, #19120D 56%, #241911 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(246, 203, 114, 0.14),
+      inset 0 1px 0 rgba(255, 236, 195, 0.2),
+      0 6px 16px rgba(0, 0, 0, 0.6);
+    color: var(--text-primary);
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .relic-choice-btn:hover,
+  .relic-choice-btn:focus-visible {
+    border-color: var(--gold-bright);
+    box-shadow:
+      inset 0 0 16px rgba(217, 155, 56, 0.18),
+      inset 0 0 0 1px rgba(253, 224, 141, 0.3),
+      0 8px 22px rgba(0, 0, 0, 0.75);
+    outline: none;
+  }
+
+  .relic-choice-btn:active {
+    transform: scale(0.98);
+  }
+
+  .tarot-sigil-frame {
+    width: 46px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: radial-gradient(circle at 50% 45%, #3B2819 0%, #140D09 100%);
+    border: 1px solid var(--gold-carved);
+    box-shadow: inset 0 0 8px rgba(217, 155, 56, 0.25), 0 2px 6px rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+  }
+
+  .tarot-sigil-frame svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+  }
+
+  .tarot-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .tarot-arcana-tag {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #C7923E;
+    text-transform: uppercase;
+  }
+
+  .relic-choice-title {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--gold-bright);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .relic-choice-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.38;
+  }
+
+  .tarot-seal {
+    color: var(--gold-carved);
+    font-size: 0.95rem;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .primary-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid #FCE097;
+    background: linear-gradient(180deg, #F0B64D 0%, #C68624 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.55), 0 4px 14px rgba(0, 0, 0, 0.55);
+    color: #1A0F07;
+    font-family: inherit;
+    font-size: var(--text-base);
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
+  }
+
+  .primary-btn:hover {
+    filter: brightness(1.06);
+  }
+
+  .primary-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Illustrated Bestiary & Armory Grid in Rules Modal */
+  .bestiary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .bestiary-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    border-radius: 8px;
+    background: rgba(14, 10, 8, 0.78);
+    border: 1px solid #3D2B1F;
+  }
+
+  .bestiary-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bestiary-icon .tile-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .bestiary-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .bestiary-name {
+    font-size: 0.73rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bestiary-sub {
+    font-size: 0.66rem;
+    color: var(--gold-carved);
+    font-weight: 700;
+  }
+
+  .guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    border-top: 1px solid var(--line-subtle);
+    padding-top: 10px;
+  }
+
+  .guide-item {
+    font-size: 0.86rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+  }
+
+  .guide-item strong {
+    color: var(--gold-bright);
+  }
+
+  .hidden-el {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* iPad Portrait & Landscape Responsive Cabinet Adaptation */
+  @media (min-width: 680px) and (min-height: 900px) {
+    .cabinet {
+      max-width: 520px !important;
+      height: min(94dvh, 1020px) !important;
+    }
+  }
+  @media (min-width: 680px) and (max-height: 899px) {
+    .cabinet {
+      max-width: min(450px, 58dvh) !important;
+      height: 94dvh !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="cabinet" id="cabinet">
+  <!-- Top Gothic HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <a href="../../index.html" class="icon-btn" style="text-decoration:none;">← 游戏盒</a>
+      <div class="brand-wrap">
+        <span class="brand-gem" aria-hidden="true">❖</span>
+        <span class="brand-title">地牢扫雷</span>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button type="button" class="icon-btn" id="btnRules">图鉴·规则</button>
+      <button type="button" class="icon-btn" id="btnNewGame">重开</button>
+      <button type="button" class="icon-btn active-toggle" id="btnSound" aria-label="切换音效">音</button>
+    </div>
+  </header>
+
+  <!-- Mode Selector Bar -->
+  <section class="mode-bar" aria-label="模式切换">
+    <div class="segmented" role="radiogroup" aria-label="游戏模式">
+      <label class="seg-opt selected amber" id="segModeDungeon">
+        <input type="radio" name="gameMode" value="dungeon" checked>
+        <span>地牢冒险</span>
+      </label>
+      <label class="seg-opt" id="segModeClassic">
+        <input type="radio" name="gameMode" value="classic">
+        <span>经典无猜</span>
+      </label>
+    </div>
+
+    <!-- Dungeon Meta -->
+    <div class="mode-meta" id="dungeonMeta">
+      <span>深渊 <strong id="uiFloor">1</strong> 层</span>
+      <span>·</span>
+      <span>功勋 <strong id="uiScore">0</strong></span>
+    </div>
+
+    <!-- Classic Difficulty Segmented Radio -->
+    <div class="segmented hidden-el" id="classicDiffBar" role="radiogroup" aria-label="排雷难度">
+      <label class="seg-opt selected cyan" data-diff="easy">
+        <input type="radio" name="classicDiff" value="easy" checked>
+        <span>初级</span>
+      </label>
+      <label class="seg-opt" data-diff="medium">
+        <input type="radio" name="classicDiff" value="medium">
+        <span>中级</span>
+      </label>
+      <label class="seg-opt" data-diff="hard">
+        <input type="radio" name="classicDiff" value="hard">
+        <span>高级</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- Tactical Fantasy Character Plaque -->
+  <section class="status-panel">
+    <!-- Dungeon RPG Status -->
+    <div id="dungeonStatusWrap">
+      <div class="hero-plaque">
+        <!-- Hero Knight Crest Medallion -->
+        <div class="hero-crest-medallion" title="深渊骑士">
+          <div class="hero-crest-svg-wrap" id="heroCrestSlot" aria-hidden="true"></div>
+          <span class="hero-lv-ribbon" id="uiHeroLv">Lv.1</span>
+        </div>
+
+        <!-- Blood-Ruby Glass HP Bar, Azure Runic Shield & Golden Mana/EXP Bar -->
+        <div class="hero-bars-col">
+          <div class="hero-top-vitals">
+            <div class="ruby-vial-bar" aria-label="生命值">
+              <div class="hp-fill" id="uiHpFill"></div>
+              <div class="vial-readout">
+                <span class="vial-tag">生命</span>
+                <span class="vital-val emerald" id="uiHeroHp">6/6</span>
+              </div>
+            </div>
+
+            <div class="shield-badge" id="shieldBadge" title="符文护盾">
+              <svg class="shield-mini-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.5L20 5.8v5.6c0 5.2-3.4 8.7-8 10.3-4.6-1.6-8-5.1-8-10.3V5.8L12 2.5Z" fill="#0284C7" stroke="#F6CB72" stroke-width="1.8"/>
+                <path d="M12 6.2v11.2M8.2 11.4h7.6" stroke="#BAE6FD" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span class="shield-lbl">盾</span>
+              <span class="vital-val cyan" id="uiHeroShield">0</span>
+            </div>
+          </div>
+
+          <div class="mana-exp-wrap" id="expBarWrap">
+            <div class="exp-fill" id="uiExpFill"></div>
+            <div id="expReadout" class="vial-readout">
+              <span class="vial-tag">魔力经验</span>
+              <span class="vital-val amber" id="uiHeroExp">0/5</span>
+            </div>
+            <button type="button" class="levelup-btn hidden-el" id="btnLevelUp">点击升级（满血恢复！）</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-line">
+        <span class="rule-text">数字 = 周围 8 格尚未击败的怪物等级总和</span>
+        <button type="button" class="relic-trigger" id="btnRelicInfo">圣遗物 0</button>
+      </div>
+    </div>
+
+    <!-- Classic Minesweeper Status -->
+    <div id="classicStatusWrap" class="hidden-el">
+      <div class="classic-strip">
+        <div class="classic-stat">
+          <span class="vital-label">余雷</span>
+          <span class="vital-val coral" id="uiMinesLeft">10</span>
+        </div>
+        <div class="classic-stat">
+          <span class="vital-label">用时</span>
+          <span class="vital-val cyan" id="uiTimer">00:00</span>
+        </div>
+        <div class="classic-stat">
+          <span class="vital-label">最佳</span>
+          <span class="vital-val amber" id="uiBestTime">--:--</span>
+        </div>
+      </div>
+      <div class="rule-line">
+        <span class="rule-text">首击必出无猜安全区 · 点击已满足数字联动翻开</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Board Stage -->
+  <section class="board-stage" id="boardStage">
+    <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
+    <div class="grid" id="boardGrid" role="grid" aria-label="扫雷棋盘"></div>
+
+    <!-- Quick Long-Press Stamp Popover for Dungeon Mode -->
+    <div class="quick-popover hidden" id="quickPopover" role="toolbar" aria-label="快速标记怪物等级">
+      <button type="button" class="qp-btn" data-qmark="1">1</button>
+      <button type="button" class="qp-btn" data-qmark="2">2</button>
+      <button type="button" class="qp-btn" data-qmark="3">3</button>
+      <button type="button" class="qp-btn" data-qmark="4">4</button>
+      <button type="button" class="qp-btn" data-qmark="5">5</button>
+      <button type="button" class="qp-btn boss" data-qmark="9">龙</button>
+      <button type="button" class="qp-btn" data-qmark="?">?</button>
+      <button type="button" class="qp-btn clear" data-qmark="">✕</button>
+    </div>
+  </section>
+
+  <!-- Bottom Single-Handed Bar -->
+  <footer class="bottom-bar">
+    <!-- Dungeon Bottom Controls -->
+    <div id="dungeonBottomWrap" style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px;">
+      <div class="segmented" role="radiogroup" aria-label="地牢操作模式">
+        <label class="seg-opt selected cyan" id="segActExplore">
+          <input type="radio" name="dungeonTool" value="explore" checked>
+          <span>探索挥剑</span>
+        </label>
+        <label class="seg-opt" id="segActMark">
+          <input type="radio" name="dungeonTool" value="mark">
+          <span>铭刻标记</span>
+        </label>
+      </div>
+
+      <div class="stamp-strip" id="stampStrip" role="radiogroup" aria-label="标记数字选择">
+        <label class="stamp-opt selected" data-stamp="1"><input type="radio" name="stampVal" value="1" checked>1</label>
+        <label class="stamp-opt" data-stamp="2"><input type="radio" name="stampVal" value="2">2</label>
+        <label class="stamp-opt" data-stamp="3"><input type="radio" name="stampVal" value="3">3</label>
+        <label class="stamp-opt" data-stamp="4"><input type="radio" name="stampVal" value="4">4</label>
+        <label class="stamp-opt" data-stamp="5"><input type="radio" name="stampVal" value="5">5</label>
+        <label class="stamp-opt" data-stamp="?"><input type="radio" name="stampVal" value="?">?</label>
+      </div>
+    </div>
+
+    <!-- Classic Bottom Controls -->
+    <div id="classicBottomWrap" class="classic-bottom-wrap hidden-el">
+      <div class="segmented" role="radiogroup" aria-label="排雷操作模式">
+        <label class="seg-opt selected cyan" id="segClassicDig">
+          <input type="radio" name="classicTool" value="dig" checked>
+          <span>翻开探索</span>
+        </label>
+        <label class="seg-opt" id="segClassicFlag">
+          <input type="radio" name="classicTool" value="flag">
+          <span>插旗排雷</span>
+        </label>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Rules, Bestiary & Relics Drawer -->
+  <div class="overlay hidden" id="rulesOverlay" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="sheet">
+      <div class="sheet-crest-head">
+        <span class="sheet-kicker">DUNGEON CODEX · 深渊魔物与战术法典</span>
+        <h2 id="rulesTitle">地牢扫雷战术手册</h2>
+      </div>
+      <div class="bestiary-grid" id="bestiaryShowcase" aria-label="地牢魔物与道具图鉴"></div>
+      <div class="guide-list" id="rulesContent">
+        <div class="guide-item"><strong>动态线索：</strong>石板数字代表周围 8 格尚未击败的怪物等级总和。每斩杀一只魔物，周围数字实时减去其等级；归 0 时自动连片翻开安全石板。</div>
+        <div class="guide-item"><strong>挥剑与濒死幸存：</strong>遭遇 Lv.M 魔物承受 M 点伤害（优先扣符文盾）。只要「生命 + 护盾 &gt;= M」即可斩杀幸存（生命降为 0 亦存活！），并获 +M 经验。</div>
+        <div class="guide-item"><strong>择机满血晋升：</strong>经验蓄满后金色魔力槽燃起辉光，点击「点击升级（满血恢复！）」瞬间回满生命；翻出的红宝石血瓶、符文圣盾与真视卷轴可按需点击使用。</div>
+        <div class="guide-item"><strong>屠龙夺取圣遗物：</strong>斩杀隐藏的 Lv.9 烈焰魔龙即可通关当前层，从三张镀金塔罗圣遗物中择一晋入更深层。长按暗格可唤出快捷铭刻条。</div>
+      </div>
+      <div class="summary-list" id="statsSummaryInRules"></div>
+      <button type="button" class="primary-btn" id="btnCloseRules">返回地牢</button>
+    </div>
+  </div>
+
+  <!-- Floor Victory & 3-Choice Gilded Tarot Relic Modal -->
+  <div class="overlay hidden" id="relicOverlay" role="dialog" aria-modal="true" aria-labelledby="relicTitle">
+    <div class="sheet">
+      <div class="sheet-crest-head">
+        <span class="sheet-kicker">DRAGON SLAIN · 圣遗物塔罗择一</span>
+        <h2 id="relicTitle">讨伐魔龙成功 · 选择遗物晋级</h2>
+      </div>
+      <p id="relicSubtitle">第 1 层已肃清，挑选一件传世遗物踏入下一层深渊。</p>
+      <div class="relic-choices" id="relicChoicesWrap"></div>
+    </div>
+  </div>
+
+  <!-- Game Over / Classic Victory Summary Modal -->
+  <div class="overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="sheet">
+      <div class="sheet-crest-head">
+        <span class="sheet-kicker">EXPEDITION CHRONICLE · 远征战报</span>
+        <h2 id="resultTitle">远征结算</h2>
+      </div>
+      <p id="resultDesc">记录已自动保存。</p>
+      <div class="summary-list" id="resultSummary"></div>
+      <button type="button" class="primary-btn" id="btnPlayAgain">开启新局</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // Conditional PWA manifest & Service Worker injection (0 CORS errors on file://)
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const mf = document.createElement('link');
+    mf.rel = 'manifest';
+    mf.href = '../../manifest.webmanifest';
+    document.head.appendChild(mf);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {});
+      });
+    }
+  }
+
+  const STORAGE_KEY = 'arcade_sweeper_v1';
+
+  const CLASSIC_CONFIGS = {
+    easy:   { key: 'easy',   label: '初级 8×10',  cols: 8,  rows: 10, mines: 10 },
+    medium: { key: 'medium', label: '中级 9×12',  cols: 9,  rows: 12, mines: 17 },
+    hard:   { key: 'hard',   label: '高级 10×13', cols: 10, rows: 13, mines: 24 }
+  };
+
+  const MONSTER_META = {
+    1: { name: '翡翠史莱姆', color: '#22C55E' },
+    2: { name: '紫翼吸血蝠', color: '#A855F7' },
+    3: { name: '角盔骷髅兵', color: '#F5ECD8' },
+    4: { name: '赤瞳石像鬼', color: '#FB7185' },
+    5: { name: '鎏金暗黑骑士', color: '#D99B38' },
+    9: { name: '烈焰角龙王', color: '#EF4444' }
+  };
+
+  const RELIC_POOL = [
+    {
+      id: 'max_hp',
+      name: '巨龙血脉 · 最大生命 +3',
+      short: '最大生命 +3',
+      desc: '每层初始与升级上限永久提高 3 点最大生命值。'
+    },
+    {
+      id: 'extra_scrolls',
+      name: '真视法典 · 每层多刷 2 个透视卷轴',
+      short: '卷轴 +2/层',
+      desc: '每层地牢额外生成 2 张透视卷轴，无伤洞察更多怪物位置。'
+    },
+    {
+      id: 'slime_heal',
+      name: '史莱姆汲取 · 击杀 1 级史莱姆额外回 1 血',
+      short: '杀史莱姆 +1 血',
+      desc: '每次击败 Lv.1 史莱姆后立即恢复 1 点生命值。'
+    },
+    {
+      id: 'start_shield',
+      name: '符文壁垒 · 开局自带 3 点护盾',
+      short: '开局 +3 盾',
+      desc: '进入每一层地牢时自动披挂 3 点护盾抵挡伤害。'
+    },
+    {
+      id: 'potion_plus',
+      name: '炼金提纯 · 血瓶恢复量 +2',
+      short: '血瓶 +2 血',
+      desc: '饮用地牢血瓶时恢复生命由 4 点提升至 6 点（可叠加）。'
+    },
+    {
+      id: 'elite_shield',
+      name: '猎魔披风 · 击败高阶怪获 +1 护盾',
+      short: '杀高阶 +1 盾',
+      desc: '击败 Lv.4 及以上怪物后自动获得 1 点护盾。'
+    }
+  ];
+
+  // Bespoke Multi-Color Dark-Fantasy Inline SVG Illustrations (100% offline)
+  const SVGS = {
+    heroCrest:
+      '<svg viewBox="0 0 36 36" fill="none">' +
+        '<path d="M18 2.5L30.5 7v10.2c0 8.2-5.4 13.7-12.5 16.3C10.9 30.9 5.5 25.4 5.5 17.2V7L18 2.5Z" fill="#59121B" stroke="#D99B38" stroke-width="1.8"/>' +
+        '<path d="M18 6.5c-5.2 0-8.5 3.6-8.5 8.5v7.5L13 26h10l3.5-3.5V15c0-4.9-3.3-8.5-8.5-8.5Z" fill="#94A3B8"/>' +
+        '<path d="M18 6.5c5.2 0 8.5 3.6 8.5 8.5v7.5L23 26h-5V6.5Z" fill="#64748B"/>' +
+        '<path d="M10.5 13.5L18 11l7.5 2.5v2L18 13.8l-7.5 1.7v-2Z" fill="#F6CB72"/>' +
+        '<path d="M11.8 16.8h12.4v2.6H11.8z" fill="#0F172A"/>' +
+        '<path d="M13 17.6h3.8v1.1H13zM19.2 17.6H23v1.1h-3.8z" fill="#4CC9F0"/>' +
+        '<path d="M17.1 11v14.8h1.8V11z" fill="#F6CB72"/>' +
+      '</svg>',
+    // Lv.1 Emerald Jelly Slime with eyes & glossy sheen
+    m1:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<ellipse cx="16" cy="26.2" rx="10.5" ry="2.4" fill="#062E16" opacity="0.7"/>' +
+        '<path d="M5.2 21.2C5.2 13.6 9.8 7.5 16 7.5s10.8 6.1 10.8 13.7c0 3.7-3.4 5.3-10.8 5.3S5.2 24.9 5.2 21.2Z" fill="#15803D"/>' +
+        '<path d="M6.8 20.8C6.8 14.3 10.7 9.2 16 9.2s9.2 5.1 9.2 11.6c0 2.9-2.8 4.1-9.2 4.1s-9.2-1.2-9.2-4.1Z" fill="#22C55E"/>' +
+        '<path d="M9.6 15.2c1.1-2.8 3.5-4.4 6.2-4.5" stroke="#BBF7D0" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="9.2" cy="18.2" r="1" fill="#86EFAC"/>' +
+        '<ellipse cx="12.3" cy="18.8" rx="1.9" ry="2.2" fill="#07130C"/>' +
+        '<ellipse cx="19.7" cy="18.8" rx="1.9" ry="2.2" fill="#07130C"/>' +
+        '<circle cx="11.7" cy="18" r="0.75" fill="#FFFFFF"/>' +
+        '<circle cx="19.1" cy="18" r="0.75" fill="#FFFFFF"/>' +
+        '<circle cx="26.8" cy="13.5" r="1.4" fill="#4ADE80"/>' +
+      '</svg>',
+    // Lv.2 Violet Fanged Dungeon Bat
+    m2:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M2 12.5C5.2 9 8.8 9.8 11.4 13L13 8l3 2.6L19 8l1.6 5C23.2 9.8 26.8 9 30 12.5c-2.6 3.5-2.6 8.2-6.2 7.5-1.5-2.2-3.4-2.1-4.3.5h-7c-.9-2.6-2.8-2.7-4.3-.5-3.6.7-3.6-4-6.2-7.5Z" fill="#6B21A8"/>' +
+        '<path d="M3.4 12.6c2.6-2.2 5.5-1.6 7.8 1.2m17.4-1.2c-2.6-2.2-5.5-1.6-7.8 1.2" stroke="#D8B4FE" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<ellipse cx="16" cy="17.2" rx="5.2" ry="5.6" fill="#4C1D95"/>' +
+        '<path d="M12.2 8.2L14 12.5h-2.5L12.2 8.2ZM19.8 8.2L18 12.5h2.5L19.8 8.2Z" fill="#A855F7"/>' +
+        '<ellipse cx="13.8" cy="15.8" rx="1.4" ry="1.1" fill="#FDE047"/>' +
+        '<ellipse cx="18.2" cy="15.8" rx="1.4" ry="1.1" fill="#FDE047"/>' +
+        '<path d="M13.6 19.2l1.1 2.8 1.1-2.2M18.4 19.2l-1.1 2.8-1.1-2.2" fill="#F8FAFC"/>' +
+      '</svg>',
+    // Lv.3 Ivory Horned Skull Warrior
+    m3:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M8.5 11.5C4.5 10.5 3 6.8 5 4.2c1.2 2.4 3.4 3.6 6 4.1l-2.5 3.2ZM23.5 11.5c4-1 5.5-4.7 3.5-7.3-1.2 2.4-3.4 3.6-6 4.1l2.5 3.2Z" fill="#D99B38"/>' +
+        '<path d="M16 6.2c-5.4 0-9 3.6-9 8.5 0 2.9 1.3 5.2 3.4 6.6v4.5h11.2v-4.5c2.1-1.4 3.4-3.7 3.4-6.6 0-4.9-3.6-8.5-9-8.5Z" fill="#F2E6CE"/>' +
+        '<path d="M16 6.2c5.4 0 9 3.6 9 8.5 0 2.9-1.3 5.2-3.4 6.6v4.5H16V6.2Z" fill="#D8C6A5" opacity="0.55"/>' +
+        '<path d="M8.2 11.6h15.6" stroke="#B47820" stroke-width="1.8"/>' +
+        '<circle cx="12.2" cy="15.8" r="2.4" fill="#140D0A"/>' +
+        '<circle cx="19.8" cy="15.8" r="2.4" fill="#140D0A"/>' +
+        '<circle cx="12.2" cy="15.8" r="0.9" fill="#4CC9F0"/>' +
+        '<circle cx="19.8" cy="15.8" r="0.9" fill="#4CC9F0"/>' +
+        '<path d="M16 18.2l-1.5 2.5h3L16 18.2Z" fill="#140D0A"/>' +
+        '<path d="M13 22.5v3.2M16 22.5v3.2M19 22.5v3.2" stroke="#140D0A" stroke-width="1.4"/>' +
+      '</svg>',
+    // Lv.4 Crimson-Eyed Obsidian Gargoyle
+    m4:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M3.5 7.5L9 10.8 11.8 6l4.2 2.4L20.2 6 23 10.8 28.5 7.5 26 16.5l-3.6 8.8H9.6L6 16.5 3.5 7.5Z" fill="#2A2228"/>' +
+        '<path d="M9 10.8L11.8 6l4.2 2.4v16.9H9.6L6 16.5 9 10.8Z" fill="#3F343D"/>' +
+        '<path d="M4.2 8.2l4.8 3M27.8 8.2l-4.8 3M16 8.4v4.5" stroke="#7A6875" stroke-width="1.3" stroke-linecap="round"/>' +
+        '<path d="M9.8 14.5l4.4 1.8-3.2 1.2-1.2-3ZM22.2 14.5l-4.4 1.8 3.2 1.2 1.2-3Z" fill="#FF1E42"/>' +
+        '<circle cx="12.3" cy="16" r="0.8" fill="#FFE4E8"/>' +
+        '<circle cx="19.7" cy="16" r="0.8" fill="#FFE4E8"/>' +
+        '<path d="M11.2 21.8h9.6" stroke="#120E10" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M12.2 21.6l1 2.2 1.1-2.2M19.8 21.6l-1 2.2-1.1-2.2" fill="#CBD5E1"/>' +
+      '</svg>',
+    // Lv.5 Gilded Dark Knight Helm
+    m5:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M6.5 5.5L11.5 9h9l5-3.5-1.2 9.5L21.5 26H10.5L7.7 15 6.5 5.5Z" fill="#231F2E"/>' +
+        '<path d="M16 9h4.5l5-3.5-1.2 9.5L21.5 26H16V9Z" fill="#16131F"/>' +
+        '<path d="M6.5 5.5L11.5 9h9l5-3.5-0.6 3.5-4.4 2.5h-9L7.1 9 6.5 5.5Z" fill="#D99B38"/>' +
+        '<path d="M9.5 14.6h13v3H9.5z" fill="#0D0914"/>' +
+        '<path d="M10.8 15.5h4.2v1.3h-4.2zM17 15.5h4.2v1.3H17z" fill="#F43F5E"/>' +
+        '<path d="M15 9.2h2V26h-2z" fill="#F6CB72"/>' +
+        '<path d="M11.8 20.5v3.5M19.8 20.5v3.5" stroke="#6D6482" stroke-width="1.4" stroke-linecap="round"/>' +
+      '</svg>',
+    // Lv.9 Blazing Red & Gold Horned Dragon Boss
+    m9:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M3 4.5L9.5 9.2 12.5 5l3.5 3.5L19.5 5l3 4.2L29 4.5l-2.2 8.2-5 3.2L20 9.5H12l-1.8 6.4-5-3.2L3 4.5Z" fill="#F59E0B"/>' +
+        '<path d="M3.8 5.2L9.2 9.5M28.2 5.2L22.8 9.5" stroke="#FEF08A" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M7.2 12.2L16 7.5l8.8 4.7-1.6 9.6L16 27.5l-7.2-5.7-1.6-9.6Z" fill="#DC2626"/>' +
+        '<path d="M16 7.5l8.8 4.7-1.6 9.6L16 27.5V7.5Z" fill="#991B1B"/>' +
+        '<path d="M16 7.8l-2.2 4.5L16 15l2.2-2.7L16 7.8Z" fill="#F97316"/>' +
+        '<path d="M9.6 15l4.4 2-3.4 1.3-1-3.3ZM22.4 15l-4.4 2 3.4 1.3 1-3.3Z" fill="#FEF08A"/>' +
+        '<path d="M12.2 22.2L16 24.6l3.8-2.4" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M6.2 23.5c1.8-.4 3-1.4 3.8-2.8M25.8 23.5c-1.8-.4-3-1.4-3.8-2.8" stroke="#FB923C" stroke-width="1.6" stroke-linecap="round"/>' +
+      '</svg>',
+    // Ruby Healing Potion Flask
+    potion:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<rect x="13" y="3.5" width="6" height="3.2" rx="1" fill="#B4783C"/>' +
+        '<rect x="11.8" y="6.5" width="8.4" height="2.4" rx="1.1" fill="#F6CB72"/>' +
+        '<path d="M13.4 8.9h5.2v2.4l5.8 7.3A6 6 0 0 1 19.7 28h-7.4a6 6 0 0 1-4.7-9.4l5.8-7.3V8.9Z" fill="#2A1218" stroke="#E2E8F0" stroke-width="1.3"/>' +
+        '<path d="M8.6 19.2h14.8l1 1.3A4.8 4.8 0 0 1 20.4 27h-8.8a4.8 4.8 0 0 1-4-6.5l1-1.3Z" fill="#E11D48"/>' +
+        '<ellipse cx="16" cy="19.2" rx="7.2" ry="1.6" fill="#FB7185"/>' +
+        '<path d="M16 20.6v4.6M13.7 22.9h4.6" stroke="#FEF08A" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M10.4 18.2l3.4-4.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>' +
+      '</svg>',
+    // Golden Runic Crest Shield
+    shield:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M16 3.5L26.5 7.6v7.4c0 6.7-4.5 11.2-10.5 13.5C10 26.2 5.5 21.7 5.5 15V7.6L16 3.5Z" fill="#0C4A6E" stroke="#F6CB72" stroke-width="2.2"/>' +
+        '<path d="M16 4.8L25.2 8.4v6.5c0 5.8-3.8 9.8-9.2 11.9V4.8Z" fill="#0284C7" opacity="0.78"/>' +
+        '<path d="M16 8.2v15M10.8 14.5h10.4" stroke="#FEF08A" stroke-width="2.1" stroke-linecap="round"/>' +
+        '<path d="M16 11.5l2.8 3-2.8 3-2.8-3 2.8-3Z" fill="#7DD3FC"/>' +
+      '</svg>',
+    // Arcane Eye True-Sight Scroll
+    scroll:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<rect x="5.5" y="4.5" width="21" height="3.2" rx="1.6" fill="#D99B38"/>' +
+        '<rect x="7.5" y="7.5" width="17" height="17" fill="#EFE0C2"/>' +
+        '<path d="M19.5 7.5h5v17h-5z" fill="#D6BE92"/>' +
+        '<rect x="5.5" y="24.3" width="21" height="3.2" rx="1.6" fill="#D99B38"/>' +
+        '<path d="M9.5 16c2.6-4.2 10.4-4.2 13 0-2.6 4.2-10.4 4.2-13 0Z" fill="#3B0764" stroke="#7E22CE" stroke-width="1.2"/>' +
+        '<circle cx="16" cy="16" r="2.7" fill="#38BDF8"/>' +
+        '<ellipse cx="16" cy="16" rx="0.9" ry="2.1" fill="#FEF08A"/>' +
+      '</svg>',
+    // Crossed Golden Swords Slain Badge
+    slain:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M16 5l11 11-11 11L5 16 16 5Z" fill="#D99B38" opacity="0.16"/>' +
+        '<path d="M6.5 6.5L23 23M25.5 6.5L9 23" stroke="#E2E8F0" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M18.8 23.2l5.2-5.2M8 18l5.2 5.2" stroke="#F6CB72" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M22.2 22.2l3.4 3.4M9.8 22.2l-3.4 3.4" stroke="#B47820" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<circle cx="26" cy="26" r="1.5" fill="#F6CB72"/>' +
+        '<circle cx="6" cy="26" r="1.5" fill="#F6CB72"/>' +
+      '</svg>',
+    // Crimson Pennant Flag for Classic Mode
+    flag:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M6.5 27.5h8" stroke="#8C6239" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M10.5 6v21.2" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="10.5" cy="5.2" r="1.9" fill="#F6CB72"/>' +
+        '<path d="M11.6 6.8L26.5 11l-4.2 3.2 4.2 3.2-14.9 3.6V6.8Z" fill="#E11D48"/>' +
+        '<path d="M11.6 6.8L26.5 11l-4.2 3.2H11.6V6.8Z" fill="#FB7185"/>' +
+        '<path d="M16.2 11.8l2.2 2.2-2.2 2.2-2.2-2.2 2.2-2.2Z" fill="#FEF08A"/>' +
+      '</svg>',
+    // Iron Spiked Naval Mine for Classic Mode
+    mine:
+      '<svg class="tile-svg" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M16 3v26M3 16h26M6.8 6.8l18.4 18.4M25.2 6.8L6.8 25.2" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="16" cy="3" r="1.4" fill="#EF4444"/><circle cx="16" cy="29" r="1.4" fill="#EF4444"/>' +
+        '<circle cx="3" cy="16" r="1.4" fill="#EF4444"/><circle cx="29" cy="16" r="1.4" fill="#EF4444"/>' +
+        '<circle cx="16" cy="16" r="8.2" fill="#27303F" stroke="#64748B" stroke-width="1.4"/>' +
+        '<path d="M11 12.2A5.8 5.8 0 0 1 19.5 10" stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<circle cx="16" cy="16" r="3.4" fill="#111827" stroke="#D99B38" stroke-width="1.4"/>' +
+        '<circle cx="16" cy="16" r="1.5" fill="#F97316"/>' +
+      '</svg>'
+  };
+
+  // Bespoke Tarot Relic Sigils
+  const RELIC_SVGS = {
+    max_hp:
+      '<svg viewBox="0 0 32 32" fill="none"><path d="M9 6h14l-1.8 8.5a5.4 5.4 0 0 1-10.4 0L9 6Z" fill="#E11D48" stroke="#F6CB72" stroke-width="1.8"/><path d="M16 19v6M11.5 25.5h9" stroke="#F6CB72" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="11" r="2.2" fill="#FEF08A"/></svg>',
+    extra_scrolls:
+      '<svg viewBox="0 0 32 32" fill="none"><rect x="7" y="5" width="18" height="22" rx="2.5" fill="#3B1D5E" stroke="#F6CB72" stroke-width="1.8"/><path d="M10.5 16c2.2-3.4 8.8-3.4 11 0-2.2 3.4-8.8 3.4-11 0Z" fill="#0F172A"/><circle cx="16" cy="16" r="2.2" fill="#4CC9F0"/></svg>',
+    slime_heal:
+      '<svg viewBox="0 0 32 32" fill="none"><path d="M16 5.5C11 11.5 8 15.8 8 20a8 8 0 0 0 16 0c0-4.2-3-8.5-8-14.5Z" fill="#22C55E" stroke="#F6CB72" stroke-width="1.6"/><path d="M16 15.5v6M13 18.5h6" stroke="#FEF08A" stroke-width="2" stroke-linecap="round"/></svg>',
+    start_shield:
+      '<svg viewBox="0 0 32 32" fill="none"><path d="M16 4L26 8v7c0 6.4-4.2 10.6-10 12.8C10.2 25.6 6 21.4 6 15V8l10-4Z" fill="#0284C7" stroke="#F6CB72" stroke-width="2"/><path d="M16 8.5v14M11 14.5h10" stroke="#BAE6FD" stroke-width="2" stroke-linecap="round"/></svg>',
+    potion_plus:
+      '<svg viewBox="0 0 32 32" fill="none"><rect x="13" y="4" width="6" height="3" rx="1" fill="#F6CB72"/><path d="M13.8 7h4.4v3l5.5 7.2A5.5 5.5 0 0 1 19.3 26h-6.6a5.5 5.5 0 0 1-4.4-8.8L13.8 10V7Z" fill="#E11D48" stroke="#F6CB72" stroke-width="1.6"/><path d="M16 16v6M13 19h6" stroke="#FEF08A" stroke-width="2" stroke-linecap="round"/></svg>',
+    elite_shield:
+      '<svg viewBox="0 0 32 32" fill="none"><path d="M7 7l9-3 9 3-2 15-7 6-7-6L7 7Z" fill="#2A1F3D" stroke="#F6CB72" stroke-width="1.8"/><path d="M16 8.5l4.5 6.5L16 22l-4.5-7L16 8.5Z" fill="#C084FC"/><circle cx="16" cy="15" r="1.8" fill="#FEF08A"/></svg>'
+  };
+
+  // Web Audio API Synthesizer
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!store.soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, dur, type = 'triangle', vol = 0.12, delay = 0, slideTo = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  const sfx = {
+    tap()    { playTone(420, 0.055, 'triangle', 0.09, 0, 520); },
+    flood()  { playTone(360, 0.07, 'sine', 0.09, 0, 620); playTone(540, 0.08, 'triangle', 0.08, 0.045, 760); },
+    mark()   { playTone(640, 0.045, 'sine', 0.08, 0, 480); },
+    hit()    { playTone(190, 0.11, 'sawtooth', 0.12, 0, 95); playTone(520, 0.09, 'triangle', 0.1, 0.04, 690); },
+    item()   { playTone(523, 0.08, 'sine', 0.11); playTone(659, 0.11, 'sine', 0.11, 0.06); },
+    lvlReady(){ playTone(587, 0.08, 'triangle', 0.1); playTone(880, 0.14, 'triangle', 0.12, 0.07); },
+    levelUp(){
+      playTone(440, 0.09, 'triangle', 0.13, 0);
+      playTone(554, 0.09, 'triangle', 0.13, 0.07);
+      playTone(659, 0.1,  'triangle', 0.13, 0.14);
+      playTone(880, 0.22, 'triangle', 0.15, 0.21);
+    },
+    win() {
+      playTone(523, 0.1, 'triangle', 0.13, 0);
+      playTone(659, 0.1, 'triangle', 0.13, 0.09);
+      playTone(784, 0.11, 'triangle', 0.13, 0.18);
+      playTone(1046, 0.26, 'triangle', 0.15, 0.27);
+    },
+    lose() {
+      playTone(260, 0.15, 'sawtooth', 0.13, 0, 180);
+      playTone(175, 0.28, 'sawtooth', 0.14, 0.13, 75);
+    },
+    warn() {
+      playTone(240, 0.08, 'square', 0.08, 0, 190);
+    }
+  };
+
+  // Persistent State Store
+  function loadStore() {
+    const fallback = {
+      bestScore: 0,
+      dungeonsCleared: 0,
+      bestClassicTime: { easy: null, medium: null, hard: null },
+      soundOn: true,
+      savedBoard: null
+    };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return fallback;
+      const bct = (parsed.bestClassicTime && typeof parsed.bestClassicTime === 'object')
+        ? {
+            easy: Number.isFinite(parsed.bestClassicTime.easy) ? parsed.bestClassicTime.easy : null,
+            medium: Number.isFinite(parsed.bestClassicTime.medium) ? parsed.bestClassicTime.medium : null,
+            hard: Number.isFinite(parsed.bestClassicTime.hard) ? parsed.bestClassicTime.hard : null
+          }
+        : { easy: null, medium: null, hard: null };
+      return {
+        bestScore: Number.isFinite(parsed.bestScore) ? parsed.bestScore : 0,
+        dungeonsCleared: Number.isFinite(parsed.dungeonsCleared) ? parsed.dungeonsCleared : 0,
+        bestClassicTime: bct,
+        soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
+        savedBoard: parsed.savedBoard && typeof parsed.savedBoard === 'object' ? parsed.savedBoard : null
+      };
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  const store = loadStore();
+
+  // Active Game Runtime State
+  let activeMode = 'dungeon'; // 'dungeon' | 'classic'
+  let dungeonTool = 'explore'; // 'explore' | 'mark'
+  let activeStamp = '1'; // '1'..'5' | '?'
+  let classicTool = 'dig'; // 'dig' | 'flag'
+  let classicDiff = 'easy';
+
+  let dungeonState = null;
+  let classicState = null;
+  let classicTimerId = null;
+  let toastTimerId = null;
+  const pendingCombatFx = [];
+
+  function queueCombatFx(idx, mLv, heavy = false) {
+    pendingCombatFx.push({ idx, mLv, heavy });
+  }
+
+  // DOM References
+  const boardStage = document.getElementById('boardStage');
+  const boardGrid = document.getElementById('boardGrid');
+  const stageToast = document.getElementById('stageToast');
+  const quickPopover = document.getElementById('quickPopover');
+
+  const btnSound = document.getElementById('btnSound');
+  const btnRules = document.getElementById('btnRules');
+  const btnNewGame = document.getElementById('btnNewGame');
+  const btnLevelUp = document.getElementById('btnLevelUp');
+  const btnRelicInfo = document.getElementById('btnRelicInfo');
+
+  const segModeDungeon = document.getElementById('segModeDungeon');
+  const segModeClassic = document.getElementById('segModeClassic');
+  const dungeonMeta = document.getElementById('dungeonMeta');
+  const classicDiffBar = document.getElementById('classicDiffBar');
+
+  const dungeonStatusWrap = document.getElementById('dungeonStatusWrap');
+  const classicStatusWrap = document.getElementById('classicStatusWrap');
+  const dungeonBottomWrap = document.getElementById('dungeonBottomWrap');
+  const classicBottomWrap = document.getElementById('classicBottomWrap');
+
+  const heroCrestSlot = document.getElementById('heroCrestSlot');
+  const uiFloor = document.getElementById('uiFloor');
+  const uiScore = document.getElementById('uiScore');
+  const uiHeroLv = document.getElementById('uiHeroLv');
+  const uiHeroHp = document.getElementById('uiHeroHp');
+  const uiHpFill = document.getElementById('uiHpFill');
+  const shieldBadge = document.getElementById('shieldBadge');
+  const uiHeroShield = document.getElementById('uiHeroShield');
+  const expBarWrap = document.getElementById('expBarWrap');
+  const uiExpFill = document.getElementById('uiExpFill');
+  const expReadout = document.getElementById('expReadout');
+  const uiHeroExp = document.getElementById('uiHeroExp');
+
+  if (heroCrestSlot) {
+    heroCrestSlot.innerHTML = SVGS.heroCrest;
+  }
+
+  const uiMinesLeft = document.getElementById('uiMinesLeft');
+  const uiTimer = document.getElementById('uiTimer');
+  const uiBestTime = document.getElementById('uiBestTime');
+
+  const segActExplore = document.getElementById('segActExplore');
+  const segActMark = document.getElementById('segActMark');
+  const stampStrip = document.getElementById('stampStrip');
+  const segClassicDig = document.getElementById('segClassicDig');
+  const segClassicFlag = document.getElementById('segClassicFlag');
+
+  const rulesOverlay = document.getElementById('rulesOverlay');
+  const relicOverlay = document.getElementById('relicOverlay');
+  const resultOverlay = document.getElementById('resultOverlay');
+
+  function showToast(msg, tone = 'info') {
+    stageToast.textContent = msg;
+    stageToast.className = 'stage-toast visible' + (tone === 'warn' ? ' warn' : tone === 'danger' ? ' danger' : '');
+    if (toastTimerId) clearTimeout(toastTimerId);
+    toastTimerId = setTimeout(() => {
+      stageToast.classList.remove('visible');
+    }, 2100);
+  }
+
+  function saveAll() {
+    store.savedBoard = {
+      activeMode,
+      classicDiff,
+      dungeon: dungeonState,
+      classic: classicState
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '--:--';
+    const s = Math.min(5999, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function getNeighbors(r, c, rows, cols) {
+    const res = [];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+          res.push(nr * cols + nc);
+        }
+      }
+    }
+    return res;
+  }
+
+  function shuffleInPlace(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  // =========================================================================
+  // MODE 1: DUNGEON RPG SWEEPER ENGINE (8 cols x 10 rows)
+  // =========================================================================
+  function countRelic(relics, id) {
+    let n = 0;
+    for (let i = 0; i < relics.length; i++) {
+      if (relics[i] === id) n++;
+    }
+    return n;
+  }
+
+  function createFreshDungeonRun() {
+    return buildDungeonFloor(1, 0, []);
+  }
+
+  function buildDungeonFloor(floor, carryScore, relics) {
+    const cols = 8;
+    const rows = 10;
+    const bonusHp = countRelic(relics, 'max_hp') * 3;
+    const startShield = countRelic(relics, 'start_shield') * 3;
+    const baseMaxHp = 6 + bonusHp;
+
+    const cells = [];
+    for (let i = 0; i < rows * cols; i++) {
+      cells.push({
+        monster: 0,      // 0 | 1..5 | 9
+        slain: false,
+        item: null,      // null | 'potion' | 'shield' | 'scroll'
+        itemTaken: false,
+        revealed: false,
+        scouted: false,
+        mark: '',        // '' | '1'..'5' | '9' | '?'
+        fatal: false
+      });
+    }
+
+    return {
+      cols,
+      rows,
+      floor,
+      score: carryScore,
+      relics: relics.slice(),
+      generated: false,
+      status: 'playing', // 'playing' | 'choosing_relic' | 'lost'
+      pendingChoices: null,
+      hero: {
+        level: 1,
+        hp: baseMaxHp,
+        maxHp: baseMaxHp,
+        shield: startShield,
+        exp: 0,
+        nextExp: 5
+      },
+      cells
+    };
+  }
+
+  function populateDungeonBoard(state, safeIdx) {
+    const { rows, cols, floor, relics, cells } = state;
+    const safeR = Math.floor(safeIdx / cols);
+    const safeC = safeIdx % cols;
+
+    const safeZone = new Set();
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const nr = safeR + dr;
+        const nc = safeC + dc;
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+          safeZone.add(nr * cols + nc);
+        }
+      }
+    }
+
+    const outerIndices = [];
+    for (let i = 0; i < rows * cols; i++) {
+      if (!safeZone.has(i)) outerIndices.push(i);
+    }
+    shuffleInPlace(outerIndices);
+
+    // Balanced monster list per floor (guaranteed solvable with level-up heals + items)
+    const extraTier = Math.min(4, floor - 1);
+    const monsterSpec = [
+      9, // Boss Dragon Lv.9
+      ...Array(1 + Math.floor(extraTier / 2)).fill(5),
+      ...Array(2 + Math.ceil(extraTier / 2)).fill(4),
+      ...Array(4 + (floor >= 2 ? 1 : 0)).fill(3),
+      ...Array(5).fill(2),
+      ...Array(Math.max(5, 7 - Math.floor(extraTier / 2))).fill(1)
+    ];
+
+    let cursor = 0;
+    for (let i = 0; i < monsterSpec.length && cursor < outerIndices.length; i++) {
+      cells[outerIndices[cursor++]].monster = monsterSpec[i];
+    }
+
+    // Items placed on remaining monster-free tiles (excluding clicked origin tile)
+    const itemCandidates = [];
+    for (let i = 0; i < rows * cols; i++) {
+      if (i !== safeIdx && cells[i].monster === 0) {
+        itemCandidates.push(i);
+      }
+    }
+    shuffleInPlace(itemCandidates);
+
+    const potionCount = 4 + (floor >= 3 ? 1 : 0);
+    const shieldCount = 3;
+    const scrollCount = 2 + countRelic(relics, 'extra_scrolls') * 2;
+
+    let ic = 0;
+    for (let i = 0; i < potionCount && ic < itemCandidates.length; i++) {
+      cells[itemCandidates[ic++]].item = 'potion';
+    }
+    for (let i = 0; i < shieldCount && ic < itemCandidates.length; i++) {
+      cells[itemCandidates[ic++]].item = 'shield';
+    }
+    for (let i = 0; i < scrollCount && ic < itemCandidates.length; i++) {
+      cells[itemCandidates[ic++]].item = 'scroll';
+    }
+
+    state.generated = true;
+  }
+
+  function getRemainingMonsterSum(state, idx) {
+    const r = Math.floor(idx / state.cols);
+    const c = idx % state.cols;
+    const nbs = getNeighbors(r, c, state.rows, state.cols);
+    let sum = 0;
+    for (let i = 0; i < nbs.length; i++) {
+      const cell = state.cells[nbs[i]];
+      if (cell.monster > 0 && !cell.slain) {
+        sum += cell.monster;
+      }
+    }
+    return sum;
+  }
+
+  // Flood-open any revealed 0-sum cells' safe neighbors
+  function cascadeZeroSumsDungeon(state) {
+    const queue = [];
+    const queued = new Set();
+    for (let i = 0; i < state.cells.length; i++) {
+      if (state.cells[i].revealed && getRemainingMonsterSum(state, i) === 0) {
+        queue.push(i);
+        queued.add(i);
+      }
+    }
+    let newlyOpened = 0;
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      const r = Math.floor(cur / state.cols);
+      const c = cur % state.cols;
+      const nbs = getNeighbors(r, c, state.rows, state.cols);
+      for (let i = 0; i < nbs.length; i++) {
+        const ni = nbs[i];
+        const ncell = state.cells[ni];
+        if (!ncell.revealed && ncell.monster === 0) {
+          ncell.revealed = true;
+          ncell.mark = '';
+          newlyOpened++;
+          if (getRemainingMonsterSum(state, ni) === 0 && !queued.has(ni)) {
+            queued.add(ni);
+            queue.push(ni);
+          }
+        }
+      }
+    }
+    return newlyOpened;
+  }
+
+  function activateDungeonItem(state, idx) {
+    const cell = state.cells[idx];
+    if (!cell.revealed || !cell.item || cell.itemTaken) return false;
+    const hero = state.hero;
+
+    if (cell.item === 'potion') {
+      if (hero.hp >= hero.maxHp) {
+        sfx.warn();
+        showToast('当前生命已满，受伤后再点击饮用', 'warn');
+        return true;
+      }
+      const healAmt = 4 + countRelic(state.relics, 'potion_plus') * 2;
+      const prev = hero.hp;
+      hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
+      cell.itemTaken = true;
+      state.score += 10;
+      sfx.item();
+      showToast('饮用红宝石血瓶，恢复 +' + (hero.hp - prev) + ' 生命');
+    } else if (cell.item === 'shield') {
+      hero.shield += 2;
+      cell.itemTaken = true;
+      state.score += 12;
+      sfx.item();
+      showToast('拾取符文圣盾，护盾 +2');
+    } else if (cell.item === 'scroll') {
+      cell.itemTaken = true;
+      state.score += 15;
+      const scoutedCount = triggerTrueSightScroll(state);
+      sfx.item();
+      if (scoutedCount > 0) {
+        showToast('透视卷轴生效，已安全侦察 ' + scoutedCount + ' 只隐藏怪物');
+      } else {
+        showToast('透视卷轴生效，场上已无未知怪物');
+      }
+    }
+    updateBestScore(state.score);
+    return true;
+  }
+
+  function triggerTrueSightScroll(state) {
+    // Prioritize unrevealed, unscouted monsters adjacent to revealed tiles
+    const frontierMonsters = [];
+    const deepMonsters = [];
+    for (let i = 0; i < state.cells.length; i++) {
+      const cell = state.cells[i];
+      if (cell.monster > 0 && !cell.slain && !cell.scouted) {
+        const r = Math.floor(i / state.cols);
+        const c = i % state.cols;
+        const nbs = getNeighbors(r, c, state.rows, state.cols);
+        const touchesRevealed = nbs.some(ni => state.cells[ni].revealed);
+        if (touchesRevealed) frontierMonsters.push(i);
+        else deepMonsters.push(i);
+      }
+    }
+    shuffleInPlace(frontierMonsters);
+    shuffleInPlace(deepMonsters);
+    const picks = frontierMonsters.concat(deepMonsters).slice(0, 3);
+    for (let i = 0; i < picks.length; i++) {
+      const target = state.cells[picks[i]];
+      target.scouted = true;
+      target.mark = '';
+    }
+    return picks.length;
+  }
+
+  function updateBestScore(score) {
+    if (score > store.bestScore) {
+      store.bestScore = score;
+    }
+  }
+
+  function pickThreeRelics(relics) {
+    // Prioritize the 4 core relics on early floors, then mix full pool
+    const core = RELIC_POOL.slice(0, 4);
+    const unownedCore = core.filter(r => !relics.includes(r.id));
+    let pool = unownedCore.length >= 3 ? unownedCore.slice() : RELIC_POOL.slice();
+    shuffleInPlace(pool);
+    return pool.slice(0, 3).map(r => r.id);
+  }
+
+  function handleDungeonWinFloor(state) {
+    state.status = 'choosing_relic';
+    const clearBonus = state.floor * 100 + (state.hero.hp + state.hero.shield) * 10;
+    state.score += clearBonus;
+    updateBestScore(state.score);
+    store.dungeonsCleared += 1;
+
+    // Reveal remaining board safely
+    for (let i = 0; i < state.cells.length; i++) {
+      const c = state.cells[i];
+      if (!c.revealed && c.monster === 0) {
+        c.revealed = true;
+      } else if (c.monster > 0 && !c.slain) {
+        c.scouted = true;
+      }
+    }
+
+    state.pendingChoices = pickThreeRelics(state.relics);
+    sfx.win();
+    renderAll();
+    saveAll();
+    openRelicModal(clearBonus);
+  }
+
+  function handleDungeonDefeat(state, fatalIdx, monsterLv) {
+    state.status = 'lost';
+    state.cells[fatalIdx].fatal = true;
+    state.cells[fatalIdx].scouted = true;
+    queueCombatFx(fatalIdx, monsterLv, true);
+    // Expose all unslain monsters for post-game review
+    for (let i = 0; i < state.cells.length; i++) {
+      if (state.cells[i].monster > 0 && !state.cells[i].slain) {
+        state.cells[i].scouted = true;
+      }
+    }
+    updateBestScore(state.score);
+    sfx.lose();
+    renderAll();
+    saveAll();
+
+    const mName = MONSTER_META[monsterLv] ? MONSTER_META[monsterLv].name : '强敌';
+    openResultModal({
+      title: '勇者力竭倒下',
+      desc: '遭遇 Lv.' + monsterLv + ' ' + mName + '，生命与护盾不足以抵御攻击。',
+      rows: [
+        ['抵达层数', '第 ' + state.floor + ' 层'],
+        ['本局得分', String(state.score)],
+        ['历史最高分', String(store.bestScore)],
+        ['累计讨伐层数', String(store.dungeonsCleared)]
+      ]
+    });
+  }
+
+  function attackOrRevealDungeonCell(state, idx) {
+    if (state.status !== 'playing') return;
+    if (!state.generated) {
+      populateDungeonBoard(state, idx);
+    }
+
+    const cell = state.cells[idx];
+
+    // Clicking an already-revealed tile: either consume item or try chording
+    if (cell.revealed) {
+      if (cell.item && !cell.itemTaken) {
+        activateDungeonItem(state, idx);
+        renderAll();
+        saveAll();
+        return;
+      }
+      chordDungeonCell(state, idx);
+      return;
+    }
+
+    // Misclick protection on scouted or player-marked tiles
+    const hero = state.hero;
+    const vitality = hero.hp + hero.shield;
+    if (cell.scouted && cell.monster > vitality) {
+      sfx.warn();
+      showToast('生命与护盾不足以击败已侦察的 Lv.' + cell.monster + ' 怪物', 'warn');
+      return;
+    }
+    if (!cell.scouted && cell.mark) {
+      if (cell.mark === '?') {
+        sfx.warn();
+        showToast('该格标有 ? 疑问，长按或切换标记清除后再探索', 'warn');
+        return;
+      }
+      const markedLv = parseInt(cell.mark, 10);
+      if (Number.isFinite(markedLv) && markedLv > vitality) {
+        sfx.warn();
+        showToast('当前生命与护盾低于你标记的 Lv.' + markedLv + '，已拦截误触', 'warn');
+        return;
+      }
+    }
+
+    resolveDungeonStep(state, idx);
+    renderAll();
+    saveAll();
+  }
+
+  function resolveDungeonStep(state, idx) {
+    const cell = state.cells[idx];
+    if (cell.revealed || state.status !== 'playing') return;
+
+    cell.mark = '';
+
+    // Safe floor or floor item
+    if (cell.monster === 0) {
+      cell.revealed = true;
+      const cascaded = cascadeZeroSumsDungeon(state);
+      state.score += 2 + cascaded;
+      updateBestScore(state.score);
+      if (cell.item) {
+        sfx.item();
+        const label = cell.item === 'potion' ? '发现红宝石血瓶！再次点击即可饮用回血'
+          : cell.item === 'shield' ? '发现符文圣盾！再次点击可叠盾'
+          : '发现真视卷轴！再次点击可安全侦察 3 只怪物';
+        showToast(label);
+      } else if (cascaded > 0) {
+        sfx.flood();
+      } else {
+        sfx.tap();
+      }
+      return;
+    }
+
+    // Combat with Monster Lv.M
+    const mLv = cell.monster;
+    const hero = state.hero;
+    const totalVitality = hero.hp + hero.shield;
+
+    if (mLv > totalVitality) {
+      hero.shield = 0;
+      hero.hp = 0;
+      handleDungeonDefeat(state, idx, mLv);
+      return;
+    }
+
+    // Hero survives (even at 0 HP!)
+    queueCombatFx(idx, mLv, mLv >= 5);
+    const prevExpReady = hero.exp >= hero.nextExp;
+    const shieldAbsorb = Math.min(hero.shield, mLv);
+    const hpCost = mLv - shieldAbsorb;
+    hero.shield -= shieldAbsorb;
+    hero.hp -= hpCost;
+
+    cell.slain = true;
+    cell.scouted = false;
+    cell.revealed = true;
+
+    hero.exp += mLv;
+    state.score += mLv * 15;
+
+    // Relic passive triggers
+    if (mLv === 1) {
+      const slimeHeal = countRelic(state.relics, 'slime_heal');
+      if (slimeHeal > 0) {
+        hero.hp = Math.min(hero.maxHp, hero.hp + slimeHeal);
+      }
+    }
+    if (mLv >= 4) {
+      const eliteShield = countRelic(state.relics, 'elite_shield');
+      if (eliteShield > 0) {
+        hero.shield += eliteShield;
+      }
+    }
+
+    updateBestScore(state.score);
+
+    // Boss Dragon Slain -> Floor Cleared!
+    if (mLv === 9) {
+      handleDungeonWinFloor(state);
+      return;
+    }
+
+    // Auto-cascade any revealed tile whose remaining sum just hit 0
+    const cascaded = cascadeZeroSumsDungeon(state);
+    if (cascaded > 0) {
+      state.score += cascaded;
+      updateBestScore(state.score);
+    }
+
+    if (!prevExpReady && hero.exp >= hero.nextExp) {
+      sfx.lvlReady();
+      showToast('经验已满！可随时点击顶部按钮满血升级');
+    } else {
+      sfx.hit();
+      if (hero.hp === 0) {
+        showToast('濒死 0 血惊险击杀！快升级或寻找血瓶护盾', 'warn');
+      }
+    }
+  }
+
+  function chordDungeonCell(state, idx) {
+    const remSum = getRemainingMonsterSum(state, idx);
+    const r = Math.floor(idx / state.cols);
+    const c = idx % state.cols;
+    const nbs = getNeighbors(r, c, state.rows, state.cols);
+
+    let markedSum = 0;
+    let hasQuestion = false;
+    const toOpen = [];
+
+    for (let i = 0; i < nbs.length; i++) {
+      const ni = nbs[i];
+      const nc = state.cells[ni];
+      if (nc.revealed) continue;
+      if (nc.scouted) {
+        markedSum += nc.monster;
+      } else if (nc.mark === '?') {
+        hasQuestion = true;
+      } else if (nc.mark) {
+        markedSum += parseInt(nc.mark, 10) || 0;
+      } else {
+        toOpen.push(ni);
+      }
+    }
+
+    if (hasQuestion || toOpen.length === 0 || markedSum !== remSum) return;
+
+    for (let i = 0; i < toOpen.length; i++) {
+      if (state.status !== 'playing') break;
+      resolveDungeonStep(state, toOpen[i]);
+    }
+    renderAll();
+    saveAll();
+  }
+
+  function toggleDungeonMark(state, idx, stampVal) {
+    if (state.status !== 'playing') return;
+    const cell = state.cells[idx];
+    if (cell.revealed || cell.scouted) return;
+    if (stampVal === '') {
+      cell.mark = '';
+    } else {
+      cell.mark = (cell.mark === stampVal) ? '' : stampVal;
+    }
+    sfx.mark();
+    renderAll();
+    saveAll();
+  }
+
+  function triggerHeroLevelUp() {
+    if (!dungeonState || dungeonState.status !== 'playing') return;
+    const hero = dungeonState.hero;
+    if (hero.exp < hero.nextExp) return;
+
+    hero.exp -= hero.nextExp;
+    hero.level += 1;
+    const hpGain = hero.level >= 5 ? 2 : 1;
+    hero.maxHp += hpGain;
+    hero.hp = hero.maxHp;
+    hero.nextExp = 5 + (hero.level - 1) * 3;
+    dungeonState.score += 25;
+    updateBestScore(dungeonState.score);
+
+    sfx.levelUp();
+    showToast('升至 Lv.' + hero.level + '！生命已全满恢复至 ' + hero.maxHp);
+    renderAll();
+    saveAll();
+  }
+
+  // =========================================================================
+  // MODE 2: CLASSIC NO-GUESS MINESWEEPER ENGINE
+  // =========================================================================
+  function createFreshClassicBoard(diffKey) {
+    const cfg = CLASSIC_CONFIGS[diffKey] || CLASSIC_CONFIGS.easy;
+    const cells = [];
+    for (let i = 0; i < cfg.rows * cfg.cols; i++) {
+      cells.push({
+        mine: false,
+        adj: 0,
+        revealed: false,
+        flagged: false,
+        fatal: false
+      });
+    }
+    return {
+      diff: cfg.key,
+      cols: cfg.cols,
+      rows: cfg.rows,
+      mines: cfg.mines,
+      generated: false,
+      status: 'playing', // 'playing' | 'won' | 'lost'
+      elapsedSec: 0,
+      cells
+    };
+  }
+
+  // Deterministic constraint-propagation solver to verify no-guess boards
+  function isLogicallySolvable(rows, cols, totalMines, mineSet, startIdx) {
+    const total = rows * cols;
+    const adjCounts = new Int8Array(total);
+    const neighborCache = new Array(total);
+
+    for (let i = 0; i < total; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const nbs = getNeighbors(r, c, rows, cols);
+      neighborCache[i] = nbs;
+      if (!mineSet.has(i)) {
+        let cnt = 0;
+        for (let k = 0; k < nbs.length; k++) {
+          if (mineSet.has(nbs[k])) cnt++;
+        }
+        adjCounts[i] = cnt;
+      }
+    }
+
+    // state: 0 = unknown, 1 = revealed safe, 2 = known mine
+    const known = new Uint8Array(total);
+    let safeRevealed = 0;
+    let minesFound = 0;
+
+    function revealSafe(idx) {
+      if (known[idx] !== 0) return;
+      const stack = [idx];
+      known[idx] = 1;
+      safeRevealed++;
+      while (stack.length > 0) {
+        const cur = stack.pop();
+        if (adjCounts[cur] === 0) {
+          const nbs = neighborCache[cur];
+          for (let i = 0; i < nbs.length; i++) {
+            const ni = nbs[i];
+            if (known[ni] === 0) {
+              known[ni] = 1;
+              safeRevealed++;
+              stack.push(ni);
+            }
+          }
+        }
+      }
+    }
+
+    revealSafe(startIdx);
+    const targetSafe = total - totalMines;
+
+    let progress = true;
+    while (progress && safeRevealed < targetSafe) {
+      progress = false;
+      const constraints = [];
+
+      for (let i = 0; i < total; i++) {
+        if (known[i] !== 1 || adjCounts[i] === 0) continue;
+        const nbs = neighborCache[i];
+        let remMines = adjCounts[i];
+        const unknowns = [];
+        for (let k = 0; k < nbs.length; k++) {
+          const ni = nbs[k];
+          if (known[ni] === 2) remMines--;
+          else if (known[ni] === 0) unknowns.push(ni);
+        }
+        if (unknowns.length === 0) continue;
+
+        if (remMines === 0) {
+          for (let k = 0; k < unknowns.length; k++) revealSafe(unknowns[k]);
+          progress = true;
+        } else if (remMines === unknowns.length) {
+          for (let k = 0; k < unknowns.length; k++) {
+            if (known[unknowns[k]] === 0) {
+              known[unknowns[k]] = 2;
+              minesFound++;
+            }
+          }
+          progress = true;
+        } else {
+          constraints.push({ cells: unknowns, count: remMines });
+        }
+      }
+
+      if (progress || safeRevealed >= targetSafe) continue;
+
+      // Subset deduction rule: if A is strict subset of B
+      for (let i = 0; i < constraints.length && !progress; i++) {
+        const A = constraints[i];
+        if (A.cells.length > 6) continue;
+        for (let j = 0; j < constraints.length; j++) {
+          if (i === j) continue;
+          const B = constraints[j];
+          if (B.cells.length <= A.cells.length) continue;
+          let isSub = true;
+          for (let k = 0; k < A.cells.length; k++) {
+            if (!B.cells.includes(A.cells[k])) {
+              isSub = false;
+              break;
+            }
+          }
+          if (!isSub) continue;
+          const diff = B.cells.filter(x => !A.cells.includes(x));
+          const diffMines = B.count - A.count;
+          if (diffMines === 0) {
+            for (let k = 0; k < diff.length; k++) revealSafe(diff[k]);
+            progress = true;
+            break;
+          } else if (diffMines === diff.length) {
+            for (let k = 0; k < diff.length; k++) {
+              if (known[diff[k]] === 0) {
+                known[diff[k]] = 2;
+                minesFound++;
+              }
+            }
+            progress = true;
+            break;
+          }
+        }
+      }
+
+      // Global remaining mine count check
+      if (!progress && totalMines - minesFound === 0) {
+        for (let i = 0; i < total; i++) {
+          if (known[i] === 0) revealSafe(i);
+        }
+        progress = true;
+      }
+    }
+
+    return safeRevealed >= targetSafe;
+  }
+
+  function populateClassicBoard(state, startIdx) {
+    const { rows, cols, mines, cells } = state;
+    const startR = Math.floor(startIdx / cols);
+    const startC = startIdx % cols;
+
+    const safeZone = new Set();
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const nr = startR + dr;
+        const nc = startC + dc;
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+          safeZone.add(nr * cols + nc);
+        }
+      }
+    }
+
+    const candidates = [];
+    for (let i = 0; i < rows * cols; i++) {
+      if (!safeZone.has(i)) candidates.push(i);
+    }
+
+    let chosenSet = null;
+    for (let attempt = 0; attempt < 55; attempt++) {
+      shuffleInPlace(candidates);
+      const testSet = new Set(candidates.slice(0, mines));
+      if (isLogicallySolvable(rows, cols, mines, testSet, startIdx)) {
+        chosenSet = testSet;
+        break;
+      }
+      if (!chosenSet) chosenSet = testSet;
+    }
+
+    chosenSet.forEach(idx => {
+      cells[idx].mine = true;
+    });
+
+    for (let i = 0; i < rows * cols; i++) {
+      if (cells[i].mine) continue;
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const nbs = getNeighbors(r, c, rows, cols);
+      let cnt = 0;
+      for (let k = 0; k < nbs.length; k++) {
+        if (cells[nbs[k]].mine) cnt++;
+      }
+      cells[i].adj = cnt;
+    }
+
+    state.generated = true;
+    syncClassicTimer();
+  }
+
+  function floodRevealClassic(state, idx) {
+    const startCell = state.cells[idx];
+    if (startCell.revealed || startCell.flagged) return 0;
+
+    if (startCell.mine) {
+      startCell.fatal = true;
+      startCell.revealed = true;
+      state.status = 'lost';
+      for (let i = 0; i < state.cells.length; i++) {
+        if (state.cells[i].mine) state.cells[i].revealed = true;
+      }
+      syncClassicTimer();
+      sfx.lose();
+      renderAll();
+      saveAll();
+      openResultModal({
+        title: '触雷引爆 · 排雷失败',
+        desc: '点击「开启新局」重新挑战无猜雷区。',
+        rows: [
+          ['当前难度', CLASSIC_CONFIGS[state.diff].label],
+          ['当局用时', formatTime(state.elapsedSec)],
+          ['历史最佳', formatTime(store.bestClassicTime[state.diff])]
+        ]
+      });
+      return -1;
+    }
+
+    let opened = 0;
+    const queue = [idx];
+    startCell.revealed = true;
+    opened++;
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (state.cells[cur].adj === 0) {
+        const r = Math.floor(cur / state.cols);
+        const c = cur % state.cols;
+        const nbs = getNeighbors(r, c, state.rows, state.cols);
+        for (let i = 0; i < nbs.length; i++) {
+          const ni = nbs[i];
+          const nc = state.cells[ni];
+          if (!nc.revealed && !nc.flagged && !nc.mine) {
+            nc.revealed = true;
+            opened++;
+            if (nc.adj === 0) queue.push(ni);
+          }
+        }
+      }
+    }
+
+    checkClassicWin(state);
+    return opened;
+  }
+
+  function checkClassicWin(state) {
+    if (state.status !== 'playing') return;
+    let revealedSafe = 0;
+    const target = state.rows * state.cols - state.mines;
+    for (let i = 0; i < state.cells.length; i++) {
+      if (state.cells[i].revealed && !state.cells[i].mine) revealedSafe++;
+    }
+    if (revealedSafe < target) return;
+
+    state.status = 'won';
+    for (let i = 0; i < state.cells.length; i++) {
+      if (state.cells[i].mine) state.cells[i].flagged = true;
+    }
+    syncClassicTimer();
+
+    const prevBest = store.bestClassicTime[state.diff];
+    const isNewRecord = (prevBest === null || state.elapsedSec < prevBest);
+    if (isNewRecord) {
+      store.bestClassicTime[state.diff] = state.elapsedSec;
+    }
+
+    sfx.win();
+    renderAll();
+    saveAll();
+
+    openResultModal({
+      title: isNewRecord ? '排雷大捷 · 刷新最快纪录！' : '排雷成功 · 雷区已肃清',
+      desc: CLASSIC_CONFIGS[state.diff].label + ' 无猜雷区全部安全拆解。',
+      rows: [
+        ['通关用时', formatTime(state.elapsedSec)],
+        ['最佳纪录', formatTime(store.bestClassicTime[state.diff])],
+        ['拆解地雷', state.mines + ' 枚']
+      ]
+    });
+  }
+
+  function chordClassicCell(state, idx) {
+    const cell = state.cells[idx];
+    if (!cell.revealed || cell.adj === 0 || state.status !== 'playing') return;
+
+    const r = Math.floor(idx / state.cols);
+    const c = idx % state.cols;
+    const nbs = getNeighbors(r, c, state.rows, state.cols);
+
+    let flags = 0;
+    const toDig = [];
+    for (let i = 0; i < nbs.length; i++) {
+      const nc = state.cells[nbs[i]];
+      if (nc.flagged) flags++;
+      else if (!nc.revealed) toDig.push(nbs[i]);
+    }
+
+    if (flags !== cell.adj || toDig.length === 0) return;
+
+    let totalOpened = 0;
+    for (let i = 0; i < toDig.length; i++) {
+      if (state.status !== 'playing') break;
+      const res = floodRevealClassic(state, toDig[i]);
+      if (res < 0) return;
+      totalOpened += res;
+    }
+    if (state.status === 'playing' && totalOpened > 0) {
+      totalOpened > 1 ? sfx.flood() : sfx.tap();
+      renderAll();
+      saveAll();
+    }
+  }
+
+  function toggleClassicFlag(state, idx) {
+    if (state.status !== 'playing') return;
+    const cell = state.cells[idx];
+    if (cell.revealed) return;
+    cell.flagged = !cell.flagged;
+    sfx.mark();
+    renderAll();
+    saveAll();
+  }
+
+  // Event-driven 1Hz timer ONLY when Classic Mode is actively playing & visible
+  function syncClassicTimer() {
+    const shouldRun = (
+      activeMode === 'classic' &&
+      classicState &&
+      classicState.generated &&
+      classicState.status === 'playing' &&
+      !document.hidden &&
+      rulesOverlay.classList.contains('hidden') &&
+      resultOverlay.classList.contains('hidden')
+    );
+
+    if (shouldRun && !classicTimerId) {
+      classicTimerId = setInterval(() => {
+        if (!classicState || classicState.status !== 'playing' || document.hidden) {
+          syncClassicTimer();
+          return;
+        }
+        classicState.elapsedSec += 1;
+        uiTimer.textContent = formatTime(classicState.elapsedSec);
+      }, 1000);
+    } else if (!shouldRun && classicTimerId) {
+      clearInterval(classicTimerId);
+      classicTimerId = null;
+    }
+  }
+
+  // =========================================================================
+  // RESPONSIVE GRID SIZING & EVENT-DRIVEN DOM RENDERER (0% IDLE CPU)
+  // =========================================================================
+  function computeTileSize(cols, rows, gap) {
+    const rect = boardStage.getBoundingClientRect();
+    const availW = Math.max(210, rect.width - 34);
+    const availH = Math.max(240, rect.height - 28);
+    const byW = Math.floor((availW - gap * (cols - 1)) / cols);
+    const byH = Math.floor((availH - gap * (rows - 1)) / rows);
+    return Math.max(25, Math.min(47, byW, byH));
+  }
+
+  function triggerBoardShake(heavy) {
+    boardGrid.classList.remove('board-shake', 'board-shake-heavy');
+    void boardGrid.offsetWidth;
+    boardGrid.classList.add(heavy ? 'board-shake-heavy' : 'board-shake');
+  }
+
+  boardGrid.addEventListener('animationend', (e) => {
+    if (e.target === boardGrid) {
+      boardGrid.classList.remove('board-shake', 'board-shake-heavy');
+    }
+  });
+
+  function updateBoardGeometry() {
+    const isDungeon = activeMode === 'dungeon';
+    const cols = isDungeon ? dungeonState.cols : classicState.cols;
+    const rows = isDungeon ? dungeonState.rows : classicState.rows;
+    const dense = cols >= 9;
+    const gap = dense ? 3 : 4;
+    const tileSize = computeTileSize(cols, rows, gap);
+
+    boardGrid.classList.toggle('dense', dense);
+    boardGrid.style.setProperty('--tile-size', tileSize + 'px');
+    boardGrid.style.gridTemplateColumns = 'repeat(' + cols + ', ' + tileSize + 'px)';
+  }
+
+  function renderTopAndBottomBars() {
+    btnSound.textContent = store.soundOn ? '音' : '静';
+    btnSound.classList.toggle('active-toggle', store.soundOn);
+
+    const isDungeon = activeMode === 'dungeon';
+    segModeDungeon.classList.toggle('selected', isDungeon);
+    segModeDungeon.classList.toggle('amber', isDungeon);
+    segModeClassic.classList.toggle('selected', !isDungeon);
+    segModeClassic.classList.toggle('cyan', !isDungeon);
+
+    dungeonMeta.classList.toggle('hidden-el', !isDungeon);
+    classicDiffBar.classList.toggle('hidden-el', isDungeon);
+    dungeonStatusWrap.classList.toggle('hidden-el', !isDungeon);
+    classicStatusWrap.classList.toggle('hidden-el', isDungeon);
+    dungeonBottomWrap.classList.toggle('hidden-el', !isDungeon);
+    classicBottomWrap.classList.toggle('hidden-el', isDungeon);
+
+    if (isDungeon && dungeonState) {
+      const hero = dungeonState.hero;
+      uiFloor.textContent = String(dungeonState.floor);
+      uiScore.textContent = String(dungeonState.score);
+      uiHeroLv.textContent = 'Lv.' + hero.level;
+      uiHeroHp.textContent = hero.hp + '/' + hero.maxHp;
+
+      const hpRatio = hero.maxHp > 0 ? Math.max(0, Math.min(1, hero.hp / hero.maxHp)) : 0;
+      uiHpFill.style.width = Math.round(hpRatio * 100) + '%';
+      uiHpFill.className = 'hp-fill' + (hpRatio <= 0.28 ? ' danger' : hpRatio <= 0.55 ? ' warn' : '');
+      uiHeroHp.className = 'vital-val ' + (hpRatio <= 0.28 ? 'coral' : hpRatio <= 0.55 ? 'amber' : 'emerald');
+
+      uiHeroShield.textContent = String(hero.shield);
+      if (shieldBadge) {
+        shieldBadge.classList.toggle('has-shield', hero.shield > 0);
+      }
+      uiHeroExp.textContent = hero.exp + '/' + hero.nextExp;
+
+      const canLevelUp = dungeonState.status === 'playing' && hero.exp >= hero.nextExp;
+      const expRatio = hero.nextExp > 0 ? Math.max(0, Math.min(1, hero.exp / hero.nextExp)) : 0;
+      if (uiExpFill) {
+        uiExpFill.style.width = Math.round((canLevelUp ? 1 : expRatio) * 100) + '%';
+      }
+      if (expBarWrap) {
+        expBarWrap.classList.toggle('ignited', canLevelUp);
+      }
+      btnLevelUp.classList.toggle('hidden-el', !canLevelUp);
+      expReadout.classList.toggle('hidden-el', canLevelUp);
+
+      btnRelicInfo.textContent = '圣遗物 ' + dungeonState.relics.length;
+
+      segActExplore.classList.toggle('selected', dungeonTool === 'explore');
+      segActExplore.classList.toggle('cyan', dungeonTool === 'explore');
+      segActMark.classList.toggle('selected', dungeonTool === 'mark');
+      segActMark.classList.toggle('amber', dungeonTool === 'mark');
+
+      const stampEls = stampStrip.querySelectorAll('.stamp-opt');
+      stampEls.forEach(el => {
+        el.classList.toggle('selected', el.dataset.stamp === activeStamp);
+      });
+    } else if (!isDungeon && classicState) {
+      const diffOpts = classicDiffBar.querySelectorAll('.seg-opt');
+      diffOpts.forEach(el => {
+        const match = el.dataset.diff === classicState.diff;
+        el.classList.toggle('selected', match);
+        el.classList.toggle('cyan', match);
+      });
+
+      let flags = 0;
+      for (let i = 0; i < classicState.cells.length; i++) {
+        if (classicState.cells[i].flagged) flags++;
+      }
+      uiMinesLeft.textContent = String(classicState.mines - flags);
+      uiTimer.textContent = formatTime(classicState.elapsedSec);
+      uiBestTime.textContent = formatTime(store.bestClassicTime[classicState.diff]);
+
+      segClassicDig.classList.toggle('selected', classicTool === 'dig');
+      segClassicDig.classList.toggle('cyan', classicTool === 'dig');
+      segClassicFlag.classList.toggle('selected', classicTool === 'flag');
+      segClassicFlag.classList.toggle('amber', classicTool === 'flag');
+    }
+  }
+
+  function clueColorClass(n) {
+    if (n <= 0) return '';
+    return 'c-' + Math.min(8, n);
+  }
+
+  function renderBoardDOM() {
+    updateBoardGeometry();
+
+    const isDungeon = activeMode === 'dungeon';
+    const state = isDungeon ? dungeonState : classicState;
+    const total = state.rows * state.cols;
+
+    if (boardGrid.children.length !== total) {
+      boardGrid.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < total; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tile unrevealed';
+        btn.dataset.idx = String(i);
+        frag.appendChild(btn);
+      }
+      boardGrid.appendChild(frag);
+    }
+
+    const nodes = boardGrid.children;
+
+    if (isDungeon) {
+      for (let i = 0; i < total; i++) {
+        const cell = state.cells[i];
+        const el = nodes[i];
+        let cls = 'tile';
+        let html = '';
+
+        if (cell.revealed) {
+          const sum = getRemainingMonsterSum(state, i);
+          cls += ' revealed';
+          if (cell.slain) cls += ' slain-cell';
+          if (sum > 0) cls += ' chordable';
+
+          if (cell.item && !cell.itemTaken) {
+            cls += ' item-ready';
+            if (cell.item === 'shield') cls += ' shield-item';
+            else if (cell.item === 'scroll') cls += ' scroll-item';
+            html = SVGS[cell.item];
+            if (sum > 0) {
+              html += '<span class="corner-clue ' + clueColorClass(sum) + '">' + sum + '</span>';
+            }
+          } else if (sum > 0) {
+            cls += ' ' + clueColorClass(sum);
+            html = String(sum);
+            if (cell.slain) {
+              html += '<span class="slain-corner" aria-hidden="true">' + SVGS.slain + '</span>';
+            }
+          } else if (cell.slain) {
+            html = '<span class="slain-center-wrap" aria-hidden="true">' + SVGS.slain + '</span>';
+          }
+        } else if (cell.scouted && cell.monster > 0) {
+          cls += ' unrevealed scouted';
+          if (cell.monster === 9) cls += ' boss-scouted';
+          if (cell.fatal) cls += ' fatal-hit';
+          const svgKey = 'm' + cell.monster;
+          const lvLabel = cell.monster === 9 ? 'Lv.9' : 'Lv.' + cell.monster;
+          html = SVGS[svgKey] + '<span class="monster-lvl' + (cell.monster === 9 ? ' boss' : '') + '">' + lvLabel + '</span>';
+        } else {
+          cls += ' unrevealed';
+          if (cell.mark) {
+            cls += ' marked';
+            const isDragon = cell.mark === '9';
+            const label = isDragon ? '龙9' : (cell.mark === '?' ? '?' : 'Lv.' + cell.mark);
+            html = '<span class="mark-note' + (isDragon ? ' dragon-mark' : '') + '">' + label + '</span>';
+          }
+        }
+
+        if (el.className !== cls) el.className = cls;
+        if (el._lastHtml !== html) {
+          el.innerHTML = html;
+          el._lastHtml = html;
+        }
+      }
+
+      if (pendingCombatFx.length > 0) {
+        let shakeHeavy = false;
+        while (pendingCombatFx.length > 0) {
+          const fx = pendingCombatFx.shift();
+          if (fx.heavy) shakeHeavy = true;
+          const targetEl = nodes[fx.idx];
+          if (targetEl) {
+            const fxNode = document.createElement('span');
+            fxNode.className = 'slash-fx';
+            const mSvg = SVGS['m' + fx.mLv] || '';
+            fxNode.innerHTML =
+              '<span class="slash-ghost">' + mSvg + '</span>' +
+              '<svg class="slash-blade-svg" viewBox="0 0 36 36" fill="none">' +
+                '<path d="M4 32C12 21 21 12 32 4" stroke="#FFFBEB" stroke-width="3.2" stroke-linecap="round"/>' +
+                '<path d="M7 33C15 23 23 15 33 7" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>' +
+                '<circle cx="18" cy="18" r="2.2" fill="#FEF08A"/>' +
+              '</svg>';
+            targetEl.appendChild(fxNode);
+            const cleanup = () => { if (fxNode.parentNode) fxNode.remove(); };
+            fxNode.addEventListener('animationend', cleanup, { once: true });
+            setTimeout(cleanup, 520);
+          }
+        }
+        triggerBoardShake(shakeHeavy);
+      }
+    } else {
+      for (let i = 0; i < total; i++) {
+        const cell = state.cells[i];
+        const el = nodes[i];
+        let cls = 'tile';
+        let html = '';
+
+        if (cell.revealed) {
+          cls += ' revealed';
+          if (cell.mine) {
+            cls += cell.fatal ? ' fatal-hit' : ' end-monster';
+            html = SVGS.mine;
+          } else if (cell.adj > 0) {
+            cls += ' chordable ' + clueColorClass(cell.adj);
+            html = String(cell.adj);
+          }
+        } else {
+          cls += ' unrevealed';
+          if (cell.flagged) {
+            cls += ' flagged';
+            html = SVGS.flag;
+            if (state.status === 'lost' && !cell.mine) {
+              html += '<span class="wrong-x">✕</span>';
+            }
+          }
+        }
+
+        if (el.className !== cls) el.className = cls;
+        if (el._lastHtml !== html) {
+          el.innerHTML = html;
+          el._lastHtml = html;
+        }
+      }
+    }
+  }
+
+  function renderAll() {
+    renderTopAndBottomBars();
+    renderBoardDOM();
+    syncClassicTimer();
+  }
+
+  // =========================================================================
+  // MODALS & OVERLAYS
+  // =========================================================================
+  function openRelicModal(clearBonus) {
+    if (!dungeonState || !dungeonState.pendingChoices) return;
+    document.getElementById('relicTitle').textContent = '讨伐魔龙成功 · 选择遗物晋级';
+    document.getElementById('relicSubtitle').textContent =
+      '第 ' + dungeonState.floor + ' 层通关奖励 +' + clearBonus + ' 分，挑选一件强化遗物进入第 ' + (dungeonState.floor + 1) + ' 层：';
+
+    const wrap = document.getElementById('relicChoicesWrap');
+    wrap.innerHTML = '';
+    const arcanaNumerals = ['ARCANA I · 圣血秘仪', 'ARCANA II · 命运铭文', 'ARCANA III · 深渊赐福'];
+
+    dungeonState.pendingChoices.forEach((relicId, idx) => {
+      const meta = RELIC_POOL.find(r => r.id === relicId) || RELIC_POOL[0];
+      const sigilSvg = RELIC_SVGS[meta.id] || RELIC_SVGS.max_hp;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'relic-choice-btn';
+      btn.innerHTML =
+        '<span class="tarot-sigil-frame" aria-hidden="true">' + sigilSvg + '</span>' +
+        '<span class="tarot-body">' +
+          '<span class="tarot-arcana-tag">' + (arcanaNumerals[idx] || 'ARCANA') + '</span>' +
+          '<span class="relic-choice-title">' + meta.name + '</span>' +
+          '<span class="relic-choice-desc">' + meta.desc + '</span>' +
+        '</span>' +
+        '<span class="tarot-seal" aria-hidden="true">❖</span>';
+      btn.addEventListener('click', () => {
+        const nextRelics = dungeonState.relics.concat([meta.id]);
+        dungeonState = buildDungeonFloor(dungeonState.floor + 1, dungeonState.score, nextRelics);
+        relicOverlay.classList.add('hidden');
+        sfx.levelUp();
+        showToast('已装备「' + meta.short + '」，踏入第 ' + dungeonState.floor + ' 层');
+        renderAll();
+        saveAll();
+      });
+      wrap.appendChild(btn);
+    });
+
+    relicOverlay.classList.remove('hidden');
+  }
+
+  function openResultModal({ title, desc, rows }) {
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('resultDesc').textContent = desc;
+    const list = document.getElementById('resultSummary');
+    list.innerHTML = rows.map(([k, v]) =>
+      '<div class="summary-row"><span>' + k + '</span><strong>' + v + '</strong></div>'
+    ).join('');
+    resultOverlay.classList.remove('hidden');
+    syncClassicTimer();
+  }
+
+  let bestiaryRendered = false;
+  function ensureBestiaryShowcase() {
+    if (bestiaryRendered) return;
+    const box = document.getElementById('bestiaryShowcase');
+    if (!box) return;
+    const entries = [
+      { svg: SVGS.m1, name: '翡翠史莱姆', sub: 'Lv.1 魔物' },
+      { svg: SVGS.m2, name: '紫翼吸血蝠', sub: 'Lv.2 魔物' },
+      { svg: SVGS.m3, name: '角盔骷髅兵', sub: 'Lv.3 魔物' },
+      { svg: SVGS.m4, name: '赤瞳石像鬼', sub: 'Lv.4 魔物' },
+      { svg: SVGS.m5, name: '暗黑骑士盔', sub: 'Lv.5 魔物' },
+      { svg: SVGS.m9, name: '烈焰角龙王', sub: 'Lv.9 首领' },
+      { svg: SVGS.potion, name: '红宝石血瓶', sub: '恢复生命' },
+      { svg: SVGS.shield, name: '符文纹章盾', sub: '护盾 +2' },
+      { svg: SVGS.scroll, name: '真视之眼卷', sub: '侦察 3 怪' }
+    ];
+    box.innerHTML = entries.map(e =>
+      '<div class="bestiary-chip">' +
+        '<span class="bestiary-icon" aria-hidden="true">' + e.svg + '</span>' +
+        '<span class="bestiary-meta">' +
+          '<span class="bestiary-name">' + e.name + '</span>' +
+          '<span class="bestiary-sub">' + e.sub + '</span>' +
+        '</span>' +
+      '</div>'
+    ).join('');
+    bestiaryRendered = true;
+  }
+
+  function openRulesModal() {
+    ensureBestiaryShowcase();
+    const summaryEl = document.getElementById('statsSummaryInRules');
+    let relicText = '暂无';
+    if (dungeonState && dungeonState.relics.length > 0) {
+      const counts = {};
+      dungeonState.relics.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+      relicText = Object.keys(counts).map(id => {
+        const meta = RELIC_POOL.find(r => r.id === id);
+        return (meta ? meta.short : id) + (counts[id] > 1 ? ' ×' + counts[id] : '');
+      }).join(' · ');
+    }
+
+    summaryEl.innerHTML = [
+      ['当前持有遗物', relicText],
+      ['地牢最高得分', String(store.bestScore)],
+      ['累计讨伐层数', String(store.dungeonsCleared)],
+      ['经典初级最佳', formatTime(store.bestClassicTime.easy)],
+      ['经典中级最佳', formatTime(store.bestClassicTime.medium)],
+      ['经典高级最佳', formatTime(store.bestClassicTime.hard)]
+    ].map(([k, v]) =>
+      '<div class="summary-row"><span>' + k + '</span><strong>' + v + '</strong></div>'
+    ).join('');
+
+    rulesOverlay.classList.remove('hidden');
+    syncClassicTimer();
+  }
+
+  // =========================================================================
+  // POINTER & QUICK LONG-PRESS INTERACTION
+  // =========================================================================
+  let pressTimer = null;
+  let pressedIdx = -1;
+  let pressStartX = 0;
+  let pressStartY = 0;
+  let longPressConsumed = false;
+  let popoverTargetIdx = -1;
+
+  function closeQuickPopover() {
+    quickPopover.classList.add('hidden');
+    popoverTargetIdx = -1;
+  }
+
+  function openQuickPopoverForTile(tileEl, idx) {
+    if (!dungeonState || dungeonState.status !== 'playing') return;
+    const cell = dungeonState.cells[idx];
+    if (cell.revealed || cell.scouted) return;
+
+    popoverTargetIdx = idx;
+    quickPopover.classList.remove('hidden');
+
+    const stageRect = boardStage.getBoundingClientRect();
+    const tileRect = tileEl.getBoundingClientRect();
+    const popW = quickPopover.offsetWidth || 284;
+    const popH = quickPopover.offsetHeight || 42;
+
+    let left = (tileRect.left - stageRect.left) + (tileRect.width / 2) - (popW / 2);
+    left = Math.max(6, Math.min(stageRect.width - popW - 6, left));
+
+    let top = (tileRect.top - stageRect.top) - popH - 8;
+    if (top < 6) {
+      top = (tileRect.bottom - stageRect.top) + 8;
+    }
+
+    quickPopover.style.left = Math.round(left) + 'px';
+    quickPopover.style.top = Math.round(top) + 'px';
+    sfx.mark();
+    if (navigator.vibrate) navigator.vibrate(12);
+  }
+
+  boardGrid.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const tileEl = e.target.closest('.tile');
+    if (!tileEl) return;
+    const idx = parseInt(tileEl.dataset.idx, 10);
+    if (!Number.isFinite(idx)) return;
+
+    if (activeMode === 'classic') {
+      toggleClassicFlag(classicState, idx);
+    } else {
+      openQuickPopoverForTile(tileEl, idx);
+    }
+  });
+
+  boardGrid.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    const tileEl = e.target.closest('.tile');
+    if (!tileEl) return;
+
+    if (!quickPopover.classList.contains('hidden')) {
+      closeQuickPopover();
+    }
+
+    const idx = parseInt(tileEl.dataset.idx, 10);
+    if (!Number.isFinite(idx)) return;
+
+    pressedIdx = idx;
+    pressStartX = e.clientX;
+    pressStartY = e.clientY;
+    longPressConsumed = false;
+
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      if (pressedIdx !== idx) return;
+      if (activeMode === 'classic') {
+        if (classicState && !classicState.cells[idx].revealed) {
+          longPressConsumed = true;
+          toggleClassicFlag(classicState, idx);
+          if (navigator.vibrate) navigator.vibrate(12);
+        }
+      } else {
+        if (dungeonState && !dungeonState.cells[idx].revealed && !dungeonState.cells[idx].scouted) {
+          longPressConsumed = true;
+          openQuickPopoverForTile(tileEl, idx);
+        }
+      }
+    }, 310);
+  });
+
+  boardGrid.addEventListener('pointermove', (e) => {
+    if (pressedIdx < 0) return;
+    if (Math.hypot(e.clientX - pressStartX, e.clientY - pressStartY) > 12) {
+      if (pressTimer) clearTimeout(pressTimer);
+      pressedIdx = -1;
+    }
+  });
+
+  function cancelPress() {
+    if (pressTimer) clearTimeout(pressTimer);
+    pressedIdx = -1;
+  }
+
+  boardGrid.addEventListener('pointercancel', cancelPress);
+
+  boardGrid.addEventListener('pointerup', (e) => {
+    if (e.button && e.button !== 0) return;
+    if (pressTimer) clearTimeout(pressTimer);
+
+    const idx = pressedIdx;
+    pressedIdx = -1;
+
+    if (longPressConsumed || idx < 0) {
+      longPressConsumed = false;
+      return;
+    }
+
+    const tileEl = e.target.closest('.tile');
+    if (!tileEl || parseInt(tileEl.dataset.idx, 10) !== idx) return;
+
+    if (activeMode === 'dungeon') {
+      const cell = dungeonState.cells[idx];
+      if (dungeonTool === 'mark' && !cell.revealed && !cell.scouted) {
+        toggleDungeonMark(dungeonState, idx, activeStamp);
+      } else {
+        attackOrRevealDungeonCell(dungeonState, idx);
+      }
+    } else {
+      if (classicState.status !== 'playing') return;
+      const cell = classicState.cells[idx];
+      if (cell.revealed) {
+        chordClassicCell(classicState, idx);
+        return;
+      }
+      if (classicTool === 'flag') {
+        toggleClassicFlag(classicState, idx);
+      } else {
+        if (cell.flagged) {
+          sfx.warn();
+          showToast('该格已插旗保护，长按或切到插旗模式可拔旗', 'warn');
+          return;
+        }
+        if (!classicState.generated) {
+          populateClassicBoard(classicState, idx);
+        }
+        const opened = floodRevealClassic(classicState, idx);
+        if (opened > 0 && classicState.status === 'playing') {
+          opened > 1 ? sfx.flood() : sfx.tap();
+          renderAll();
+          saveAll();
+        }
+      }
+    }
+  });
+
+  quickPopover.addEventListener('click', (e) => {
+    const btn = e.target.closest('.qp-btn');
+    if (!btn || popoverTargetIdx < 0) return;
+    const val = btn.dataset.qmark;
+    toggleDungeonMark(dungeonState, popoverTargetIdx, val);
+    closeQuickPopover();
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!quickPopover.classList.contains('hidden')) {
+      if (!e.target.closest('#quickPopover')) {
+        closeQuickPopover();
+      }
+    }
+  });
+
+  // =========================================================================
+  // UI CONTROL BINDINGS
+  // =========================================================================
+  document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      if (!e.target.checked) return;
+      activeMode = e.target.value === 'classic' ? 'classic' : 'dungeon';
+      closeQuickPopover();
+      sfx.tap();
+      renderAll();
+      saveAll();
+    });
+  });
+
+  document.querySelectorAll('input[name="classicDiff"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      if (!e.target.checked) return;
+      const nextDiff = e.target.value;
+      classicDiff = nextDiff;
+      classicState = createFreshClassicBoard(nextDiff);
+      sfx.tap();
+      renderAll();
+      saveAll();
+    });
+  });
+
+  document.querySelectorAll('input[name="dungeonTool"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      if (!e.target.checked) return;
+      dungeonTool = e.target.value === 'mark' ? 'mark' : 'explore';
+      sfx.tap();
+      renderTopAndBottomBars();
+    });
+  });
+
+  document.querySelectorAll('input[name="stampVal"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      if (!e.target.checked) return;
+      activeStamp = e.target.value;
+      dungeonTool = 'mark';
+      document.querySelector('input[name="dungeonTool"][value="mark"]').checked = true;
+      sfx.mark();
+      renderTopAndBottomBars();
+    });
+  });
+
+  // Allow clicking the already-selected stamp pill to switch directly into mark mode
+  stampStrip.addEventListener('click', (e) => {
+    const opt = e.target.closest('.stamp-opt');
+    if (!opt) return;
+    activeStamp = opt.dataset.stamp;
+    if (dungeonTool !== 'mark') {
+      dungeonTool = 'mark';
+      document.querySelector('input[name="dungeonTool"][value="mark"]').checked = true;
+      sfx.mark();
+      renderTopAndBottomBars();
+    }
+  });
+
+  document.querySelectorAll('input[name="classicTool"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      if (!e.target.checked) return;
+      classicTool = e.target.value === 'flag' ? 'flag' : 'dig';
+      sfx.tap();
+      renderTopAndBottomBars();
+    });
+  });
+
+  btnLevelUp.addEventListener('click', () => {
+    triggerHeroLevelUp();
+  });
+
+  btnSound.addEventListener('click', () => {
+    store.soundOn = !store.soundOn;
+    if (store.soundOn) sfx.tap();
+    renderTopAndBottomBars();
+    saveAll();
+  });
+
+  function startNewActiveGame() {
+    closeQuickPopover();
+    relicOverlay.classList.add('hidden');
+    resultOverlay.classList.add('hidden');
+    if (activeMode === 'dungeon') {
+      dungeonState = createFreshDungeonRun();
+      dungeonTool = 'explore';
+      document.querySelector('input[name="dungeonTool"][value="explore"]').checked = true;
+      showToast('新远征开启！首击必出安全空地');
+    } else {
+      classicState = createFreshClassicBoard(classicDiff);
+      classicTool = 'dig';
+      document.querySelector('input[name="classicTool"][value="dig"]').checked = true;
+      showToast('新雷区就绪！首击必出无猜安全区');
+    }
+    sfx.tap();
+    renderAll();
+    saveAll();
+  }
+
+  btnNewGame.addEventListener('click', startNewActiveGame);
+  document.getElementById('btnPlayAgain').addEventListener('click', startNewActiveGame);
+
+  btnRules.addEventListener('click', () => {
+    sfx.tap();
+    openRulesModal();
+  });
+
+  btnRelicInfo.addEventListener('click', () => {
+    sfx.tap();
+    openRulesModal();
+  });
+
+  document.getElementById('btnCloseRules').addEventListener('click', () => {
+    rulesOverlay.classList.add('hidden');
+    sfx.tap();
+    syncClassicTimer();
+  });
+
+  window.addEventListener('resize', () => {
+    closeQuickPopover();
+    updateBoardGeometry();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    syncClassicTimer();
+    if (document.hidden) {
+      saveAll();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    saveAll();
+  });
+
+  // =========================================================================
+  // BOOTSTRAP & RESTORE SAVED STATE
+  // =========================================================================
+  function isValidDungeonSave(d) {
+    return Boolean(
+      d &&
+      d.cols === 8 &&
+      d.rows === 10 &&
+      Array.isArray(d.cells) &&
+      d.cells.length === 80 &&
+      d.hero &&
+      typeof d.hero.hp === 'number'
+    );
+  }
+
+  function isValidClassicSave(c) {
+    if (!c || !CLASSIC_CONFIGS[c.diff]) return false;
+    const cfg = CLASSIC_CONFIGS[c.diff];
+    return Array.isArray(c.cells) && c.cells.length === cfg.rows * cfg.cols;
+  }
+
+  function init() {
+    const sb = store.savedBoard;
+    if (sb) {
+      if (sb.activeMode === 'classic' || sb.activeMode === 'dungeon') {
+        activeMode = sb.activeMode;
+      }
+      if (sb.classicDiff && CLASSIC_CONFIGS[sb.classicDiff]) {
+        classicDiff = sb.classicDiff;
+      }
+      if (isValidDungeonSave(sb.dungeon) && sb.dungeon.status !== 'lost') {
+        dungeonState = sb.dungeon;
+      }
+      if (isValidClassicSave(sb.classic) && sb.classic.status === 'playing') {
+        classicState = sb.classic;
+      }
+    }
+
+    if (!dungeonState) dungeonState = createFreshDungeonRun();
+    if (!classicState) classicState = createFreshClassicBoard(classicDiff);
+
+    document.querySelector('input[name="gameMode"][value="' + activeMode + '"]').checked = true;
+    document.querySelector('input[name="classicDiff"][value="' + classicState.diff + '"]').checked = true;
+
+    renderAll();
+
+    if (activeMode === 'dungeon' && dungeonState.status === 'choosing_relic' && Array.isArray(dungeonState.pendingChoices)) {
+      openRelicModal(dungeonState.floor * 100);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

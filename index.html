@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="掌上俱乐部">
   <meta name="theme-color" content="#0f1a16">
-  <title>掌上俱乐部</title>
+  <title>掌上俱乐部 · 九合一离线游戏盒</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/icon-180.png">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
@@ -18,7 +18,7 @@
       --bg-surface: #121f1a;
       --bg-elevated: #192b24;
       --line-subtle: rgba(243, 239, 230, 0.10);
-      --line-strong: rgba(214, 172, 96, 0.34);
+      --line-strong: rgba(214, 172, 96, 0.38);
       --text-primary: #f3efe6;
       --text-muted: #9db3aa;
       --accent-brass: #d6ac60;
@@ -26,7 +26,7 @@
       --accent-emerald: #2ea97d;
 
       /* Strict 3-size body scale */
-      --text-heading: 1.375rem;
+      --text-heading: 1.3125rem;
       --text-body: 0.9375rem;
       --text-sm: 0.8125rem;
 
@@ -154,13 +154,21 @@
 
     .workspace {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 28px calc(20px + env(safe-area-inset-right)) 36px calc(20px + env(safe-area-inset-left));
+      padding: 26px calc(20px + env(safe-area-inset-right)) 36px calc(20px + env(safe-area-inset-left));
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
     }
 
     .intro-head {
@@ -170,7 +178,7 @@
     }
 
     .intro-head h1 {
-      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
       font-weight: 750;
       letter-spacing: -0.03em;
       line-height: 1.15;
@@ -184,15 +192,71 @@
       line-height: 1.55;
     }
 
+    /* Connected Segmented Filter Control */
+    .filter-segmented {
+      display: inline-flex;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 2px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .filter-segmented::-webkit-scrollbar {
+      display: none;
+    }
+
+    .seg-item {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .seg-item input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .seg-item label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .seg-item input:checked + label {
+      background-color: var(--bg-elevated);
+      color: var(--accent-brass-hover);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Responsive 3x3 on iPad Pro/Desktop, 2-col on iPad Portrait, 1-col on iPhone */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 1020px) {
+      .games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .game-panel {
       background-color: var(--bg-surface);
       border: 1px solid var(--line-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 28px rgba(0, 0, 0, 0.34);
       border-radius: 18px;
       overflow: hidden;
       display: flex;
@@ -203,6 +267,10 @@
     .game-panel:hover {
       border-color: var(--line-strong);
       transform: translateY(-2px);
+    }
+
+    .game-panel.filtered-out {
+      display: none;
     }
 
     .art-stage {
@@ -222,10 +290,10 @@
     }
 
     .panel-body {
-      padding: 20px 22px 22px;
+      padding: 18px 20px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       flex: 1;
     }
 
@@ -239,7 +307,7 @@
     .panel-desc {
       font-size: var(--text-body);
       color: var(--text-muted);
-      line-height: 1.55;
+      line-height: 1.52;
       max-width: 58ch;
     }
 
@@ -247,7 +315,7 @@
       font-size: var(--text-sm);
       color: var(--accent-brass);
       font-weight: 600;
-      padding-top: 4px;
+      padding-top: 8px;
       border-top: 1px solid var(--line-subtle);
       margin-top: auto;
     }
@@ -261,18 +329,19 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      padding: 12px 18px;
+      padding: 11px 18px;
       border-radius: 11px;
-      background-color: var(--accent-brass);
+      background: linear-gradient(180deg, #e2bb70 0%, #c99c4e 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
       color: #17120a;
       font-size: var(--text-body);
       font-weight: 700;
       text-decoration: none;
-      transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+      transition: filter 160ms var(--ease-out), transform 140ms var(--ease-out);
     }
 
     .primary-cta:hover {
-      background-color: var(--accent-brass-hover);
+      filter: brightness(1.06);
     }
 
     .primary-cta:active {
@@ -364,7 +433,7 @@
 
     .code-area {
       width: 100%;
-      min-height: 88px;
+      min-height: 92px;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--line-subtle);
@@ -409,7 +478,7 @@
       min-height: 1.2em;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 660px) {
       .topbar {
         padding-left: calc(14px + env(safe-area-inset-left));
         padding-right: calc(14px + env(safe-area-inset-right));
@@ -419,8 +488,8 @@
         display: none;
       }
       .workspace {
-        padding: 20px calc(14px + env(safe-area-inset-right)) 28px calc(14px + env(safe-area-inset-left));
-        gap: 18px;
+        padding: 18px calc(14px + env(safe-area-inset-right)) 28px calc(14px + env(safe-area-inset-left));
+        gap: 16px;
       }
       .games-grid {
         grid-template-columns: 1fr;
@@ -450,18 +519,40 @@
     </header>
 
     <div class="install-tip" id="installBanner">
-      <span>首次在 Safari 打开后，点击地址栏「分享」并选择「添加到主屏幕」，即可生成全屏图标并在断网时随时游玩。</span>
+      <span>首次在 Safari 打开后，点击地址栏「分享」并选择「添加到主屏幕」，即可将全部 9 款游戏缓存在本机，飞行模式下随时秒开。</span>
       <button type="button" class="text-link" id="dismissTipBtn">收起</button>
     </div>
 
     <main class="workspace">
-      <section class="intro-head">
-        <h1>随时开局的私人球房与牌桌</h1>
-        <p>两款游戏均已针对 iPad 与 iPhone 触屏深度调校，首次打开自动缓存至本机，飞行模式下亦可秒开。</p>
-      </section>
+      <div class="header-bar">
+        <section class="intro-head">
+          <h1>私人球房、牌桌与独立街机典藏</h1>
+          <p>九款精品单机均已针对 iPad 与 iPhone 触屏深度调校，单页按需运行不占内存，首次打开即全套离线缓存。</p>
+        </section>
+
+        <nav class="filter-segmented" aria-label="游戏分类筛选">
+          <div class="seg-item">
+            <input type="radio" name="boxCat" id="cat-all" value="all" checked>
+            <label for="cat-all">全部 (9)</label>
+          </div>
+          <div class="seg-item">
+            <input type="radio" name="boxCat" id="cat-club" value="club">
+            <label for="cat-club">球房牌桌 (2)</label>
+          </div>
+          <div class="seg-item">
+            <input type="radio" name="boxCat" id="cat-physics" value="physics">
+            <label for="cat-physics">物理爽游 (3)</label>
+          </div>
+          <div class="seg-item">
+            <input type="radio" name="boxCat" id="cat-strategy" value="strategy">
+            <label for="cat-strategy">肉鸽策略 (4)</label>
+          </div>
+        </nav>
+      </div>
 
       <section class="games-grid" aria-label="游戏列表">
-        <article class="game-panel">
+        <!-- 1. Billiards -->
+        <article class="game-panel" data-cat="club">
           <a class="art-stage" href="./games/billiards/index.html" aria-label="进入大师台球物理仿真">
             <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="九尺台球桌面与八号球示意图">
               <defs>
@@ -500,24 +591,19 @@
               <circle cx="320" cy="321" r="16" fill="#07120e"/>
               <circle cx="594" cy="314" r="18" fill="#07120e"/>
               <line x1="180" y1="44" x2="180" y2="316" stroke="#f3efe6" stroke-opacity="0.18" stroke-width="1.5"/>
-              <!-- Aiming guideline -->
               <line x1="215" y1="216" x2="392" y2="152" stroke="#f3efe6" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 6"/>
               <line x1="392" y1="152" x2="574" y2="62" stroke="#7ee0bc" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="5 5"/>
               <circle cx="392" cy="152" r="20" fill="none" stroke="#f3efe6" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <!-- Cue stick -->
               <line x1="48" y1="276" x2="184" y2="227" stroke="#d8b277" stroke-width="7" stroke-linecap="round"/>
               <line x1="48" y1="276" x2="104" y2="256" stroke="#2c170f" stroke-width="8" stroke-linecap="round"/>
               <line x1="181" y1="228" x2="186" y2="226" stroke="#4da3ff" stroke-width="7" stroke-linecap="round"/>
-              <!-- Cue ball -->
               <circle cx="215" cy="216" r="21" fill="rgba(0,0,0,0.34)" transform="translate(4,6)"/>
               <circle cx="215" cy="216" r="21" fill="url(#cueBallGrad)"/>
               <circle cx="221" cy="211" r="3" fill="#c92a2a"/>
-              <!-- 8 Ball -->
               <circle cx="412" cy="143" r="22" fill="rgba(0,0,0,0.38)" transform="translate(4,6)"/>
               <circle cx="412" cy="143" r="22" fill="url(#eightBallGrad)"/>
               <circle cx="408" cy="139" r="9.5" fill="#f7f3ea"/>
               <text x="408" y="143" text-anchor="middle" font-size="12" font-weight="800" fill="#121417" font-family="-apple-system, sans-serif">8</text>
-              <!-- 9 Ball -->
               <circle cx="476" cy="196" r="21" fill="rgba(0,0,0,0.35)" transform="translate(4,6)"/>
               <circle cx="476" cy="196" r="21" fill="#f7f4ec"/>
               <path d="M456 188 H496 A21 21 0 0 1 496 204 H456 A21 21 0 0 1 456 188 Z" fill="url(#nineBallGrad)"/>
@@ -527,15 +613,16 @@
           </a>
           <div class="panel-body">
             <h2>大师台球物理仿真</h2>
-            <p class="panel-desc">九尺标准赛台三维摩擦与加塞物理模拟，支持八球、九球、自由练习与双人同屏。手指滑台面即可瞄准，配合精细微调与拉杆槽精准击球。</p>
+            <p class="panel-desc">九尺标准赛台三维摩擦与加塞模拟，支持八球、九球、自由练习与双人同屏，滑台面瞄准配合拉杆槽精准击球。</p>
             <div class="progress-line" id="billiardsProgress">本机记录：八球与九球赛台就绪</div>
             <div class="panel-action">
-              <a class="primary-cta" href="./games/billiards/index.html">进入球房</a>
+              <a class="primary-cta" id="cta-billiards" href="./games/billiards/index.html">进入球房</a>
             </div>
           </div>
         </article>
 
-        <article class="game-panel">
+        <!-- 2. Guandan -->
+        <article class="game-panel" data-cat="club">
           <a class="art-stage" href="./games/guandan/index.html" aria-label="进入掼蛋大师牌桌">
             <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="掼蛋红桃逢人配与同花顺扑克牌桌示意图">
               <defs>
@@ -548,7 +635,6 @@
               <rect width="640" height="360" fill="url(#feltCard)"/>
               <rect x="24" y="24" width="592" height="312" rx="22" fill="none" stroke="#d6ac60" stroke-opacity="0.32" stroke-width="1.5"/>
               <ellipse cx="320" cy="185" rx="215" ry="105" fill="none" stroke="#d6ac60" stroke-opacity="0.16" stroke-width="1.5"/>
-              <!-- Left fanned card (Spade A) -->
               <g transform="translate(248, 184) rotate(-14)">
                 <rect x="-56" y="-82" width="112" height="164" rx="12" fill="rgba(0,0,0,0.35)" transform="translate(4,8)"/>
                 <rect x="-56" y="-82" width="112" height="164" rx="12" fill="#fbf8f1" stroke="#d5ccb8" stroke-width="1.5"/>
@@ -556,7 +642,6 @@
                 <text x="-38" y="-28" font-size="20" fill="#181c20" font-family="-apple-system, sans-serif">♠</text>
                 <text x="12" y="54" font-size="44" fill="#181c20" fill-opacity="0.82" font-family="-apple-system, sans-serif">♠</text>
               </g>
-              <!-- Center Wildcard (Heart 2 逢人配) -->
               <g transform="translate(322, 174) rotate(-1)">
                 <rect x="-58" y="-84" width="116" height="168" rx="12" fill="rgba(0,0,0,0.42)" transform="translate(4,9)"/>
                 <rect x="-58" y="-84" width="116" height="168" rx="12" fill="#fff7df" stroke="#d6ac60" stroke-width="2.5"/>
@@ -566,7 +651,6 @@
                 <text x="30" y="-58" text-anchor="middle" font-size="12" font-weight="800" fill="#ffeaa8" font-family="-apple-system, sans-serif">配</text>
                 <text x="10" y="56" font-size="48" fill="#c92634" fill-opacity="0.88" font-family="-apple-system, sans-serif">♥</text>
               </g>
-              <!-- Right fanned card (Red Joker) -->
               <g transform="translate(398, 188) rotate(13)">
                 <rect x="-56" y="-82" width="112" height="164" rx="12" fill="rgba(0,0,0,0.38)" transform="translate(4,8)"/>
                 <rect x="-56" y="-82" width="112" height="164" rx="12" fill="#fbf8f1" stroke="#d5ccb8" stroke-width="1.5"/>
@@ -578,10 +662,320 @@
           </a>
           <div class="panel-body">
             <h2>掼蛋大师</h2>
-            <p class="panel-desc">国家标准规则与高智商协同 AI，完整支持红桃级牌逢人配、同花顺、接风、进还贡与双大王抗贡。同点数竖排成列，点列标即可一键提牌。</p>
+            <p class="panel-desc">国家标准规则与高智商协同 AI，完整支持红桃级牌逢人配、同花顺、接风与进还贡，同点数竖列一键提牌。</p>
             <div class="progress-line" id="guandanProgress">本机进度：我方打 2 · 对方打 2（自动续局）</div>
             <div class="panel-action">
-              <a class="primary-cta" href="./games/guandan/index.html">进入牌桌</a>
+              <a class="primary-cta" id="cta-guandan" href="./games/guandan/index.html">进入牌桌</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Prism Breaker -->
+        <article class="game-panel" data-cat="physics">
+          <a class="art-stage" href="./games/prism-breaker/index.html" aria-label="进入棱镜裂变">
+            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="棱镜裂变3D水晶砖与百球彗星拖尾示意图">
+              <defs>
+                <linearGradient id="bgPrism" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#071e30"/>
+                  <stop offset="55%" stop-color="#0d1526"/>
+                  <stop offset="100%" stop-color="#28190b"/>
+                </linearGradient>
+                <linearGradient id="padPrism" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f59e0b"/>
+                  <stop offset="50%" stop-color="#fde68a"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#bgPrism)"/>
+              <g stroke="#22d3ee" stroke-opacity="0.18" stroke-width="1.2">
+                <line x1="320" y1="160" x2="40" y2="360"/><line x1="320" y1="160" x2="180" y2="360"/>
+                <line x1="320" y1="160" x2="320" y2="360"/><line x1="320" y1="160" x2="460" y2="360"/>
+                <line x1="320" y1="160" x2="600" y2="360"/><line x1="0" y1="240" x2="640" y2="240"/>
+                <line x1="0" y1="295" x2="640" y2="295"/>
+              </g>
+              <!-- 3D Faceted Crystal Bricks -->
+              <rect x="92" y="48" width="96" height="38" rx="7" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+              <rect x="96" y="51" width="88" height="7" rx="3" fill="#ffffff" fill-opacity="0.32"/>
+              <rect x="204" y="48" width="96" height="38" rx="7" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
+              <rect x="208" y="51" width="88" height="7" rx="3" fill="#ffffff" fill-opacity="0.32"/>
+              <rect x="316" y="48" width="96" height="38" rx="7" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+              <rect x="320" y="51" width="88" height="7" rx="3" fill="#ffffff" fill-opacity="0.32"/>
+              <rect x="428" y="48" width="96" height="38" rx="7" fill="#059669" stroke="#6ee7b7" stroke-width="1.5"/>
+              <rect x="150" y="100" width="96" height="38" rx="7" fill="#0891b2" stroke="#67e8f9" stroke-width="1.5"/>
+              <polygon points="320,96 364,119 320,142 276,119" fill="#22d3ee" stroke="#ffffff" stroke-width="2"/>
+              <rect x="382" y="100" width="96" height="38" rx="7" fill="#ea580c" stroke="#fdba74" stroke-width="1.5"/>
+              <!-- Comet multi-balls -->
+              <path d="M320 148 L228 242 M320 148 L326 236 M320 148 L424 228" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+              <circle cx="228" cy="242" r="19" fill="#22d3ee" fill-opacity="0.24"/>
+              <circle cx="228" cy="242" r="9" fill="#ffffff"/>
+              <circle cx="326" cy="236" r="22" fill="#fbbf24" fill-opacity="0.26"/>
+              <circle cx="326" cy="236" r="10" fill="#ffffff"/>
+              <circle cx="424" cy="228" r="18" fill="#f43f5e" fill-opacity="0.25"/>
+              <circle cx="424" cy="228" r="8.5" fill="#ffffff"/>
+              <!-- Thruster Paddle -->
+              <rect x="218" y="302" width="204" height="22" rx="11" fill="url(#padPrism)" stroke="#ffffff" stroke-width="1.5"/>
+              <rect x="288" y="308" width="64" height="10" rx="5" fill="#090c10"/>
+            </svg>
+          </a>
+          <div class="panel-body">
+            <h2>棱镜裂变</h2>
+            <p class="panel-desc">3D 切面水晶打砖块与肉鸽词条构筑，底部专属防遮挡滑轨，击碎裂变砖与胶囊触发百球超频清屏。</p>
+            <div class="progress-line" id="prismProgress">本机记录：单指滑动瞄准即刻开局</div>
+            <div class="panel-action">
+              <a class="primary-cta" id="cta-prism" href="./games/prism-breaker/index.html">进入街机</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Royal Chips -->
+        <article class="game-panel" data-cat="strategy">
+          <a class="art-stage" href="./games/royal-chips/index.html" aria-label="进入王牌算筹">
+            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="王牌算筹绿绒桌面全息扑克与倍率灯箱示意图">
+              <defs>
+                <radialGradient id="baizeChips" cx="50%" cy="45%" r="65%">
+                  <stop offset="0%" stop-color="#154d3a"/>
+                  <stop offset="65%" stop-color="#0a271d"/>
+                  <stop offset="100%" stop-color="#05130e"/>
+                </radialGradient>
+                <linearGradient id="holoCard" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fffdf8"/>
+                  <stop offset="48%" stop-color="#e0f2fe"/>
+                  <stop offset="100%" stop-color="#fce7f3"/>
+                </linearGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#baizeChips)"/>
+              <rect x="24" y="22" width="592" height="316" rx="20" fill="none" stroke="#eab308" stroke-opacity="0.38" stroke-width="2"/>
+              <!-- Neon Chips x Mult Marquee -->
+              <rect x="174" y="42" width="124" height="48" rx="10" fill="#0c2438" stroke="#38bdf8" stroke-width="2"/>
+              <text x="236" y="73" text-anchor="middle" font-size="24" font-weight="900" fill="#7dd3fc" font-family="-apple-system, sans-serif">1,280</text>
+              <text x="320" y="73" text-anchor="middle" font-size="24" font-weight="900" fill="#fbbf24" font-family="-apple-system, sans-serif">×</text>
+              <rect x="342" y="42" width="124" height="48" rx="10" fill="#3b0d18" stroke="#f43f5e" stroke-width="2"/>
+              <text x="404" y="73" text-anchor="middle" font-size="24" font-weight="900" fill="#fda4af" font-family="-apple-system, sans-serif">64 倍</text>
+              <!-- Fanned Ivory & Holo Foil Poker Cards -->
+              <g transform="translate(245, 218) rotate(-11)">
+                <rect x="-48" y="-70" width="96" height="140" rx="10" fill="#fffdf7" stroke="#eab308" stroke-width="2"/>
+                <text x="-32" y="-42" font-size="22" font-weight="800" fill="#111827" font-family="-apple-system, sans-serif">A♠</text>
+                <text x="6" y="44" font-size="42" fill="#111827" font-family="-apple-system, sans-serif">♠</text>
+              </g>
+              <g transform="translate(324, 208) rotate(2)">
+                <rect x="-50" y="-72" width="100" height="144" rx="10" fill="url(#holoCard)" stroke="#38bdf8" stroke-width="2.5"/>
+                <text x="-33" y="-44" font-size="22" font-weight="800" fill="#dc2626" font-family="-apple-system, sans-serif">K♥</text>
+                <text x="6" y="46" font-size="44" fill="#dc2626" font-family="-apple-system, sans-serif">♥</text>
+              </g>
+              <g transform="translate(404, 220) rotate(13)">
+                <rect x="-48" y="-70" width="96" height="140" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.2"/>
+                <text x="-32" y="-42" font-size="22" font-weight="800" fill="#dc2626" font-family="-apple-system, sans-serif">Q♦</text>
+                <text x="6" y="44" font-size="42" fill="#dc2626" font-family="-apple-system, sans-serif">♦</text>
+              </g>
+              <circle cx="152" cy="256" r="30" fill="#d97706" stroke="#fef08a" stroke-width="4" stroke-dasharray="8 5"/>
+              <text x="152" y="262" text-anchor="middle" font-size="16" font-weight="900" fill="#fffbeb" font-family="-apple-system, sans-serif">×3</text>
+            </svg>
+          </a>
+          <div class="panel-body">
+            <h2>王牌算筹</h2>
+            <p class="panel-desc">午夜绿绒金边牌桌与全息镀金象牙扑克，自由调序 21 种规则筹码芯片，看筹码与倍率指数级暴涨。</p>
+            <div class="progress-line" id="chipsProgress">本机记录：纯点按回合构筑 · 零空转超省电</div>
+            <div class="panel-action">
+              <a class="primary-cta" id="cta-chips" href="./games/royal-chips/index.html">开启牌局</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Peglin Alchemy -->
+        <article class="game-panel" data-cat="physics strategy">
+          <a class="art-stage" href="./games/peglin-alchemy/index.html" aria-label="进入弹珠炼金术">
+            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="弹珠炼金术秘境地窟钉板与魔法药水珠示意图">
+              <defs>
+                <radialGradient id="bgPeglin" cx="50%" cy="38%" r="70%">
+                  <stop offset="0%" stop-color="#331c54"/>
+                  <stop offset="60%" stop-color="#171026"/>
+                  <stop offset="100%" stop-color="#0b0813"/>
+                </radialGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#bgPeglin)"/>
+              <rect x="24" y="22" width="592" height="316" rx="20" fill="none" stroke="#f5b841" stroke-opacity="0.32" stroke-width="1.5"/>
+              <!-- Trajectory arc -->
+              <path d="M150 96 Q290 65 270 176 Q345 130 412 222" fill="none" stroke="#e9d5ff" stroke-width="3" stroke-dasharray="6 6"/>
+              <!-- Glowing Alchemy Orb -->
+              <circle cx="270" cy="176" r="28" fill="#c084fc" fill-opacity="0.28"/>
+              <circle cx="270" cy="176" r="15" fill="#9333ea" stroke="#f3e8ff" stroke-width="2.5"/>
+              <circle cx="265" cy="171" r="4.5" fill="#ffffff"/>
+              <!-- 3D Shaded Gem & Bomb Pegs -->
+              <circle cx="195" cy="152" r="12" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/>
+              <circle cx="352" cy="142" r="14" fill="#d97706" stroke="#fef08a" stroke-width="2.5"/>
+              <text x="352" y="147" text-anchor="middle" font-size="13" font-weight="900" fill="#fffbeb" font-family="-apple-system, sans-serif">暴</text>
+              <circle cx="412" cy="222" r="16" fill="#be123c" stroke="#fda4af" stroke-width="2.2"/>
+              <path d="M423 210 L435 198" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="438" cy="195" r="5" fill="#fef08a"/>
+              <circle cx="236" cy="252" r="13" fill="#059669" stroke="#6ee7b7" stroke-width="2"/>
+              <circle cx="332" cy="272" r="12" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/>
+              <circle cx="476" cy="154" r="12" fill="#059669" stroke="#6ee7b7" stroke-width="2"/>
+              <!-- Alchemist Hat & Slime Monster -->
+              <polygon points="102,64 126,104 78,104" fill="#6d28d9" stroke="#f5b841" stroke-width="2"/>
+              <path d="M506 104 C506 78 552 78 552 104 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+              <circle cx="521" cy="93" r="3" fill="#062419"/><circle cx="537" cy="93" r="3" fill="#062419"/>
+            </svg>
+          </a>
+          <div class="panel-body">
+            <h2>弹珠炼金术</h2>
+            <p class="panel-desc">火把炼金地窟物理弹珠台，投射魔法药水珠碰撞 3D 宝石暴击钉与冒火星炸弹钉，充能轰退魔物队列。</p>
+            <div class="progress-line" id="peglinProgress">本机记录：回合制物理碰撞 · 零漏球压力</div>
+            <div class="panel-action">
+              <a class="primary-cta" id="cta-peglin" href="./games/peglin-alchemy/index.html">进入地窟</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Neon Survivor -->
+        <article class="game-panel" data-cat="strategy">
+          <a class="art-stage" href="./games/neon-survivor/index.html" aria-label="进入霓虹深渊幸存者">
+            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="霓虹深渊幸存者机甲与超武激光扇面示意图">
+              <defs>
+                <radialGradient id="bgSurv" cx="50%" cy="50%" r="70%">
+                  <stop offset="0%" stop-color="#15243b"/>
+                  <stop offset="60%" stop-color="#0b111e"/>
+                  <stop offset="100%" stop-color="#060810"/>
+                </radialGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#bgSurv)"/>
+              <!-- Plasma Perimeter & Orbital Rings -->
+              <rect x="28" y="26" width="584" height="308" rx="18" fill="none" stroke="#f43f5e" stroke-opacity="0.35" stroke-width="2"/>
+              <circle cx="320" cy="188" r="108" fill="none" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="12 8"/>
+              <circle cx="320" cy="188" r="68" fill="none" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="2"/>
+              <!-- Super-Weapon Aurora Fan Beams -->
+              <path d="M320 180 L185 42 M320 180 L252 34 M320 180 L320 28 M320 180 L388 34 M320 180 L455 42" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
+              <!-- Articulated Cyber Mech -->
+              <polygon points="320,148 348,210 320,196 292,210" fill="#ffb020" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="252" cy="188" r="9" fill="#22d3ee"/><circle cx="388" cy="188" r="9" fill="#22d3ee"/>
+              <!-- Swarm Drones & Emerald XP Crystals -->
+              <rect x="132" y="112" width="24" height="24" rx="5" transform="rotate(22 144 124)" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+              <rect x="480" y="122" width="26" height="26" rx="5" transform="rotate(-18 493 135)" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+              <rect x="458" y="248" width="24" height="24" rx="5" transform="rotate(15 470 260)" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+              <polygon points="184,252 192,262 184,272 176,262" fill="#10b981"/>
+              <polygon points="214,278 221,286 214,294 207,286" fill="#10b981"/>
+            </svg>
+          </a>
+          <div class="panel-body">
+            <h2>霓虹深渊幸存者</h2>
+            <p class="panel-desc">视差六边形机甲竞技场，任意位置隐形摇杆单手走位吸晶核，搭配全息词条将常规武装进化为三大终极超武。</p>
+            <div class="progress-line" id="survivorProgress">本机记录：自动索敌割草 · 局外晶核强化</div>
+            <div class="panel-action">
+              <a class="primary-cta" id="cta-survivor" href="./games/neon-survivor/index.html">启动突袭</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Gravity Merge -->
+        <article class="game-panel" data-cat="physics">
+          <a class="art-stage" href="./games/gravity-merge/index.html" aria-label="进入引力星系合成">
+            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="引力星系合成深空星云玻璃观测舱与土星地球示意图">
+              <defs>
+                <radialGradient id="bgMerge" cx="52%" cy="40%" r="72%">
+                  <stop offset="0%" stop-color="#281a52"/>
+                  <stop offset="55%" stop-color="#111530"/>
+                  <stop offset="100%" stop-color="#070a17"/>
+                </radialGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#bgMerge)"/>
+              <!-- Glass Magnetic Containment Walls -->
+              <rect x="136" y="28" width="368" height="304" rx="24" fill="rgba(15,23,42,0.35)" stroke="#7dd3fc" stroke-opacity="0.38" stroke-width="2"/>
+              <line x1="152" y1="52" x2="152" y2="304" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3" stroke-linecap="round"/>
+              <!-- Planets: Ringed Saturn, Lush Earth, Mars, Moon -->
+              <circle cx="282" cy="226" r="54" fill="#d97706" stroke="#fde68a" stroke-width="2"/>
+              <ellipse cx="282" cy="226" rx="86" ry="22" transform="rotate(-17 282 226)" fill="none" stroke="#fbbf24" stroke-width="7"/>
+              <circle cx="396" cy="244" r="40" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/>
+              <path d="M372 232 Q396 222 418 242" fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round"/>
+              <circle cx="358" cy="154" r="24" fill="#ef4444" stroke="#fca5a5" stroke-width="1.8"/>
+              <circle cx="212" cy="152" r="17" fill="#e2e8f0"/>
+              <circle cx="320" cy="68" r="14" fill="#38bdf8"/>
+              <line x1="320" y1="84" x2="320" y2="146" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 5"/>
+            </svg>
+          </a>
+          <div class="panel-body">
+            <h2>引力星系合成</h2>
+            <p class="panel-desc">深空星云玻璃磁约束舱内投放 11 阶立体天体弹性融合，配备引力震荡、碎星射线与跃迁升阶三大主动破局开关。</p>
+            <div class="progress-line" id="mergeProgress">本机记录：无时间限制 · 星盘实时落盘保存</div>
+            <div class="panel-action">
+              <a class="primary-cta" id="cta-merge" href="./games/gravity-merge/index.html">开启观测舱</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. Vector Maze TD -->
+        <article class="game-panel" data-cat="strategy">
+          <a class="art-stage" href="./games/vector-maze-td/index.html" aria-label="进入迷宫矢量防线">
+            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="迷宫矢量防线全息战术沙盘与旋转轨道炮塔示意图">
+              <defs>
+                <radialGradient id="bgTd" cx="50%" cy="48%" r="70%">
+                  <stop offset="0%" stop-color="#0e2c2b"/>
+                  <stop offset="65%" stop-color="#091820"/>
+                  <stop offset="100%" stop-color="#050d12"/>
+                </radialGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#bgTd)"/>
+              <g stroke="#2dd4bf" stroke-opacity="0.14" stroke-width="1">
+                <line x1="120" y1="30" x2="120" y2="330"/><line x1="200" y1="30" x2="200" y2="330"/>
+                <line x1="280" y1="30" x2="280" y2="330"/><line x1="360" y1="30" x2="360" y2="330"/>
+                <line x1="440" y1="30" x2="440" y2="330"/><line x1="520" y1="30" x2="520" y2="330"/>
+                <line x1="80" y1="90" x2="560" y2="90"/><line x1="80" y1="170" x2="560" y2="170"/><line x1="80" y1="250" x2="560" y2="250"/>
+              </g>
+              <!-- Glowing Serpentine BFS Route -->
+              <path d="M160 58 H480 V170 H160 V284 H480" fill="none" stroke="#22d3ee" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.22"/>
+              <path d="M160 58 H480 V170 H160 V284 H480" fill="none" stroke="#67e8f9" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round"/>
+              <!-- Warp Spawn & Reactor Core -->
+              <circle cx="160" cy="58" r="16" fill="#be123c" stroke="#fda4af" stroke-width="2.5"/>
+              <circle cx="480" cy="284" r="18" fill="#0284c7" stroke="#fde68a" stroke-width="3"/>
+              <!-- Rotating Articulated Turrets & Rail Beam -->
+              <rect x="256" y="96" width="48" height="48" rx="10" fill="#1e293b" stroke="#ffb020" stroke-width="2.2"/>
+              <line x1="280" y1="120" x2="314" y2="86" stroke="#ffb020" stroke-width="6" stroke-linecap="round"/>
+              <rect x="336" y="198" width="48" height="48" rx="10" fill="#1e293b" stroke="#22d3ee" stroke-width="2.2"/>
+              <line x1="360" y1="222" x2="220" y2="170" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </a>
+          <div class="panel-body">
+            <h2>迷宫矢量防线</h2>
+            <p class="panel-desc">全息沙盘自由摆塔修筑九曲迷宫拉长敌军路线，旋转炮塔追踪后坐力射击，配合 10% 复利利息滚雪球布防。</p>
+            <div class="progress-line" id="mazetdProgress">本机记录：三大战术地形 · 支持暂停与三倍速</div>
+            <div class="panel-action">
+              <a class="primary-cta" id="cta-mazetd" href="./games/vector-maze-td/index.html">部署防线</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9. Dungeon Sweeper -->
+        <article class="game-panel" data-cat="strategy">
+          <a class="art-stage" href="./games/dungeon-sweeper/index.html" aria-label="进入地牢扫雷">
+            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="地牢扫雷火把浮雕石砖与九级魔龙红药水示意图">
+              <defs>
+                <radialGradient id="bgSweep" cx="50%" cy="38%" r="70%">
+                  <stop offset="0%" stop-color="#3a2016"/>
+                  <stop offset="62%" stop-color="#19120f"/>
+                  <stop offset="100%" stop-color="#0b0807"/>
+                </radialGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#bgSweep)"/>
+              <!-- 3D Carved Dungeon Stone Grid -->
+              <rect x="172" y="64" width="88" height="88" rx="12" fill="#29201b" stroke="#785a46" stroke-width="2"/>
+              <text x="216" y="120" text-anchor="middle" font-size="38" font-weight="900" fill="#38bdf8" font-family="-apple-system, sans-serif">3</text>
+              <rect x="276" y="64" width="88" height="88" rx="12" fill="#45121b" stroke="#f59e0b" stroke-width="2.5"/>
+              <polygon points="320,82 346,132 294,132" fill="#f43f5e"/>
+              <circle cx="312" cy="116" r="3.5" fill="#fef08a"/><circle cx="328" cy="116" r="3.5" fill="#fef08a"/>
+              <rect x="380" y="64" width="88" height="88" rx="12" fill="#332822" stroke="#9a765c" stroke-width="2"/>
+              <rect x="172" y="168" width="88" height="88" rx="12" fill="#1e2923" stroke="#10b981" stroke-width="2"/>
+              <circle cx="216" cy="218" r="22" fill="#e11d48" stroke="#fda4af" stroke-width="2"/>
+              <rect x="210" y="186" width="12" height="12" rx="2" fill="#fde68a"/>
+              <rect x="276" y="168" width="88" height="88" rx="12" fill="#29201b" stroke="#785a46" stroke-width="2"/>
+              <text x="320" y="224" text-anchor="middle" font-size="38" font-weight="900" fill="#fbbf24" font-family="-apple-system, sans-serif">9</text>
+              <rect x="380" y="168" width="88" height="88" rx="12" fill="#29201b" stroke="#d99b38" stroke-width="2"/>
+              <polygon points="424,186 446,212 424,238 402,212" fill="#eab308"/>
+            </svg>
+          </a>
+          <div class="panel-body">
+            <h2>地牢扫雷</h2>
+            <p class="panel-desc">火把哥特石砖与暗黑奇幻魔物图鉴，数字代表周围未击败怪物等级总和，控血卡升级满血斩龙（含经典无猜模式）。</p>
+            <div class="progress-line" id="sweeperProgress">本机记录：地牢打怪与经典无猜双模式就绪</div>
+            <div class="panel-action">
+              <a class="primary-cta" id="cta-sweeper" href="./games/dungeon-sweeper/index.html">探索地牢</a>
             </div>
           </div>
         </article>
@@ -589,7 +983,7 @@
 
       <footer class="footer-note">
         <span id="deviceModeNote">当前环境：网页浏览模式</span>
-        <span>所有存档与离线资源均保存在当前设备本地</span>
+        <span>全部 9 款游戏存档与离线资源均保存在本机 · 单页按需运行零后台占存</span>
       </footer>
     </main>
   </div>
@@ -602,9 +996,9 @@
         <button type="button" class="close-btn" id="closeGuideBtn" aria-label="关闭">×</button>
       </div>
       <ol>
-        <li>使用 iPhone 或 iPad 自带的 <strong>Safari 浏览器</strong> 打开当前页面，等待右上角显示「已离线缓存」。</li>
+        <li>使用 iPhone 或 iPad 自带的 <strong>Safari 浏览器</strong> 扫码打开当前页面，等待右上角显示「已离线缓存 · 断网可玩」。</li>
         <li>点击 Safari 地址栏旁边的 <strong>分享图标</strong>（方框向上箭头），在菜单中选择 <strong>添加到主屏幕</strong>。</li>
-        <li>回到桌面点击 <strong>掌上俱乐部</strong> 图标启动：全屏无浏览器地址栏，免除 7 天缓存清理限制，后续断网或开飞行模式均可秒开。</li>
+        <li>回到桌面点击 <strong>掌上俱乐部</strong> 图标启动：全屏无地址栏，全部 9 款游戏永久保存在本机，开飞行模式亦可随时秒开。</li>
       </ol>
     </div>
   </div>
@@ -613,10 +1007,10 @@
   <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h2 id="backupTitle">本机存档备份与恢复</h2>
+        <h2 id="backupTitle">九款游戏全量存档备份与恢复</h2>
         <button type="button" class="close-btn" id="closeBackupBtn" aria-label="关闭">×</button>
       </div>
-      <p>复制下方存档码至备忘录即可永久备份台球战绩与掼蛋升级进度；粘贴存档码点击恢复即可跨设备同步。</p>
+      <p>复制下方存档码至备忘录即可永久备份全部 9 款游戏的最高战绩与当前进度；在 iPad 与 iPhone 之间粘贴恢复即可跨设备同步。</p>
       <textarea class="code-area" id="backupCodeArea" spellcheck="false" aria-label="存档备份码"></textarea>
       <div class="modal-row">
         <span class="feedback-msg" id="backupFeedback"></span>
@@ -635,6 +1029,18 @@
       const RANK_LABELS = {
         2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8',
         9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K', 14: 'A'
+      };
+
+      const SAVE_KEYS = {
+        billiards: 'club_billiards_stats_v1',
+        guandan: 'club_guandan_save_v1',
+        prism: 'prism_breaker_offline_v1',
+        peglin: 'arcade_peglin_v1',
+        survivor: 'arcade_survivor_v1',
+        chips: 'arcade_chips_v1',
+        merge: 'arcade_merge_v1',
+        mazetd: 'arcade_mazetd_v1',
+        sweeper: 'arcade_sweeper_v1'
       };
 
       const isStandalone = Boolean(
@@ -660,40 +1066,118 @@
         try { localStorage.setItem('club_hide_install_tip', '1'); } catch (_) {}
       });
 
-      function refreshGameSummaries() {
-        // Billiards summary
-        const bEl = document.getElementById('billiardsProgress');
+      function readJSON(key) {
         try {
-          const rawB = localStorage.getItem('club_billiards_stats_v1');
-          if (rawB) {
-            const b = JSON.parse(rawB);
-            const wins = Number(b.wins) || 0;
-            const frames = Number(b.frames) || 0;
-            const modeMap = { '8ball': '八球规则', '9ball': '九球规则', 'practice': '自由练习' };
-            const modeLabel = modeMap[b.mode] || '八球规则';
-            bEl.textContent = frames > 0
-              ? `本机战绩：已完成 ${frames} 局 · 获胜 ${wins} 局 · 上次模式：${modeLabel}`
-              : `本机偏好：${modeLabel} · 球台已就绪`;
-          }
-        } catch (_) {}
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
 
-        // Guandan summary
-        const gEl = document.getElementById('guandanProgress');
-        try {
-          const rawG = localStorage.getItem('club_guandan_save_v1');
-          if (rawG) {
-            const g = JSON.parse(rawG);
-            const ns = RANK_LABELS[g.levelNS] || '2';
-            const ew = RANK_LABELS[g.levelEW] || '2';
-            const round = Number(g.roundNumber) || 1;
-            const wins = Number(g.winsNS) || 0;
-            gEl.textContent = `当前升级进度：第 ${round} 局 · 我方打 ${ns} vs 对方打 ${ew} · 累计胜 ${wins} 局`;
-          }
-        } catch (_) {}
+      function refreshGameSummaries() {
+        // 1. Billiards
+        const b = readJSON(SAVE_KEYS.billiards);
+        if (b) {
+          const wins = Number(b.wins) || 0;
+          const frames = Number(b.frames) || 0;
+          const modeMap = { '8ball': '八球规则', '9ball': '九球规则', 'practice': '自由练习' };
+          const modeLabel = modeMap[b.mode] || '八球规则';
+          document.getElementById('billiardsProgress').textContent = frames > 0
+            ? `本机战绩：已完成 ${frames} 局 · 获胜 ${wins} 局 · 上次模式：${modeLabel}`
+            : `本机偏好：${modeLabel} · 球台已就绪`;
+        }
+
+        // 2. Guandan
+        const g = readJSON(SAVE_KEYS.guandan);
+        if (g) {
+          const ns = RANK_LABELS[g.levelNS] || '2';
+          const ew = RANK_LABELS[g.levelEW] || '2';
+          const round = Number(g.roundNumber) || 1;
+          const wins = Number(g.winsNS) || 0;
+          document.getElementById('guandanProgress').textContent =
+            `当前升级进度：第 ${round} 局 · 我方打 ${ns} vs 对方打 ${ew} · 累计胜 ${wins} 局`;
+        }
+
+        // 3. Prism Breaker
+        const p = readJSON(SAVE_KEYS.prism);
+        if (p && (p.bestScore > 0 || p.savedRun)) {
+          const res = Boolean(p.savedRun && p.savedRun.wave >= 1);
+          document.getElementById('prismProgress').textContent =
+            `最高 ${(p.bestScore || 0).toLocaleString()} 分 · 最远第 ${p.bestWave || 1} 波${res ? `（可续第 ${p.savedRun.wave} 波）` : ''}`;
+          document.getElementById('cta-prism').textContent = res ? '继续战局' : '进入街机';
+        }
+
+        // 4. Royal Chips
+        const chips = readJSON(SAVE_KEYS.chips);
+        if (chips && (chips.bestHandScore > 0 || chips.bestAnte > 1 || chips.savedRun)) {
+          const res = Boolean(chips.savedRun);
+          document.getElementById('chipsProgress').textContent =
+            `最高第 ${chips.bestAnte || 1} 幕 · 单手最高 ${(chips.bestHandScore || 0).toLocaleString()} 分${res ? '（牌局可续）' : ''}`;
+          document.getElementById('cta-chips').textContent = res ? '继续牌局' : '开启牌局';
+        }
+
+        // 5. Peglin Alchemy
+        const peg = readJSON(SAVE_KEYS.peglin);
+        if (peg && (peg.bestFloor > 1 || peg.bestDamage > 0 || peg.savedRun)) {
+          const res = Boolean(peg.savedRun);
+          document.getElementById('peglinProgress').textContent =
+            `最远第 ${peg.bestFloor || 1} 层 · 单发最高 ${(peg.bestDamage || 0).toLocaleString()} 伤${res ? '（远征可续）' : ''}`;
+          document.getElementById('cta-peglin').textContent = res ? '继续远征' : '进入地窟';
+        }
+
+        // 6. Neon Survivor
+        const surv = readJSON(SAVE_KEYS.survivor);
+        if (surv && (surv.bestWave > 1 || surv.bestKills > 0 || surv.savedRun)) {
+          const res = Boolean(surv.savedRun);
+          document.getElementById('survivorProgress').textContent =
+            `最高第 ${surv.bestWave || 1} 波 · 累计最高击破 ${(surv.bestKills || 0).toLocaleString()} 敌${res ? '（战局可续）' : ''}`;
+          document.getElementById('cta-survivor').textContent = res ? '继续突袭' : '启动突袭';
+        }
+
+        // 7. Gravity Merge
+        const mrg = readJSON(SAVE_KEYS.merge);
+        const hasPlanets = Boolean(mrg && mrg.activeBoard && mrg.activeBoard.planets && mrg.activeBoard.planets.length > 0);
+        if (mrg && (mrg.bestScore > 0 || hasPlanets)) {
+          document.getElementById('mergeProgress').textContent =
+            `最高 ${(mrg.bestScore || 0).toLocaleString()} 分 · 已解锁 ${mrg.bestTier || 1} 阶天体${hasPlanets ? '（星盘已存）' : ''}`;
+          document.getElementById('cta-merge').textContent = hasPlanets ? '继续合成' : '开启观测舱';
+        }
+
+        // 8. Vector Maze TD
+        const td = readJSON(SAVE_KEYS.mazetd);
+        if (td && (td.bestWave > 1 || td.bestScore > 0 || td.savedGame)) {
+          const res = Boolean(td.savedGame);
+          document.getElementById('mazetdProgress').textContent =
+            `最高坚守第 ${td.bestWave || 1} 波 · 最高 ${(td.bestScore || 0).toLocaleString()} 分${res ? '（防线已存）' : ''}`;
+          document.getElementById('cta-mazetd').textContent = res ? '继续驻防' : '部署防线';
+        }
+
+        // 9. Dungeon Sweeper
+        const swp = readJSON(SAVE_KEYS.sweeper);
+        if (swp && (swp.bestScore > 0 || swp.dungeonsCleared > 0 || swp.savedBoard)) {
+          const res = Boolean(swp.savedBoard);
+          document.getElementById('sweeperProgress').textContent =
+            `累计通关 ${swp.dungeonsCleared || 0} 层 · 最高 ${(swp.bestScore || 0).toLocaleString()} 分${res ? '（探索可续）' : ''}`;
+          document.getElementById('cta-sweeper').textContent = res ? '继续探索' : '探索地牢';
+        }
       }
 
       refreshGameSummaries();
       window.addEventListener('pageshow', refreshGameSummaries);
+
+      // Category Filter
+      const radios = document.querySelectorAll('input[name="boxCat"]');
+      const panels = document.querySelectorAll('.game-panel');
+      radios.forEach((r) => {
+        r.addEventListener('change', () => {
+          const val = r.value;
+          panels.forEach((p) => {
+            const cats = (p.getAttribute('data-cat') || '').split(/\s+/);
+            p.classList.toggle('filtered-out', !(val === 'all' || cats.includes(val)));
+          });
+        });
+      });
 
       // Register Service Worker & request persistent storage
       if ('serviceWorker' in navigator) {
@@ -703,7 +1187,7 @@
             return navigator.serviceWorker.ready;
           })
           .then(() => {
-            offlineState.textContent = '已离线缓存 · 断网可玩';
+            offlineState.textContent = '全套 9 款已离线缓存 · 断网可玩';
             offlineState.classList.add('ready');
             if (navigator.storage && navigator.storage.persist) {
               navigator.storage.persist().catch(() => {});
@@ -716,19 +1200,19 @@
         offlineState.textContent = '本地运行就绪';
       }
 
-      // Modals
+      // Modals & 9-Game Save Backup/Restore (backward compatible with v1!)
       const guideModal = document.getElementById('guideModal');
       const backupModal = document.getElementById('backupModal');
       const backupCodeArea = document.getElementById('backupCodeArea');
       const backupFeedback = document.getElementById('backupFeedback');
 
       function encodeSavePayload() {
-        const payload = {
-          v: 1,
-          ts: Date.now(),
-          billiards: localStorage.getItem('club_billiards_stats_v1') || null,
-          guandan: localStorage.getItem('club_guandan_save_v1') || null
-        };
+        const data = {};
+        Object.entries(SAVE_KEYS).forEach(([shortKey, lsKey]) => {
+          const val = localStorage.getItem(lsKey);
+          if (val) data[shortKey] = val;
+        });
+        const payload = { v: 2, ts: Date.now(), saves: data };
         const json = JSON.stringify(payload);
         return btoa(unescape(encodeURIComponent(json)));
       }
@@ -738,9 +1222,18 @@
         if (!clean) throw new Error('empty');
         const json = decodeURIComponent(escape(atob(clean)));
         const payload = JSON.parse(json);
-        if (!payload || payload.v !== 1) throw new Error('version');
-        if (payload.billiards) localStorage.setItem('club_billiards_stats_v1', payload.billiards);
-        if (payload.guandan) localStorage.setItem('club_guandan_save_v1', payload.guandan);
+        if (!payload || (payload.v !== 1 && payload.v !== 2)) throw new Error('version');
+
+        if (payload.v === 1) {
+          if (payload.billiards) localStorage.setItem(SAVE_KEYS.billiards, payload.billiards);
+          if (payload.guandan) localStorage.setItem(SAVE_KEYS.guandan, payload.guandan);
+        } else if (payload.saves) {
+          Object.entries(SAVE_KEYS).forEach(([shortKey, lsKey]) => {
+            if (payload.saves[shortKey]) {
+              localStorage.setItem(lsKey, payload.saves[shortKey]);
+            }
+          });
+        }
         refreshGameSummaries();
       }
 
@@ -774,21 +1267,21 @@
         backupCodeArea.select();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(backupCodeArea.value).then(() => {
-            backupFeedback.textContent = '存档码已复制，可粘贴至备忘录保存';
+            backupFeedback.textContent = '全量存档码已复制，可粘贴至备忘录保存';
           }).catch(() => {
             document.execCommand('copy');
-            backupFeedback.textContent = '存档码已复制';
+            backupFeedback.textContent = '全量存档码已复制';
           });
         } else {
           document.execCommand('copy');
-          backupFeedback.textContent = '存档码已复制';
+          backupFeedback.textContent = '全量存档码已复制';
         }
       });
 
       document.getElementById('restoreBackupBtn').addEventListener('click', () => {
         try {
           decodeAndRestore(backupCodeArea.value);
-          backupFeedback.textContent = '存档恢复成功，两款游戏进度已同步';
+          backupFeedback.textContent = '存档恢复成功，9 款游戏进度已同步';
         } catch (_) {
           backupFeedback.textContent = '存档码格式有误，请检查后重试';
         }

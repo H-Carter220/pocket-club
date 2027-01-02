@@ -1,7 +1,7 @@
 {
   "name": "掌上俱乐部 · 离线游戏盒",
   "short_name": "掌上俱乐部",
-  "description": "大师台球与掼蛋大师离线合集，支持 iPhone 与 iPad 主屏幕免网畅玩",
+  "description": "九合一旗舰离线游戏盒（大师台球、掼蛋大师及七款独立街机肉鸽大作），支持 iPhone 与 iPad 主屏幕免网畅玩",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

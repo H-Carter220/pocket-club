@@ -1,0 +1,4373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070B19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="掌上俱乐部">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="引力星系合成：手机竖屏单手离线天体物理碰撞合成与主动战术控场街机游戏">
+<title>引力星系合成 · 深空观星磁约束舱</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='35%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%237DD3FC'/%3E%3Cstop offset='52%25' stop-color='%230284C7'/%3E%3Cstop offset='100%25' stop-color='%231E1B4B'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='%23070B19'/%3E%3Crect x='10' y='10' width='108' height='108' rx='22' fill='%230D142B' stroke='%2338BDF8' stroke-opacity='0.45' stroke-width='3'/%3E%3Cellipse cx='64' cy='66' rx='46' ry='16' transform='rotate(-20 64 66)' fill='none' stroke='%23FFB020' stroke-width='6' stroke-opacity='0.52'/%3E%3Ccircle cx='64' cy='64' r='27' fill='url(%23g)'/%3E%3Ccircle cx='55' cy='55' r='9' fill='%2334D399'/%3E%3Cpath d='M22 73 A46 16 -20 0 0 106 58' fill='none' stroke='%23FDE68A' stroke-width='5.5' stroke-linecap='round'/%3E%3Ccircle cx='95' cy='31' r='6.5' fill='%23FB7185'/%3E%3Ccircle cx='31' cy='35' r='2.5' fill='%23E0F2FE'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-outer: #040611;
+    --bg-cabinet: #070B19;
+    --bg-panel: rgba(13, 20, 43, 0.88);
+    --bg-elevated: rgba(21, 32, 64, 0.86);
+    --line-subtle: rgba(125, 175, 255, 0.16);
+    --line-strong: rgba(125, 200, 255, 0.32);
+    --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --text-primary: #F4F8FF;
+    --text-muted: #93A8C9;
+    --accent-gold: #FFE082;
+    --accent-amber: #FFB020;
+    --accent-cyan: #22D3EE;
+    --accent-coral: #FB7185;
+    --accent-emerald: #34D399;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --text-lg: 1.25rem;
+    --text-base: 0.95rem;
+    --text-sm: 0.8125rem;
+    --text-xs: 0.75rem;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background: radial-gradient(circle at 50% 24%, #0E1636 0%, #060916 58%, #03050C 100%);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cabinet {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-width: 440px;
+    background: var(--bg-cabinet);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (min-width: 500px) {
+    .cabinet {
+      height: min(95dvh, 896px);
+      border: 1px solid rgba(110, 168, 255, 0.3);
+      border-radius: 22px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 28px 72px rgba(0, 0, 0, 0.82),
+        0 0 48px rgba(34, 211, 238, 0.08);
+    }
+  }
+
+  /* Top Spacecraft Cockpit HUD */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, rgba(18, 28, 58, 0.9), rgba(9, 14, 31, 0.94));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(103, 232, 249, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 20px rgba(2, 5, 16, 0.55);
+    gap: 6px;
+    z-index: 6;
+    flex-shrink: 0;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(6, 10, 24, 0.72), rgba(14, 22, 46, 0.62));
+    border: 1px solid rgba(125, 185, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 2px 6px rgba(0, 0, 0, 0.42);
+  }
+
+  .stat-block {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+  }
+
+  .stat-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .stat-val {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: var(--text-primary);
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  .stat-val.gold-score {
+    color: var(--accent-gold);
+    text-shadow: 0 0 12px rgba(255, 196, 46, 0.58), 0 0 2px rgba(255, 244, 196, 0.65);
+  }
+
+  .stat-val.amber {
+    color: #FFC452;
+    text-shadow: 0 0 10px rgba(255, 176, 32, 0.36);
+  }
+
+  .stat-val.cyan {
+    color: var(--accent-cyan);
+    text-shadow: 0 0 10px rgba(34, 211, 238, 0.38);
+  }
+
+  .stat-divider {
+    width: 1px;
+    height: 20px;
+    background: linear-gradient(180deg, transparent, rgba(148, 185, 255, 0.26), transparent);
+    flex-shrink: 0;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .next-pill {
+    height: 36px;
+    padding: 0 8px 0 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: linear-gradient(180deg, rgba(20, 32, 66, 0.88), rgba(10, 16, 36, 0.92));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 10px rgba(0, 0, 0, 0.38);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .next-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: #A5C0E5;
+    white-space: nowrap;
+  }
+
+  .next-orb-ring {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.18) 0%, rgba(7, 11, 25, 0.78) 76%);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #nextCanvas {
+    width: 24px;
+    height: 24px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(118, 162, 230, 0.3);
+    background: linear-gradient(180deg, rgba(25, 38, 74, 0.9), rgba(12, 19, 40, 0.94));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1px 0 rgba(2, 5, 14, 0.55),
+      0 3px 9px rgba(0, 0, 0, 0.36);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .icon-btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .icon-btn.active-toggle {
+    border-color: rgba(255, 186, 56, 0.58);
+    color: var(--accent-gold);
+    background: linear-gradient(180deg, rgba(64, 46, 18, 0.78), rgba(26, 21, 18, 0.9));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 235, 175, 0.24),
+      0 0 12px rgba(255, 176, 32, 0.2);
+  }
+
+  /* Stage Canvas Wrapper */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+    background: #070B19;
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .stage-toast {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: linear-gradient(180deg, rgba(16, 26, 54, 0.94), rgba(9, 14, 31, 0.96));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.52), 0 0 16px rgba(34, 211, 238, 0.2);
+    color: var(--text-primary);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+    z-index: 10;
+    transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stage-toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .target-banner {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    background: linear-gradient(180deg, rgba(38, 15, 32, 0.94), rgba(16, 12, 28, 0.96));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--accent-coral);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(251, 113, 133, 0.24);
+    border-radius: 11px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 11;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 150ms ease, transform 150ms ease, border-color 150ms ease;
+  }
+
+  .target-banner.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .target-banner.mode-upgrade {
+    background: linear-gradient(180deg, rgba(12, 42, 39, 0.94), rgba(10, 18, 32, 0.96));
+    border-color: var(--accent-emerald);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(52, 211, 153, 0.24);
+  }
+
+  .target-text {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .target-cancel {
+    padding: 3px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(15, 23, 46, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Sleek Illuminated Evolution Chain Bar at bottom of tank */
+  .evo-bar {
+    height: 36px;
+    padding: 0 10px;
+    background: linear-gradient(180deg, rgba(14, 23, 48, 0.92), rgba(9, 15, 33, 0.96));
+    border-top: 1px solid rgba(56, 189, 248, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    z-index: 5;
+    transition: background 140ms ease;
+  }
+
+  .evo-bar:active {
+    background: linear-gradient(180deg, rgba(22, 35, 70, 0.95), rgba(13, 21, 45, 0.98));
+  }
+
+  #evoBarCanvas {
+    width: 100%;
+    height: 30px;
+    display: block;
+  }
+
+  /* Backlit Tactile Spacecraft Skill Console */
+  .skill-dock {
+    padding: 8px 10px 10px;
+    background: linear-gradient(180deg, rgba(16, 25, 52, 0.96), rgba(7, 11, 25, 0.99));
+    border-top: 1px solid rgba(125, 195, 255, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 -8px 24px rgba(2, 5, 15, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 6;
+  }
+
+  .energy-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+  }
+
+  .energy-title {
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: #A6BFE2;
+    font-weight: 700;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .energy-title::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+  }
+
+  .energy-track {
+    position: relative;
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(4, 8, 20, 0.88);
+    border: 1px solid rgba(100, 155, 230, 0.26);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .energy-fill {
+    position: relative;
+    height: 100%;
+    width: 33.3%;
+    background: linear-gradient(90deg, #0284C7 0%, #22D3EE 42%, #34D399 75%, #FBBF24 100%);
+    border-radius: 999px;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+    transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+
+  .energy-track.unlocked .energy-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      rgba(255, 255, 255, 0) 20%,
+      rgba(255, 255, 255, 0.48) 48%,
+      rgba(255, 255, 255, 0) 76%
+    );
+    transform: translateX(-100%);
+    animation: plasmaShimmer 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes plasmaShimmer {
+    0% { transform: translateX(-110%); }
+    65%, 100% { transform: translateX(135%); }
+  }
+
+  .energy-tick {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 1.5px;
+    background: rgba(241, 245, 249, 0.3);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .energy-readout {
+    font-size: var(--text-xs);
+    font-weight: 800;
+    color: #7DD3FC;
+    text-shadow: 0 0 10px rgba(34, 211, 238, 0.4);
+    white-space: nowrap;
+  }
+
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .skill-btn {
+    position: relative;
+    height: 56px;
+    padding: 6px 9px 7px;
+    border-radius: 12px;
+    border: 1px solid rgba(105, 145, 210, 0.3);
+    background: linear-gradient(180deg, rgba(25, 37, 72, 0.92), rgba(11, 17, 36, 0.96));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -2px 0 rgba(2, 5, 14, 0.72),
+      0 4px 12px rgba(0, 0, 0, 0.42);
+    color: var(--text-primary);
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+  }
+
+  .skill-led {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 2.5px;
+    border-radius: 0 0 4px 4px;
+    background: rgba(148, 163, 184, 0.25);
+    transition: background 160ms ease, box-shadow 160ms ease;
+  }
+
+  .skill-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 4px;
+  }
+
+  .skill-svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    color: #93A8C9;
+    transition: color 160ms ease, filter 160ms ease;
+  }
+
+  .skill-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.97);
+  }
+
+  .skill-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    border-color: rgba(85, 115, 168, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .skill-btn.ready-amber {
+    border-color: rgba(255, 186, 56, 0.65);
+    background: linear-gradient(180deg, rgba(58, 42, 20, 0.84), rgba(18, 19, 38, 0.95));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 179, 0.26),
+      inset 0 -2px 0 rgba(5, 8, 18, 0.72),
+      0 4px 14px rgba(255, 176, 32, 0.16);
+  }
+
+  .skill-btn.ready-amber .skill-led {
+    background: var(--accent-amber);
+    box-shadow: 0 0 10px var(--accent-amber);
+  }
+
+  .skill-btn.ready-amber .skill-svg {
+    color: var(--accent-gold);
+    filter: drop-shadow(0 0 5px rgba(255, 176, 32, 0.55));
+  }
+
+  .skill-btn.ready-coral {
+    border-color: rgba(251, 113, 133, 0.68);
+    background: linear-gradient(180deg, rgba(64, 24, 44, 0.84), rgba(18, 17, 38, 0.95));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 205, 215, 0.25),
+      inset 0 -2px 0 rgba(5, 8, 18, 0.72),
+      0 4px 14px rgba(244, 63, 94, 0.18);
+  }
+
+  .skill-btn.ready-coral .skill-led {
+    background: var(--accent-coral);
+    box-shadow: 0 0 10px var(--accent-coral);
+  }
+
+  .skill-btn.ready-coral .skill-svg {
+    color: #FDA4AF;
+    filter: drop-shadow(0 0 5px rgba(251, 113, 133, 0.55));
+  }
+
+  .skill-btn.ready-emerald {
+    border-color: rgba(52, 211, 153, 0.68);
+    background: linear-gradient(180deg, rgba(18, 56, 52, 0.84), rgba(14, 20, 40, 0.95));
+    box-shadow:
+      inset 0 1px 0 rgba(185, 255, 228, 0.25),
+      inset 0 -2px 0 rgba(5, 8, 18, 0.72),
+      0 4px 14px rgba(16, 185, 129, 0.18);
+  }
+
+  .skill-btn.ready-emerald .skill-led {
+    background: var(--accent-emerald);
+    box-shadow: 0 0 10px var(--accent-emerald);
+  }
+
+  .skill-btn.ready-emerald .skill-svg {
+    color: #6EE7B7;
+    filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.55));
+  }
+
+  .skill-btn.targeting-coral {
+    border-color: #FDA4AF;
+    background: linear-gradient(180deg, rgba(110, 26, 56, 0.92), rgba(38, 14, 34, 0.96));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 228, 232, 0.35),
+      0 0 18px rgba(251, 113, 133, 0.42);
+  }
+
+  .skill-btn.targeting-emerald {
+    border-color: #6EE7B7;
+    background: linear-gradient(180deg, rgba(16, 92, 74, 0.92), rgba(12, 34, 42, 0.96));
+    box-shadow:
+      inset 0 1px 0 rgba(209, 250, 229, 0.35),
+      0 0 18px rgba(52, 211, 153, 0.42);
+  }
+
+  .skill-name {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    text-align: left;
+    line-height: 1.15;
+  }
+
+  .skill-cost {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(5, 9, 22, 0.72);
+    border: 1px solid rgba(255, 176, 32, 0.32);
+    color: var(--accent-gold);
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+
+  .skill-btn.ready-coral .skill-cost {
+    color: #FDA4AF;
+    border-color: rgba(251, 113, 133, 0.38);
+  }
+
+  .skill-btn.ready-emerald .skill-cost {
+    color: #6EE7B7;
+    border-color: rgba(52, 211, 153, 0.38);
+  }
+
+  /* Modal / Sheet Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 7, 18, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px;
+    z-index: 25;
+    opacity: 1;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sheet {
+    width: 100%;
+    max-height: 88%;
+    overflow-y: auto;
+    background: linear-gradient(170deg, rgba(17, 27, 58, 0.96), rgba(8, 13, 30, 0.98));
+    border: 1px solid rgba(110, 175, 255, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 20px 56px rgba(0, 0, 0, 0.78);
+    border-radius: 18px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sheet-title {
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text-primary);
+    text-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+  }
+
+  .sheet-desc {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(22, 34, 68, 0.74), rgba(12, 19, 40, 0.82));
+    border: 1px solid rgba(120, 168, 240, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .legend-item.supernova-row {
+    grid-column: span 2;
+    background: linear-gradient(90deg, rgba(16, 42, 74, 0.82), rgba(54, 20, 56, 0.82));
+    border-color: rgba(56, 189, 248, 0.48);
+  }
+
+  .legend-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .legend-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    min-width: 0;
+  }
+
+  .legend-name {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .legend-sub {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .summary-rows {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line-subtle);
+    border-bottom: 1px solid var(--line-subtle);
+  }
+
+  .summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line-subtle);
+    font-size: var(--text-base);
+  }
+
+  .summary-row:last-child {
+    border-bottom: none;
+  }
+
+  .summary-key {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .summary-val {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: var(--text-base);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .primary-btn {
+    flex: 1;
+    min-height: 46px;
+    padding: 10px 16px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 232, 165, 0.55);
+    background: linear-gradient(180deg, #FFD269 0%, #FFB020 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(255, 176, 32, 0.28);
+    color: #070B19;
+    font-family: inherit;
+    font-size: var(--text-base);
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+  }
+
+  .primary-btn:active {
+    transform: scale(0.98);
+  }
+
+  .secondary-btn {
+    flex: 1;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(180deg, rgba(25, 38, 74, 0.9), rgba(13, 20, 42, 0.94));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease;
+  }
+
+  .secondary-btn:active {
+    transform: scale(0.98);
+  }
+
+  .danger-btn {
+    border-color: rgba(251, 113, 133, 0.55);
+    color: var(--accent-coral);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* iPad Portrait & Landscape Responsive Cabinet Adaptation */
+  @media (min-width: 680px) and (min-height: 900px) {
+    .cabinet {
+      max-width: 520px !important;
+      height: min(94dvh, 1020px) !important;
+    }
+  }
+  @media (min-width: 680px) and (max-height: 899px) {
+    .cabinet {
+      max-width: min(450px, 58dvh) !important;
+      height: 94dvh !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="cabinet" aria-label="引力星系合成街机舱">
+  <!-- Top Spacecraft Cockpit HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <a href="../../index.html" class="icon-btn" style="text-decoration:none;">← 游戏盒</a>
+      <div class="hud-stats">
+        <div class="stat-block">
+          <span class="stat-label">得分</span>
+          <span class="stat-val gold-score" id="hudScore">0</span>
+        </div>
+        <span class="stat-divider" aria-hidden="true"></span>
+        <div class="stat-block">
+          <span class="stat-label">最高</span>
+          <span class="stat-val amber" id="hudBest">0</span>
+        </div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="next-pill" title="下一颗投放星体">
+        <span class="next-label">下颗</span>
+        <span class="next-orb-ring">
+          <canvas id="nextCanvas" width="48" height="48"></canvas>
+        </span>
+      </div>
+      <button id="btnSound" class="icon-btn" type="button" aria-label="切换音效">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.5 4.5L5.5 7.8H2.8v4.4h2.7l4 3.3V4.5z"/>
+          <path d="M13.2 7.2a4.2 4.2 0 0 1 0 5.6M15.8 5a7.3 7.3 0 0 1 0 10"/>
+        </svg>
+        <span id="btnSoundLabel">音</span>
+      </button>
+      <button id="btnLegend" class="icon-btn" type="button" aria-label="星体演化图鉴与重开">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="4.2"/>
+          <ellipse cx="10" cy="10" rx="8.2" ry="3.2" transform="rotate(-22 10 10)"/>
+        </svg>
+        <span>图鉴</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Physics Stage -->
+  <section class="stage-wrap" id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
+    <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
+    <div class="target-banner" id="targetBanner">
+      <span class="target-text" id="targetBannerText">点击目标星体执行战术</span>
+      <button class="target-cancel" id="btnCancelTarget" type="button">取消</button>
+    </div>
+  </section>
+
+  <!-- Evolution Chain Bar (1 -> 11) -->
+  <div class="evo-bar" id="evoBar" role="button" tabindex="0" aria-label="1至11阶星体演化链，点击打开图鉴">
+    <canvas id="evoBarCanvas"></canvas>
+  </div>
+
+  <!-- Active Tactical Energy Skills Bar -->
+  <footer class="skill-dock" aria-label="主动战术技能栏">
+    <div class="energy-header">
+      <span class="energy-title">引力充能</span>
+      <div class="energy-track" id="energyTrack" aria-hidden="true">
+        <div class="energy-fill" id="energyFill"></div>
+        <span class="energy-tick" style="left:33.33%;"></span>
+        <span class="energy-tick" style="left:50%;"></span>
+        <span class="energy-tick" style="left:66.66%;"></span>
+      </div>
+      <span class="energy-readout" id="energyText">40 / 120</span>
+    </div>
+    <div class="skill-grid">
+      <button class="skill-btn" id="btnSkillShake" type="button">
+        <span class="skill-led" aria-hidden="true"></span>
+        <span class="skill-top">
+          <svg class="skill-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.4"/>
+            <path d="M5.6 15.8a7.8 7.8 0 0 1 0-7.6M18.4 8.2a7.8 7.8 0 0 1 0 7.6"/>
+            <path d="M2.8 17.8a11.4 11.4 0 0 1 0-11.6M21.2 6.2a11.4 11.4 0 0 1 0 11.6"/>
+          </svg>
+          <span class="skill-cost">40</span>
+        </span>
+        <span class="skill-name">引力震荡</span>
+      </button>
+      <button class="skill-btn" id="btnSkillRay" type="button">
+        <span class="skill-led" aria-hidden="true"></span>
+        <span class="skill-top">
+          <svg class="skill-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="5.5"/>
+            <path d="M12 2v5M4.5 13h3M16.5 13h3M12 18.5v3"/>
+            <path d="M7.5 6.5L12 13l4.5-6.5"/>
+          </svg>
+          <span class="skill-cost">60</span>
+        </span>
+        <span class="skill-name">碎星射线</span>
+      </button>
+      <button class="skill-btn" id="btnSkillUpgrade" type="button">
+        <span class="skill-led" aria-hidden="true"></span>
+        <span class="skill-top">
+          <svg class="skill-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 11l5-5 5 5"/>
+            <path d="M7 16.5l5-5 5 5"/>
+            <circle cx="12" cy="18.5" r="2.2"/>
+          </svg>
+          <span class="skill-cost">80</span>
+        </span>
+        <span class="skill-name">跃迁升阶</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Evolution Legend & Restart Sheet -->
+  <div class="overlay hidden" id="legendOverlay" role="dialog" aria-modal="true" aria-labelledby="legendTitle">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="legendTitle">引力星系演化图鉴</h2>
+        <button class="icon-btn" id="btnCloseLegend" type="button">关闭</button>
+      </div>
+      <p class="sheet-desc">同阶天体碰撞即在中心弹性融合升阶，1.4 秒内连续融合触发连合加分与升调星钟；两颗 11 阶超新星相撞将引发清场星爆并直得 2000 奖励分。</p>
+      <div class="legend-grid" id="legendGrid"></div>
+      <div class="btn-row">
+        <button class="secondary-btn" id="btnToggleBadges" type="button">阶数角标：开启</button>
+        <button class="secondary-btn danger-btn" id="btnRestartRun" type="button">重新开局</button>
+      </div>
+      <button class="primary-btn" id="btnResumeLegend" type="button">返回星舱</button>
+    </div>
+  </div>
+
+  <!-- Game Over Sheet -->
+  <div class="overlay hidden" id="gameOverOverlay" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <div class="sheet">
+      <h2 class="sheet-title" id="overTitle">星舱过载 · 航次结算</h2>
+      <p class="sheet-desc">天体越过顶部警戒线持续满 3.0 秒，引力束缚场已达临界容量。</p>
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span class="summary-key">本局得分</span>
+          <span class="summary-val" id="overScore" style="color:var(--accent-cyan);">0</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">历史最高</span>
+          <span class="summary-val" id="overBest" style="color:var(--accent-amber);">0</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">最高合成天体</span>
+          <span class="summary-val" id="overTier">星尘</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">累计融合 / 最高连合</span>
+          <span class="summary-val" id="overCombo">0 次 / ×1</span>
+        </div>
+      </div>
+      <button class="primary-btn" id="btnPlayAgain" type="button">开启新星局</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // Conditional PWA manifest + Service Worker injection ONLY on http/https (0 CORS errors on file://)
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = '../../manifest.webmanifest';
+    document.head.appendChild(manifestLink);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {});
+      });
+    }
+  }
+
+  const prefersReducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  // Save key & constants
+  const SAVE_KEY = 'arcade_merge_v1';
+  const MAX_PARTICLES = 120;
+  const MAX_ENERGY = 120;
+  const SUBSTEPS = 6;
+
+  // Virtual Stage & Containment Chamber Dimensions
+  const VW = 408;
+  const VH = 596;
+  const CHAMBER_LEFT = 10;
+  const CHAMBER_RIGHT = 398;
+  const CHAMBER_TOP_VIS = 84;
+  const CHAMBER_FLOOR = 584;
+  const DROP_Y = 48;
+  const DANGER_Y = 114;
+  const GRAVITY = 1060;
+
+  // 11 Distinct Celestial Bodies
+  const TIERS = [
+    null,
+    { tier: 1,  name: '星尘',   r: 13,  pts: 2,   energy: 8,  primary: '#CBD5E1', secondary: '#64748B', accent: '#38BDF8' },
+    { tier: 2,  name: '陨石',   r: 18,  pts: 5,   energy: 10, primary: '#D97706', secondary: '#78350F', accent: '#FBBF24' },
+    { tier: 3,  name: '小行星', r: 24,  pts: 10,  energy: 12, primary: '#64748B', secondary: '#334155', accent: '#22D3EE' },
+    { tier: 4,  name: '月球',   r: 31,  pts: 18,  energy: 14, primary: '#E2E8F0', secondary: '#94A3B8', accent: '#F8FAFC' },
+    { tier: 5,  name: '火星',   r: 39,  pts: 30,  energy: 16, primary: '#EF4444', secondary: '#991B1B', accent: '#FCA5A5' },
+    { tier: 6,  name: '地球',   r: 48,  pts: 48,  energy: 19, primary: '#0284C7', secondary: '#065F46', accent: '#10B981' },
+    { tier: 7,  name: '海王星', r: 58,  pts: 74,  energy: 22, primary: '#2563EB', secondary: '#1E3A8A', accent: '#38BDF8' },
+    { tier: 8,  name: '土星',   r: 69,  pts: 112, energy: 26, primary: '#F59E0B', secondary: '#92400E', accent: '#FDE68A' },
+    { tier: 9,  name: '木星',   r: 81,  pts: 168, energy: 30, primary: '#EA580C', secondary: '#7C2D12', accent: '#F43F5E' },
+    { tier: 10, name: '恒星',   r: 94,  pts: 260, energy: 36, primary: '#FFB020', secondary: '#EA580C', accent: '#FEF08A' },
+    { tier: 11, name: '超新星', r: 108, pts: 450, energy: 48, primary: '#22D3EE', secondary: '#F43F5E', accent: '#FFFFFF' }
+  ];
+
+  const SKILL_COSTS = {
+    shake: 40,
+    vaporize: 60,
+    upgrade: 80
+  };
+
+  // DOM References
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const nextCanvas = document.getElementById('nextCanvas');
+  const nextCtx = nextCanvas.getContext('2d');
+  const evoBar = document.getElementById('evoBar');
+  const evoBarCanvas = document.getElementById('evoBarCanvas');
+  const evoBarCtx = evoBarCanvas.getContext('2d');
+
+  const hudScore = document.getElementById('hudScore');
+  const hudBest = document.getElementById('hudBest');
+  const btnSound = document.getElementById('btnSound');
+  const btnSoundLabel = document.getElementById('btnSoundLabel');
+  const btnLegend = document.getElementById('btnLegend');
+  const stageToast = document.getElementById('stageToast');
+  const targetBanner = document.getElementById('targetBanner');
+  const targetBannerText = document.getElementById('targetBannerText');
+  const btnCancelTarget = document.getElementById('btnCancelTarget');
+
+  const energyTrack = document.getElementById('energyTrack');
+  const energyFill = document.getElementById('energyFill');
+  const energyText = document.getElementById('energyText');
+  const btnSkillShake = document.getElementById('btnSkillShake');
+  const btnSkillRay = document.getElementById('btnSkillRay');
+  const btnSkillUpgrade = document.getElementById('btnSkillUpgrade');
+
+  const legendOverlay = document.getElementById('legendOverlay');
+  const legendGrid = document.getElementById('legendGrid');
+  const btnCloseLegend = document.getElementById('btnCloseLegend');
+  const btnResumeLegend = document.getElementById('btnResumeLegend');
+  const btnToggleBadges = document.getElementById('btnToggleBadges');
+  const btnRestartRun = document.getElementById('btnRestartRun');
+
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+  const overScore = document.getElementById('overScore');
+  const overBest = document.getElementById('overBest');
+  const overTier = document.getElementById('overTier');
+  const overCombo = document.getElementById('overCombo');
+  const btnPlayAgain = document.getElementById('btnPlayAgain');
+
+  // Web Audio API Harmonic Marimba / Chime Synthesizer
+  class CelestialSynth {
+    constructor() {
+      this.ctx = null;
+      this.lastBumpAt = 0;
+      this.scale = [
+        261.63, 293.66, 329.63, 392.00, 440.00,
+        523.25, 587.33, 659.25, 783.99, 880.00,
+        1046.50, 1174.66, 1318.51, 1567.98, 1760.00
+      ];
+    }
+
+    unlock() {
+      if (!saveState.soundOn) return;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    playTone(freq, duration, type, peakGain, delaySec = 0, harmonicRatio = 2.0, harmonicGain = 0.25) {
+      if (!saveState.soundOn) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delaySec;
+
+      const master = this.ctx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(peakGain, now + 0.006);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      master.connect(this.ctx.destination);
+
+      const osc1 = this.ctx.createOscillator();
+      osc1.type = type;
+      osc1.frequency.setValueAtTime(freq, now);
+      osc1.connect(master);
+      osc1.start(now);
+      osc1.stop(now + duration + 0.02);
+
+      if (harmonicGain > 0.01) {
+        const overGain = this.ctx.createGain();
+        overGain.gain.setValueAtTime(peakGain * harmonicGain, now);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.55);
+        overGain.connect(this.ctx.destination);
+
+        const osc2 = this.ctx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * harmonicRatio, now);
+        osc2.connect(overGain);
+        osc2.start(now);
+        osc2.stop(now + duration * 0.6 + 0.02);
+      }
+    }
+
+    playDrop(tier) {
+      const freq = 210 + (6 - Math.min(5, tier)) * 26;
+      this.playTone(freq, 0.11, 'triangle', 0.09, 0, 2.5, 0.15);
+    }
+
+    playSoftImpact(speed) {
+      if (!saveState.soundOn || speed < 185) return;
+      const nowMs = performance.now();
+      if (nowMs - this.lastBumpAt < 85) return;
+      this.lastBumpAt = nowMs;
+      const vol = Math.min(0.045, (speed - 185) / 4200);
+      this.playTone(135 + Math.min(90, speed * 0.12), 0.065, 'sine', vol, 0, 1.5, 0);
+    }
+
+    playMerge(newTier, combo) {
+      const idx = Math.min(this.scale.length - 1, Math.max(0, (newTier - 2) + Math.min(4, combo - 1)));
+      const baseFreq = this.scale[idx];
+      const dur = 0.28 + newTier * 0.032;
+      // Warm marimba fundamental + fourth-octave chime harmonic
+      this.playTone(baseFreq, dur, 'sine', 0.16, 0, 3.0, 0.28);
+      if (combo >= 2) {
+        const hiIdx = Math.min(this.scale.length - 1, idx + 2);
+        this.playTone(this.scale[hiIdx], dur * 0.85, 'triangle', 0.10, 0.045, 2.0, 0.22);
+      }
+      if (newTier >= 8) {
+        this.playTone(baseFreq * 0.5, dur * 1.15, 'triangle', 0.11, 0, 2.0, 0.18);
+      }
+    }
+
+    playSupernovaClear() {
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((f, i) => {
+        this.playTone(f, 0.65, 'sine', 0.15, i * 0.065, 2.0, 0.32);
+      });
+      this.playTone(130.81, 0.85, 'triangle', 0.16, 0, 2.0, 0.2);
+    }
+
+    playShake() {
+      if (!saveState.soundOn) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.18, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      g.connect(this.ctx.destination);
+
+      const osc = this.ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(74, now);
+      osc.frequency.exponentialRampToValueAtTime(148, now + 0.16);
+      osc.frequency.exponentialRampToValueAtTime(62, now + 0.34);
+      osc.connect(g);
+      osc.start(now);
+      osc.stop(now + 0.36);
+
+      this.playTone(587.33, 0.22, 'sine', 0.08, 0.05, 2.0, 0.2);
+    }
+
+    playVaporize() {
+      if (!saveState.soundOn) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      g.connect(this.ctx.destination);
+
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(920, now);
+      osc.frequency.exponentialRampToValueAtTime(165, now + 0.27);
+      osc.connect(g);
+      osc.start(now);
+      osc.stop(now + 0.29);
+
+      this.playTone(1174.66, 0.2, 'sine', 0.09, 0.02, 2.0, 0.2);
+    }
+
+    playUpgrade() {
+      this.playTone(523.25, 0.22, 'sine', 0.13, 0, 2.0, 0.25);
+      this.playTone(659.25, 0.24, 'sine', 0.13, 0.055, 2.0, 0.25);
+      this.playTone(783.99, 0.32, 'sine', 0.15, 0.11, 3.0, 0.3);
+    }
+
+    playGameOver() {
+      this.playTone(392.00, 0.32, 'triangle', 0.12, 0, 2.0, 0.15);
+      this.playTone(329.63, 0.36, 'triangle', 0.12, 0.11, 2.0, 0.15);
+      this.playTone(261.63, 0.52, 'sine', 0.14, 0.22, 2.0, 0.12);
+    }
+  }
+
+  const synth = new CelestialSynth();
+
+  // Offscreen Lush Deep-Space Nebula Backdrop Cache
+  const NEBULA_PAD_X = 64;
+  const NEBULA_PAD_Y = 116;
+  let nebulaCanvas = null;
+  let cachedNebulaDpr = 0;
+
+  function buildNebulaBackdrop(dpr) {
+    if (cachedNebulaDpr === dpr && nebulaCanvas) return;
+    cachedNebulaDpr = dpr;
+
+    const nw = VW + NEBULA_PAD_X * 2;
+    const nh = VH + NEBULA_PAD_Y * 2;
+    const off = document.createElement('canvas');
+    off.width = Math.round(nw * dpr);
+    off.height = Math.round(nh * dpr);
+    const c = off.getContext('2d');
+    c.scale(dpr, dpr);
+
+    // 1. Rich Midnight Indigo Cosmic Sky Base (#070B19 core)
+    const sky = c.createLinearGradient(0, 0, nw * 0.35, nh);
+    sky.addColorStop(0, '#040613');
+    sky.addColorStop(0.32, '#070B19');
+    sky.addColorStop(0.68, '#0B1128');
+    sky.addColorStop(1, '#050814');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, nw, nh);
+
+    // 2. Sculpted Multi-Lobe Cosmic Nebula Clouds (Kurzgesagt & Ori palette)
+    const clouds = [
+      // Upper-right Rose-Magenta & Violet emission nebula
+      { x: nw * 0.78, y: nh * 0.20, rx: 230, ry: 155, rot: -0.38, c0: 'rgba(244, 63, 140, 0.20)', c1: 'rgba(168, 85, 247, 0.11)', c2: 'rgba(7, 11, 25, 0)' },
+      { x: nw * 0.62, y: nh * 0.31, rx: 190, ry: 120, rot: -0.25, c0: 'rgba(217, 70, 239, 0.14)', c1: 'rgba(99, 102, 241, 0.08)', c2: 'rgba(7, 11, 25, 0)' },
+      // Mid-left & lower Cyan-Cerulean magnetic veil
+      { x: nw * 0.22, y: nh * 0.46, rx: 240, ry: 165, rot: 0.42, c0: 'rgba(34, 211, 238, 0.18)', c1: 'rgba(14, 165, 233, 0.09)', c2: 'rgba(7, 11, 25, 0)' },
+      { x: nw * 0.48, y: nh * 0.74, rx: 260, ry: 150, rot: -0.18, c0: 'rgba(56, 189, 248, 0.15)', c1: 'rgba(79, 70, 229, 0.09)', c2: 'rgba(7, 11, 25, 0)' },
+      // Upper-left Warm Golden-Amber stellar nursery wisp
+      { x: nw * 0.20, y: nh * 0.17, rx: 150, ry: 105, rot: 0.22, c0: 'rgba(251, 191, 36, 0.10)', c1: 'rgba(244, 63, 94, 0.05)', c2: 'rgba(7, 11, 25, 0)' },
+      // Lower-right soft Rose-Indigo counter-glow
+      { x: nw * 0.82, y: nh * 0.82, rx: 185, ry: 130, rot: -0.45, c0: 'rgba(251, 113, 133, 0.13)', c1: 'rgba(124, 58, 237, 0.07)', c2: 'rgba(7, 11, 25, 0)' }
+    ];
+
+    for (let i = 0; i < clouds.length; i++) {
+      const cl = clouds[i];
+      c.save();
+      c.translate(cl.x, cl.y);
+      c.rotate(cl.rot);
+      c.scale(1, cl.ry / cl.rx);
+      const g = c.createRadialGradient(0, 0, cl.rx * 0.06, 0, 0, cl.rx);
+      g.addColorStop(0, cl.c0);
+      g.addColorStop(0.52, cl.c1);
+      g.addColorStop(1, cl.c2);
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(0, 0, cl.rx, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    // Subtle dark dust rift for deep contrast behind the containment chamber
+    c.save();
+    c.translate(nw * 0.5, nh * 0.52);
+    c.rotate(-0.32);
+    const rift = c.createRadialGradient(0, 0, 20, 0, 0, 240);
+    rift.addColorStop(0, 'rgba(5, 8, 20, 0.36)');
+    rift.addColorStop(1, 'rgba(5, 8, 20, 0)');
+    c.fillStyle = rift;
+    c.fillRect(-240, -150, 480, 300);
+    c.restore();
+
+    // 3. Multi-Hue Static Star Clusters (115 deterministic stars + 6 diffraction stars)
+    const starPalette = ['#F8FAFC', '#BAE6FD', '#FDE68A', '#FECDD3', '#DDD6FE'];
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    for (let i = 0; i < 115; i++) {
+      // Cluster bias near nebula ribbons + full sky coverage
+      const clusterMode = i % 4 === 0;
+      const sx = clusterMode
+        ? nw * (0.22 + 0.58 * rand()) + (rand() - 0.5) * 70
+        : rand() * nw;
+      const sy = clusterMode
+        ? nh * (0.14 + 0.68 * rand()) + (rand() - 0.5) * 60
+        : rand() * nh;
+      const sr = i % 9 === 0 ? 1.55 : (i % 3 === 0 ? 1.05 : 0.7);
+      const col = starPalette[i % starPalette.length];
+      const alpha = 0.22 + rand() * 0.58;
+
+      if (sr > 1.3) {
+        const halo = c.createRadialGradient(sx, sy, 0, sx, sy, sr * 4.2);
+        halo.addColorStop(0, col);
+        halo.addColorStop(1, 'rgba(7, 11, 25, 0)');
+        c.globalAlpha = alpha * 0.36;
+        c.fillStyle = halo;
+        c.beginPath();
+        c.arc(sx, sy, sr * 4.2, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      c.globalAlpha = alpha;
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(sx, sy, sr, 0, Math.PI * 2);
+      c.fill();
+
+      // Delicate 4-point cross sparkle on select guide stars
+      if (i % 19 === 0) {
+        c.strokeStyle = col;
+        c.lineWidth = 0.8;
+        c.globalAlpha = alpha * 0.75;
+        c.beginPath();
+        c.moveTo(sx - 4.8, sy);
+        c.lineTo(sx + 4.8, sy);
+        c.moveTo(sx, sy - 4.8);
+        c.lineTo(sx, sy + 4.8);
+        c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+    nebulaCanvas = off;
+  }
+
+  // Procedural Celestial Sprite Cache (Crisp 2x DPR offscreen bitmaps)
+  const spriteCache = new Array(12).fill(null);
+  let cachedSpriteDpr = 0;
+
+  function buildCelestialSprites(dpr) {
+    if (cachedSpriteDpr === dpr && spriteCache[1]) return;
+    cachedSpriteDpr = dpr;
+
+    for (let t = 1; t <= 11; t++) {
+      const info = TIERS[t];
+      const r = info.r;
+      const padRatio = t === 8 ? 1.46 : (t === 11 ? 1.40 : (t === 10 ? 1.32 : 1.16));
+      const half = Math.ceil(r * padRatio) + 3;
+      const size = half * 2;
+      const off = document.createElement('canvas');
+      off.width = Math.round(size * dpr);
+      off.height = Math.round(size * dpr);
+      const c = off.getContext('2d');
+      c.scale(dpr, dpr);
+      c.translate(half, half);
+
+      drawProceduralPlanet(c, t, r);
+      spriteCache[t] = { canvas: off, half };
+    }
+  }
+
+  function drawProceduralPlanet(c, tier, r) {
+    const info = TIERS[tier];
+
+    // 1. Back halves of orbital / accretion rings (behind sphere)
+    if (tier === 8) {
+      c.save();
+      c.rotate(-0.32);
+      drawSaturnRingHalf(c, r, true);
+      c.restore();
+    } else if (tier === 11) {
+      c.save();
+      c.rotate(0.36);
+      drawSupernovaRingHalf(c, r, true, 'rgba(34, 211, 238, 0.72)', 'rgba(251, 113, 133, 0.52)');
+      c.restore();
+      c.save();
+      c.rotate(-0.54);
+      drawSupernovaRingHalf(c, r * 0.94, true, 'rgba(253, 224, 71, 0.55)', 'rgba(192, 132, 252, 0.45)');
+      c.restore();
+    }
+
+    // 2. Universal Atmospheric Rim-Lighting Outer Halo + Star Prominences
+    if (tier === 10) {
+      const aura = c.createRadialGradient(0, 0, r * 0.76, 0, 0, r * 1.30);
+      aura.addColorStop(0, 'rgba(255, 200, 55, 0.62)');
+      aura.addColorStop(0.55, 'rgba(249, 115, 22, 0.28)');
+      aura.addColorStop(1, 'rgba(234, 88, 12, 0)');
+      c.fillStyle = aura;
+      c.beginPath();
+      c.arc(0, 0, r * 1.30, 0, Math.PI * 2);
+      c.fill();
+
+      // Fiery Solar Prominences & Magnetic Coronal Loops around Star limb
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.22;
+        const span = 0.21;
+        const loopR = r * (1.13 + (i % 2) * 0.06);
+        c.save();
+        c.strokeStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.78)' : 'rgba(251, 146, 60, 0.72)';
+        c.lineWidth = Math.max(2, r * 0.036);
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(Math.cos(a - span) * r * 0.96, Math.sin(a - span) * r * 0.96);
+        c.quadraticCurveTo(
+          Math.cos(a) * loopR * 1.08,
+          Math.sin(a) * loopR * 1.08,
+          Math.cos(a + span) * r * 0.96,
+          Math.sin(a + span) * r * 0.96
+        );
+        c.stroke();
+        c.restore();
+      }
+    } else if (tier === 11) {
+      const aura = c.createRadialGradient(0, 0, r * 0.72, 0, 0, r * 1.34);
+      aura.addColorStop(0, 'rgba(165, 243, 252, 0.65)');
+      aura.addColorStop(0.45, 'rgba(34, 211, 238, 0.34)');
+      aura.addColorStop(0.75, 'rgba(244, 63, 94, 0.20)');
+      aura.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      c.fillStyle = aura;
+      c.beginPath();
+      c.arc(0, 0, r * 1.34, 0, Math.PI * 2);
+      c.fill();
+    } else {
+      const haloColors = [
+        null,
+        'rgba(125, 211, 252, 0.28)',
+        'rgba(251, 146, 60, 0.30)',
+        'rgba(34, 211, 238, 0.25)',
+        'rgba(226, 232, 240, 0.22)',
+        'rgba(248, 113, 113, 0.26)',
+        'rgba(56, 189, 248, 0.32)',
+        'rgba(96, 165, 250, 0.28)',
+        'rgba(253, 224, 71, 0.26)',
+        'rgba(251, 113, 133, 0.26)'
+      ];
+      const rimGlow = c.createRadialGradient(0, 0, r * 0.86, 0, 0, r * 1.15);
+      rimGlow.addColorStop(0, haloColors[tier]);
+      rimGlow.addColorStop(1, 'rgba(7, 11, 25, 0)');
+      c.fillStyle = rimGlow;
+      c.beginPath();
+      c.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // 3. Clipped Sphere Body
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.clip();
+
+    const baseGrad = c.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.06, 0, 0, r * 1.12);
+
+    if (tier === 1) {
+      // 1. 星尘: iridescent pearl-cyan crystalline comet core
+      baseGrad.addColorStop(0, '#FFFFFF');
+      baseGrad.addColorStop(0.42, '#BAE6FD');
+      baseGrad.addColorStop(0.78, '#64748B');
+      baseGrad.addColorStop(1, '#1E293B');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      c.fillStyle = 'rgba(56, 189, 248, 0.5)';
+      c.beginPath();
+      c.arc(-r * 0.18, -r * 0.14, r * 0.38, 0, Math.PI * 2);
+      c.fill();
+
+      // Faceted crystal starlight glint
+      c.fillStyle = '#FFFFFF';
+      c.beginPath();
+      c.moveTo(r * 0.18, -r * 0.48);
+      c.lineTo(r * 0.27, -r * 0.24);
+      c.lineTo(r * 0.50, -r * 0.16);
+      c.lineTo(r * 0.27, -r * 0.08);
+      c.lineTo(r * 0.18, r * 0.15);
+      c.lineTo(r * 0.10, -r * 0.08);
+      c.lineTo(-r * 0.12, -r * 0.16);
+      c.lineTo(r * 0.10, -r * 0.24);
+      c.closePath();
+      c.fill();
+    } else if (tier === 2) {
+      // 2. 陨石: volcanic iron crust fractured with glowing magma veins
+      baseGrad.addColorStop(0, '#9A3412');
+      baseGrad.addColorStop(0.48, '#57220B');
+      baseGrad.addColorStop(1, '#1C0A04');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      //Basalt plates & impact pits
+      c.fillStyle = 'rgba(15, 6, 3, 0.52)';
+      c.beginPath();
+      c.arc(r * 0.30, r * 0.24, r * 0.25, 0, Math.PI * 2);
+      c.arc(-r * 0.36, r * 0.28, r * 0.19, 0, Math.PI * 2);
+      c.fill();
+
+      // Glowing branching magma veins (outer orange bloom + molten yellow-white core)
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      const drawMagmaPath = () => {
+        c.beginPath();
+        c.moveTo(-r * 0.68, -r * 0.22);
+        c.lineTo(-r * 0.18, -r * 0.04);
+        c.lineTo(r * 0.22, -r * 0.44);
+        c.moveTo(-r * 0.18, -r * 0.04);
+        c.lineTo(r * 0.14, r * 0.36);
+        c.lineTo(r * 0.54, r * 0.16);
+        c.moveTo(-r * 0.32, r * 0.02);
+        c.lineTo(-r * 0.48, r * 0.42);
+      };
+      c.strokeStyle = 'rgba(249, 115, 22, 0.85)';
+      c.lineWidth = r * 0.19;
+      drawMagmaPath();
+      c.stroke();
+
+      c.strokeStyle = '#FDE047';
+      c.lineWidth = r * 0.085;
+      drawMagmaPath();
+      c.stroke();
+
+      c.strokeStyle = '#FFFFFF';
+      c.lineWidth = r * 0.035;
+      drawMagmaPath();
+      c.stroke();
+    } else if (tier === 3) {
+      // 3. 小行星: slate-cobalt fragment with glowing cyan crystal fissures
+      baseGrad.addColorStop(0, '#94A3B8');
+      baseGrad.addColorStop(0.52, '#475569');
+      baseGrad.addColorStop(1, '#0F172A');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      // Glowing bioluminescent cyan mineral seams
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      const drawSeam = () => {
+        c.beginPath();
+        c.moveTo(-r * 0.62, -r * 0.12);
+        c.lineTo(-r * 0.12, r * 0.10);
+        c.lineTo(r * 0.46, -r * 0.32);
+        c.moveTo(-r * 0.12, r * 0.10);
+        c.lineTo(r * 0.08, r * 0.52);
+      };
+      c.strokeStyle = 'rgba(34, 211, 238, 0.48)';
+      c.lineWidth = 3.6;
+      drawSeam();
+      c.stroke();
+
+      c.strokeStyle = '#A5F3FC';
+      c.lineWidth = 1.5;
+      drawSeam();
+      c.stroke();
+
+      const pits = [[-0.28, -0.36, 0.19], [0.32, 0.24, 0.22], [-0.26, 0.38, 0.15]];
+      pits.forEach(([px, py, pr]) => {
+        c.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        c.beginPath();
+        c.arc(px * r, py * r, pr * r, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = 'rgba(186, 230, 253, 0.42)';
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.arc(px * r, py * r, pr * r, -Math.PI * 0.85, -Math.PI * 0.15);
+        c.stroke();
+      });
+    } else if (tier === 4) {
+      // 4. 月球: alabaster lunar globe with mare seas, ejecta rays & ringed craters
+      baseGrad.addColorStop(0, '#FFFFFF');
+      baseGrad.addColorStop(0.56, '#CBD5E1');
+      baseGrad.addColorStop(1, '#475569');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      // Lunar mare basins
+      c.fillStyle = 'rgba(71, 85, 105, 0.26)';
+      c.beginPath();
+      c.arc(-r * 0.18, -r * 0.10, r * 0.44, 0, Math.PI * 2);
+      c.arc(r * 0.26, r * 0.12, r * 0.32, 0, Math.PI * 2);
+      c.fill();
+
+      // Subtle Tycho ejecta rays
+      c.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+      c.lineWidth = 1.1;
+      for (let i = 0; i < 5; i++) {
+        const ra = -0.6 + i * 0.52;
+        c.beginPath();
+        c.moveTo(r * 0.14, r * 0.32);
+        c.lineTo(r * 0.14 + Math.cos(ra) * r * 0.65, r * 0.32 + Math.sin(ra) * r * 0.65);
+        c.stroke();
+      }
+
+      const craters = [
+        [-0.32, -0.26, 0.20],
+        [0.28, -0.24, 0.15],
+        [0.14, 0.32, 0.23],
+        [-0.36, 0.28, 0.14]
+      ];
+      craters.forEach(([cx, cy, cr]) => {
+        c.fillStyle = 'rgba(51, 65, 85, 0.44)';
+        c.beginPath();
+        c.arc(cx * r, cy * r, cr * r, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        c.lineWidth = 1.3;
+        c.beginPath();
+        c.arc(cx * r, cy * r, cr * r, -Math.PI * 0.86, -Math.PI * 0.12);
+        c.stroke();
+      });
+    } else if (tier === 5) {
+      // 5. 火星: rust-terracotta desert belts, canyon rift & gleaming polar caps
+      baseGrad.addColorStop(0, '#FDBA74');
+      baseGrad.addColorStop(0.36, '#EF4444');
+      baseGrad.addColorStop(0.78, '#B91C1C');
+      baseGrad.addColorStop(1, '#450A0A');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      c.save();
+      c.rotate(-0.22);
+      c.fillStyle = 'rgba(127, 29, 29, 0.46)';
+      c.beginPath();
+      c.ellipse(-r * 0.1, -r * 0.22, r * 0.95, r * 0.14, 0.08, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = 'rgba(254, 215, 170, 0.28)';
+      c.fillRect(-r * 1.2, 0.02 * r, r * 2.4, r * 0.16);
+
+      // Valles Marineris canyon rift
+      c.strokeStyle = 'rgba(69, 10, 10, 0.65)';
+      c.lineWidth = r * 0.07;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-r * 0.48, r * 0.06);
+      c.quadraticCurveTo(0, r * 0.14, r * 0.46, r * 0.02);
+      c.stroke();
+
+      // North & South Polar Ice Caps
+      c.fillStyle = 'rgba(248, 250, 252, 0.88)';
+      c.beginPath();
+      c.ellipse(0, -r * 0.90, r * 0.56, r * 0.22, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = 'rgba(226, 232, 240, 0.62)';
+      c.beginPath();
+      c.ellipse(0, r * 0.94, r * 0.42, r * 0.15, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    } else if (tier === 6) {
+      // 6. 地球: sapphire ocean, turquoise shelves, lush continents & swirling clouds
+      baseGrad.addColorStop(0, '#38BDF8');
+      baseGrad.addColorStop(0.46, '#0284C7');
+      baseGrad.addColorStop(0.84, '#0369A1');
+      baseGrad.addColorStop(1, '#082F49');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      // Turquoise coastal shallows
+      c.fillStyle = 'rgba(34, 211, 238, 0.34)';
+      c.beginPath();
+      c.ellipse(-r * 0.30, -r * 0.18, r * 0.45, r * 0.30, -0.38, 0, Math.PI * 2);
+      c.ellipse(r * 0.32, r * 0.22, r * 0.40, r * 0.32, 0.35, 0, Math.PI * 2);
+      c.fill();
+
+      // Sculpted emerald-jade continents + sunlit highlands
+      c.fillStyle = '#10B981';
+      c.beginPath();
+      c.ellipse(-r * 0.32, -r * 0.20, r * 0.38, r * 0.23, -0.42, 0, Math.PI * 2);
+      c.ellipse(-r * 0.14, r * 0.02, r * 0.18, r * 0.22, 0.3, 0, Math.PI * 2);
+      c.fill();
+
+      c.beginPath();
+      c.ellipse(r * 0.32, r * 0.22, r * 0.34, r * 0.25, 0.35, 0, Math.PI * 2);
+      c.ellipse(r * 0.20, -r * 0.44, r * 0.23, r * 0.14, 0.2, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = 'rgba(163, 230, 53, 0.46)';
+      c.beginPath();
+      c.ellipse(-r * 0.34, -r * 0.23, r * 0.22, r * 0.11, -0.42, 0, Math.PI * 2);
+      c.ellipse(r * 0.28, r * 0.18, r * 0.18, r * 0.12, 0.35, 0, Math.PI * 2);
+      c.fill();
+
+      // Polar ice cap
+      c.fillStyle = 'rgba(240, 249, 255, 0.82)';
+      c.beginPath();
+      c.ellipse(-r * 0.08, -r * 0.92, r * 0.48, r * 0.16, -0.1, 0, Math.PI * 2);
+      c.fill();
+
+      // Lush Swirling Cloud Ribbons (subtle ocean shadow + crisp white cloud deck)
+      const drawClouds = (offsetY, col, alpha) => {
+        c.save();
+        c.translate(0, offsetY);
+        c.strokeStyle = col;
+        c.globalAlpha = alpha;
+        c.lineCap = 'round';
+        c.lineWidth = r * 0.095;
+        c.beginPath();
+        c.arc(0, 0, r * 0.64, -0.65, 0.82);
+        c.stroke();
+        c.lineWidth = r * 0.08;
+        c.beginPath();
+        c.arc(-r * 0.08, r * 0.06, r * 0.44, 1.95, 3.55);
+        c.stroke();
+        c.lineWidth = r * 0.065;
+        c.beginPath();
+        c.arc(r * 0.12, -r * 0.1, r * 0.78, 2.35, 3.25);
+        c.stroke();
+        c.restore();
+      };
+      drawClouds(r * 0.045, '#082F49', 0.32);
+      drawClouds(0, '#FFFFFF', 0.84);
+    } else if (tier === 7) {
+      // 7. 海王星: ultramarine jetstreams, icy methane cirrus & Great Dark Vortex
+      baseGrad.addColorStop(0, '#BAE6FD');
+      baseGrad.addColorStop(0.36, '#3B82F6');
+      baseGrad.addColorStop(0.75, '#1D4ED8');
+      baseGrad.addColorStop(1, '#0F172A');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      c.save();
+      c.rotate(0.18);
+      const stripes = [
+        [-0.66, 0.13, 'rgba(125, 211, 252, 0.45)'],
+        [-0.36, 0.16, 'rgba(30, 58, 138, 0.56)'],
+        [-0.06, 0.15, 'rgba(56, 189, 248, 0.46)'],
+        [0.22,  0.19, 'rgba(23, 37, 84, 0.58)'],
+        [0.52,  0.14, 'rgba(125, 211, 252, 0.38)']
+      ];
+      stripes.forEach(([sy, sh, col]) => {
+        c.fillStyle = col;
+        c.fillRect(-r * 1.2, sy * r, r * 2.4, sh * r);
+      });
+
+      // High-altitude white methane cirrus streaks
+      c.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+      c.lineWidth = r * 0.045;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-r * 0.55, -r * 0.24);
+      c.quadraticCurveTo(-r * 0.15, -r * 0.30, r * 0.28, -r * 0.22);
+      c.moveTo(-r * 0.35, r * 0.44);
+      c.quadraticCurveTo(r * 0.08, r * 0.39, r * 0.48, r * 0.46);
+      c.stroke();
+
+      // Supersonic Dark Vortex eye
+      c.fillStyle = 'rgba(15, 23, 42, 0.68)';
+      c.beginPath();
+      c.ellipse(r * 0.22, r * 0.10, r * 0.25, r * 0.15, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = 'rgba(186, 230, 253, 0.82)';
+      c.lineWidth = 1.8;
+      c.stroke();
+      c.restore();
+    } else if (tier === 8) {
+      // 8. 土星: silky champagne-gold gas bands & subtle ring shadow
+      baseGrad.addColorStop(0, '#FFFBEB');
+      baseGrad.addColorStop(0.42, '#F59E0B');
+      baseGrad.addColorStop(0.82, '#B45309');
+      baseGrad.addColorStop(1, '#451A03');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      c.save();
+      c.rotate(-0.32);
+      c.fillStyle = 'rgba(254, 243, 199, 0.45)';
+      c.fillRect(-r * 1.2, -r * 0.46, r * 2.4, r * 0.17);
+      c.fillRect(-r * 1.2, r * 0.10, r * 2.4, r * 0.19);
+      c.fillStyle = 'rgba(120, 53, 15, 0.44)';
+      c.fillRect(-r * 1.2, -r * 0.22, r * 2.4, r * 0.18);
+      c.fillRect(-r * 1.2, r * 0.36, r * 2.4, r * 0.17);
+      // Soft cast shadow of rings across equator
+      c.fillStyle = 'rgba(28, 10, 4, 0.34)';
+      c.fillRect(-r * 1.2, r * 0.01, r * 2.4, r * 0.09);
+      c.restore();
+    } else if (tier === 9) {
+      // 9. 木星: marbled turbulent belts, festoon eddies & layered Great Red Spot
+      baseGrad.addColorStop(0, '#FFF7ED');
+      baseGrad.addColorStop(0.45, '#EA580C');
+      baseGrad.addColorStop(0.84, '#9A3412');
+      baseGrad.addColorStop(1, '#431407');
+      c.fillStyle = baseGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      const bands = [
+        [-0.78, 0.16, 'rgba(154, 52, 18, 0.56)'],
+        [-0.48, 0.18, 'rgba(255, 237, 213, 0.56)'],
+        [-0.22, 0.22, 'rgba(194, 65, 12, 0.62)'],
+        [0.06,  0.18, 'rgba(255, 247, 237, 0.54)'],
+        [0.30,  0.24, 'rgba(124, 45, 18, 0.64)'],
+        [0.60,  0.17, 'rgba(253, 186, 116, 0.45)']
+      ];
+      bands.forEach(([by, bh, col]) => {
+        c.fillStyle = col;
+        c.fillRect(-r * 1.2, by * r, r * 2.4, bh * r);
+      });
+
+      // Swirling cloud festoons along equatorial belt
+      c.fillStyle = 'rgba(255, 237, 213, 0.42)';
+      for (let k = -2; k <= 2; k++) {
+        c.beginPath();
+        c.ellipse(k * r * 0.36, -r * 0.01, r * 0.14, r * 0.06, 0.2, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // Layered Great Red Spot vortex
+      c.save();
+      c.translate(r * 0.22, r * 0.24);
+      c.rotate(0.1);
+      c.fillStyle = '#FFE4E6';
+      c.beginPath();
+      c.ellipse(0, 0, r * 0.30, r * 0.20, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#E11D48';
+      c.beginPath();
+      c.ellipse(0, 0, r * 0.26, r * 0.165, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = '#FECDD3';
+      c.lineWidth = 2.1;
+      c.beginPath();
+      c.ellipse(0, 0, r * 0.16, r * 0.09, 0, 0, Math.PI * 1.5);
+      c.stroke();
+      c.restore();
+    } else if (tier === 10) {
+      // 10. 恒星: blazing white-gold solar photosphere & magnetic plasma granulation
+      const sunGrad = c.createRadialGradient(-r * 0.15, -r * 0.15, r * 0.04, 0, 0, r);
+      sunGrad.addColorStop(0, '#FFFFFF');
+      sunGrad.addColorStop(0.34, '#FEF9C3');
+      sunGrad.addColorStop(0.70, '#FFB020');
+      sunGrad.addColorStop(1, '#EA580C');
+      c.fillStyle = sunGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      // Solar plasma convection arcs
+      c.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+      c.lineWidth = 2.6;
+      c.lineCap = 'round';
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        c.beginPath();
+        c.arc(Math.cos(a) * r * 0.38, Math.sin(a) * r * 0.38, r * 0.26, a, a + 2.1);
+        c.stroke();
+      }
+      c.strokeStyle = 'rgba(234, 88, 12, 0.45)';
+      c.lineWidth = 2.2;
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.4;
+        c.beginPath();
+        c.arc(Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58, r * 0.20, a + 0.5, a + 2.4);
+        c.stroke();
+      }
+    } else if (tier === 11) {
+      // 11. 超新星: diamond-white & cyan-rose prism singularity core
+      const novaGrad = c.createRadialGradient(0, 0, r * 0.03, 0, 0, r);
+      novaGrad.addColorStop(0, '#FFFFFF');
+      novaGrad.addColorStop(0.24, '#E0F2FE');
+      novaGrad.addColorStop(0.50, '#22D3EE');
+      novaGrad.addColorStop(0.76, '#F43F5E');
+      novaGrad.addColorStop(1, '#3B0764');
+      c.fillStyle = novaGrad;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      // 12-Ray Prismatic Starburst inside core
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const len = i % 2 === 0 ? r * 0.92 : r * 0.62;
+        c.strokeStyle = i % 3 === 0 ? 'rgba(255, 255, 255, 0.92)' : 'rgba(253, 224, 71, 0.75)';
+        c.lineWidth = i % 2 === 0 ? 3.0 : 1.8;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+        c.stroke();
+      }
+
+      // Concentric chromatic diffraction rings
+      c.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.arc(0, 0, r * 0.44, 0, Math.PI * 2);
+      c.stroke();
+
+      c.strokeStyle = 'rgba(255, 196, 46, 0.8)';
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.arc(0, 0, r * 0.70, 0, Math.PI * 2);
+      c.stroke();
+    }
+
+    // 4. Universal 3D Marble / Planet Volume Shading & Specular Crescent Reflection
+    if (tier < 10) {
+      // Deep crescent night-side terminator shadow (bottom-right)
+      const shade = c.createRadialGradient(-r * 0.38, -r * 0.38, r * 0.36, r * 0.24, r * 0.24, r * 1.18);
+      shade.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      shade.addColorStop(0.62, 'rgba(7, 11, 25, 0.14)');
+      shade.addColorStop(0.88, 'rgba(5, 8, 22, 0.52)');
+      shade.addColorStop(1, 'rgba(4, 7, 18, 0.64)');
+      c.fillStyle = shade;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      // Fresnel atmospheric rim bounce-light on terminator limb
+      const fresnel = c.createRadialGradient(-r * 0.12, -r * 0.12, r * 0.74, 0, 0, r * 1.02);
+      fresnel.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      fresnel.addColorStop(0.82, 'rgba(255, 255, 255, 0)');
+      fresnel.addColorStop(1, info.accent);
+      c.save();
+      c.globalAlpha = 0.32;
+      c.fillStyle = fresnel;
+      c.fillRect(-r, -r, r * 2, r * 2);
+      c.restore();
+    }
+
+    // Crisp Specular Crescent Reflection (top-left 3D marble gloss)
+    c.save();
+    c.strokeStyle = tier >= 10 ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.54)';
+    c.lineWidth = Math.max(1.4, r * 0.065);
+    c.lineCap = 'round';
+    c.beginPath();
+    c.arc(0, 0, r * 0.80, Math.PI * 1.08, Math.PI * 1.44);
+    c.stroke();
+
+    // Soft glossy secondary highlight bead
+    c.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    c.beginPath();
+    c.ellipse(-r * 0.44, -r * 0.48, Math.max(1.5, r * 0.09), Math.max(1.0, r * 0.05), -0.72, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    c.restore(); // End sphere clip
+
+    // 5. Crisp Atmospheric Spherical Boundary Rim
+    c.strokeStyle = tier === 11 ? '#A5F3FC' : (tier === 10 ? '#FEF08A' : info.accent);
+    c.globalAlpha = tier >= 10 ? 0.88 : 0.52;
+    c.lineWidth = Math.max(1.25, Math.min(2.4, r * 0.036));
+    c.beginPath();
+    c.arc(0, 0, r - 0.6, 0, Math.PI * 2);
+    c.stroke();
+    c.globalAlpha = 1;
+
+    // 6. Front halves of Saturn multi-band rings & Supernova prism accretion halo
+    if (tier === 8) {
+      c.save();
+      c.rotate(-0.32);
+      drawSaturnRingHalf(c, r, false);
+      c.restore();
+    } else if (tier === 11) {
+      c.save();
+      c.rotate(-0.54);
+      drawSupernovaRingHalf(c, r * 0.94, false, 'rgba(253, 224, 71, 0.62)', 'rgba(192, 132, 252, 0.52)');
+      c.restore();
+      c.save();
+      c.rotate(0.36);
+      drawSupernovaRingHalf(c, r, false, 'rgba(34, 211, 238, 0.85)', 'rgba(251, 113, 133, 0.65)');
+      c.restore();
+    }
+  }
+
+  function drawSaturnRingHalf(c, r, isBack) {
+    const startA = isBack ? Math.PI : 0;
+    const endA = isBack ? Math.PI * 2 : Math.PI;
+
+    // Outer delicate F-ring filament
+    c.beginPath();
+    c.ellipse(0, 0, r * 1.42, r * 0.43, 0, startA, endA);
+    c.strokeStyle = 'rgba(254, 243, 199, 0.45)';
+    c.lineWidth = Math.max(1, r * 0.022);
+    c.stroke();
+
+    // Rose-amber A-ring (outside Cassini Division)
+    c.beginPath();
+    c.ellipse(0, 0, r * 1.34, r * 0.40, 0, startA, endA);
+    c.strokeStyle = 'rgba(251, 191, 36, 0.68)';
+    c.lineWidth = r * 0.068;
+    c.stroke();
+
+    // Luminous champagne-gold main B-ring (inside Cassini Division)
+    c.beginPath();
+    c.ellipse(0, 0, r * 1.21, r * 0.35, 0, startA, endA);
+    c.strokeStyle = 'rgba(254, 240, 138, 0.84)';
+    c.lineWidth = r * 0.092;
+    c.stroke();
+
+    // Translucent inner C-ring gauze
+    c.beginPath();
+    c.ellipse(0, 0, r * 1.10, r * 0.30, 0, startA, endA);
+    c.strokeStyle = 'rgba(217, 119, 6, 0.38)';
+    c.lineWidth = r * 0.042;
+    c.stroke();
+  }
+
+  function drawSupernovaRingHalf(c, r, isBack, outerCol, innerCol) {
+    const startA = isBack ? Math.PI : 0;
+    const endA = isBack ? Math.PI * 2 : Math.PI;
+
+    c.beginPath();
+    c.ellipse(0, 0, r * 1.34, r * 0.38, 0, startA, endA);
+    c.strokeStyle = outerCol;
+    c.lineWidth = r * 0.052;
+    c.stroke();
+
+    c.beginPath();
+    c.ellipse(0, 0, r * 1.20, r * 0.32, 0, startA, endA);
+    c.strokeStyle = innerCol;
+    c.lineWidth = r * 0.036;
+    c.stroke();
+  }
+
+  // Persistent Game State
+  let saveState = {
+    bestScore: 0,
+    bestTier: 1,
+    soundOn: true,
+    activeBoard: null
+  };
+
+  let score = 0;
+  let energy = 40;
+  let currentTier = 1;
+  let nextTier = 2;
+  let dropX = VW * 0.5;
+  let dropCooldown = 0;
+  let mergesCount = 0;
+  let comboCount = 0;
+  let comboTimer = 0;
+  let maxCombo = 1;
+  let showTierBadge = true;
+  let activeSkillMode = null; // null | 'vaporize' | 'upgrade'
+  let gamePhase = 'playing'; // 'playing' | 'modal' | 'gameover'
+
+  let planets = [];
+  let particles = [];
+  let floatTexts = [];
+  let shockwaves = [];
+  let mergeBlooms = [];
+  let laserBeams = [];
+  let nextPlanetId = 1;
+
+  // Visual chamber shake offset (引力震荡 & supernova)
+  let shakeTimer = 0;
+  let shakeIntensity = 0;
+
+  // Viewport mapping
+  let cssW = 408;
+  let cssH = 596;
+  let viewScale = 1;
+  let viewOffsetX = 0;
+  let viewOffsetY = 0;
+  let currentDpr = 1;
+
+  // Twinkling foreground observatory stars & occasional shooting star
+  const fgStarColors = ['#E0F2FE', '#FEF3C7', '#FCE7F3', '#A5F3FC', '#F8FAFC'];
+  const fgStars = Array.from({ length: 28 }, (_, i) => ({
+    x: ((i * 113 + 23) % (VW + 36)) - 18,
+    y: ((i * 167 + 19) % (VH + 40)) - 20,
+    r: i % 6 === 0 ? 1.65 : (i % 2 === 0 ? 1.15 : 0.85),
+    baseA: 0.24 + (i % 5) * 0.08,
+    speed: 0.0016 + (i % 7) * 0.00045,
+    phase: i * 1.37,
+    color: fgStarColors[i % fgStarColors.length]
+  }));
+
+  let shootingStar = {
+    active: false,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    len: 68,
+    life: 0,
+    maxLife: 0.75,
+    cooldown: 3.6
+  };
+
+  function pickSpawnTier() {
+    const cap = Math.min(5, Math.max(3, getHighestTierOnBoard()));
+    const weights = [0.30, 0.27, 0.21, 0.14, 0.08].slice(0, cap);
+    const total = weights.reduce((acc, w) => acc + w, 0);
+    let roll = Math.random() * total;
+    for (let i = 0; i < weights.length; i++) {
+      roll -= weights[i];
+      if (roll <= 0) return i + 1;
+    }
+    return 1;
+  }
+
+  function getHighestTierOnBoard() {
+    let hi = 1;
+    for (let i = 0; i < planets.length; i++) {
+      if (planets[i].tier > hi) hi = planets[i].tier;
+    }
+    return Math.max(hi, Math.min(5, saveState.bestTier));
+  }
+
+  function clampDropX(x, tier) {
+    const r = TIERS[tier].r;
+    return Math.max(CHAMBER_LEFT + r + 1, Math.min(CHAMBER_RIGHT - r - 1, x));
+  }
+
+  function createPlanet(x, y, tier, isMerged = false, prevR = null) {
+    const info = TIERS[tier];
+    const r = info.r;
+    const clampedX = Math.max(CHAMBER_LEFT + r, Math.min(CHAMBER_RIGHT - r, x));
+    const clampedY = Math.min(CHAMBER_FLOOR - r, Math.max(-60, y));
+    return {
+      id: nextPlanetId++,
+      x: clampedX,
+      y: clampedY,
+      vx: 0,
+      vy: 0,
+      tier,
+      r,
+      physR: isMerged && prevR ? prevR : r,
+      growTimer: isMerged ? 0 : 1,
+      startR: isMerged && prevR ? prevR : r,
+      mass: r * r,
+      angle: (Math.random() - 0.5) * 0.5,
+      angVel: 0,
+      age: isMerged ? 1.9 : 0, // merged balls already settled in chamber
+      dangerTime: 0,
+      popTimer: isMerged ? 0 : 1,
+      removing: false
+    };
+  }
+
+  // Elastic pop scale curve: 0.70 -> 1.12 -> 1.00 over 0.28s
+  function getPopScale(popTimer) {
+    if (prefersReducedMotion || popTimer >= 0.28) return 1;
+    if (popTimer < 0.11) {
+      const t = popTimer / 0.11;
+      const ease = 1 - (1 - t) * (1 - t);
+      return 0.70 + (1.12 - 0.70) * ease;
+    }
+    const t = (popTimer - 0.11) / 0.17;
+    const smooth = t * t * (3 - 2 * t);
+    return 1.12 + (1.00 - 1.12) * smooth;
+  }
+
+  // Particle & Additive Stardust Bloom Spawners (strictly capped at <= 120)
+  function addParticle(x, y, vx, vy, color, size, life, isStar = false) {
+    if (prefersReducedMotion && particles.length > 24) return;
+    while (particles.length >= MAX_PARTICLES) {
+      particles.shift();
+    }
+    particles.push({ x, y, vx, vy, color, size, life, maxLife: life, isStar });
+  }
+
+  function spawnMergeBloom(x, y, radius, primary, accent, life = 0.34) {
+    if (prefersReducedMotion) return;
+    if (mergeBlooms.length >= 16) mergeBlooms.shift();
+    mergeBlooms.push({
+      x,
+      y,
+      r: radius,
+      primary,
+      accent,
+      life,
+      maxLife: life
+    });
+  }
+
+  function spawnBurst(x, y, color, accent, count, speedScale = 1) {
+    const n = prefersReducedMotion ? Math.min(5, count) : count;
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.42;
+      const spd = (58 + Math.random() * 155) * speedScale;
+      const palette = i % 3 === 0 ? '#FFFFFF' : (i % 2 === 0 ? color : accent);
+      addParticle(
+        x,
+        y,
+        Math.cos(a) * spd,
+        Math.sin(a) * spd - 28,
+        palette,
+        2.1 + Math.random() * 3.0,
+        0.36 + Math.random() * 0.28,
+        i % 3 === 0
+      );
+    }
+  }
+
+  function addFloatText(x, y, text, color, isCombo = false) {
+    if (floatTexts.length > 16) floatTexts.shift();
+    floatTexts.push({
+      x: Math.max(66, Math.min(VW - 66, x)),
+      y: Math.max(92, y),
+      text,
+      color,
+      isCombo,
+      life: isCombo ? 0.98 : 0.85,
+      maxLife: isCombo ? 0.98 : 0.85
+    });
+  }
+
+  // Toast helper
+  let toastTimeout = 0;
+  function showToast(msg) {
+    stageToast.textContent = msg;
+    stageToast.classList.add('visible');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      stageToast.classList.remove('visible');
+    }, 1850);
+  }
+
+  // Persistence: Load & Save exact board state under 'arcade_merge_v1'
+  function loadSavedGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) {
+        initFreshBoard(false);
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        saveState.bestScore = Number.isFinite(parsed.bestScore) ? Math.max(0, Math.floor(parsed.bestScore)) : 0;
+        saveState.bestTier = Number.isFinite(parsed.bestTier) ? Math.max(1, Math.min(11, Math.floor(parsed.bestTier))) : 1;
+        saveState.soundOn = typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true;
+
+        const board = parsed.activeBoard;
+        if (board && typeof board === 'object' && Array.isArray(board.planets)) {
+          score = Number.isFinite(board.score) ? Math.max(0, Math.floor(board.score)) : 0;
+          energy = Number.isFinite(board.energy) ? Math.max(0, Math.min(MAX_ENERGY, Math.floor(board.energy))) : 40;
+          currentTier = clampInt(board.currentTier, 1, 5, 1);
+          nextTier = clampInt(board.nextTier, 1, 5, 2);
+          mergesCount = Number.isFinite(board.mergesCount) ? Math.max(0, Math.floor(board.mergesCount)) : 0;
+          maxCombo = Number.isFinite(board.maxCombo) ? Math.max(1, Math.floor(board.maxCombo)) : 1;
+          showTierBadge = typeof board.showTierBadge === 'boolean' ? board.showTierBadge : true;
+          dropX = clampDropX(Number.isFinite(board.dropX) ? board.dropX : VW * 0.5, currentTier);
+
+          planets = [];
+          for (let i = 0; i < board.planets.length; i++) {
+            const sp = board.planets[i];
+            if (!sp || typeof sp !== 'object') continue;
+            const tier = clampInt(sp.tier, 1, 11, 1);
+            const p = createPlanet(
+              Number.isFinite(sp.x) ? sp.x : VW * 0.5,
+              Number.isFinite(sp.y) ? sp.y : CHAMBER_FLOOR - TIERS[tier].r,
+              tier,
+              false
+            );
+            p.vx = Number.isFinite(sp.vx) ? Math.max(-600, Math.min(600, sp.vx)) : 0;
+            p.vy = Number.isFinite(sp.vy) ? Math.max(-600, Math.min(600, sp.vy)) : 0;
+            p.angle = Number.isFinite(sp.angle) ? sp.angle : 0;
+            p.angVel = Number.isFinite(sp.angVel) ? Math.max(-10, Math.min(10, sp.angVel)) : 0;
+            p.age = Number.isFinite(sp.age) ? Math.max(0, sp.age) : 2.0;
+            p.dangerTime = Number.isFinite(sp.dangerTime) ? Math.max(0, Math.min(2.9, sp.dangerTime)) : 0;
+            planets.push(p);
+          }
+
+          if (planets.length > 0 || score > 0) {
+            showToast('已恢复上次星舱进度');
+          }
+          syncUI();
+          return;
+        }
+      }
+    } catch (_) {
+      // Ignore storage access errors in restricted webviews
+    }
+    initFreshBoard(false);
+  }
+
+  function clampInt(val, min, max, fallback) {
+    if (!Number.isFinite(val)) return fallback;
+    return Math.max(min, Math.min(max, Math.floor(val)));
+  }
+
+  function persistState(includeActiveBoard = true) {
+    if (score > saveState.bestScore) saveState.bestScore = score;
+    saveState.activeBoard = includeActiveBoard
+      ? {
+          score,
+          energy,
+          currentTier,
+          nextTier,
+          dropX: Math.round(dropX * 10) / 10,
+          mergesCount,
+          maxCombo,
+          showTierBadge,
+          planets: planets.map((p) => ({
+            x: Math.round(p.x * 100) / 100,
+            y: Math.round(p.y * 100) / 100,
+            vx: Math.round(p.vx * 10) / 10,
+            vy: Math.round(p.vy * 10) / 10,
+            tier: p.tier,
+            angle: Math.round(p.angle * 1000) / 1000,
+            angVel: Math.round(p.angVel * 100) / 100,
+            age: Math.round(p.age * 100) / 100,
+            dangerTime: Math.round(p.dangerTime * 100) / 100
+          }))
+        }
+      : null;
+
+    try {
+      localStorage.setItem(
+        SAVE_KEY,
+        JSON.stringify({
+          bestScore: saveState.bestScore,
+          bestTier: saveState.bestTier,
+          soundOn: saveState.soundOn,
+          activeBoard: saveState.activeBoard
+        })
+      );
+    } catch (_) {
+      // Safe fallback when storage is full or disabled
+    }
+  }
+
+  function initFreshBoard(saveNow = true) {
+    score = 0;
+    energy = 40;
+    planets = [];
+    particles = [];
+    floatTexts = [];
+    shockwaves = [];
+    mergeBlooms = [];
+    laserBeams = [];
+    mergesCount = 0;
+    comboCount = 0;
+    comboTimer = 0;
+    maxCombo = 1;
+    dropCooldown = 0;
+    activeSkillMode = null;
+    gamePhase = 'playing';
+    currentTier = 1;
+    nextTier = 2;
+    dropX = VW * 0.5;
+    legendOverlay.classList.add('hidden');
+    gameOverOverlay.classList.add('hidden');
+    updateTargetBanner();
+    syncUI();
+    if (saveNow) persistState(true);
+  }
+
+  // UI & HUD Synchronization
+  function syncUI() {
+    if (score > saveState.bestScore) saveState.bestScore = score;
+    hudScore.textContent = score.toLocaleString('zh-CN');
+    hudBest.textContent = saveState.bestScore.toLocaleString('zh-CN');
+
+    if (btnSoundLabel) {
+      btnSoundLabel.textContent = saveState.soundOn ? '音' : '静';
+    } else {
+      btnSound.textContent = saveState.soundOn ? '音' : '静';
+    }
+    btnSound.classList.toggle('active-toggle', saveState.soundOn);
+    btnToggleBadges.textContent = `阶数角标：${showTierBadge ? '开启' : '关闭'}`;
+
+    // Energy Bar + Unlocked Shimmer State
+    const pct = Math.max(0, Math.min(100, (energy / MAX_ENERGY) * 100));
+    energyFill.style.width = `${pct.toFixed(1)}%`;
+    energyText.textContent = `${energy} / ${MAX_ENERGY}`;
+    if (energyTrack) {
+      energyTrack.classList.toggle('unlocked', energy >= SKILL_COSTS.shake);
+    }
+
+    // Skill Buttons State
+    const hasAnyBall = planets.length > 0;
+    const hasUpgradable = planets.some((p) => p.tier >= 1 && p.tier <= 8);
+
+    btnSkillShake.disabled = energy < SKILL_COSTS.shake || !hasAnyBall;
+    btnSkillRay.disabled = energy < SKILL_COSTS.vaporize || !hasAnyBall;
+    btnSkillUpgrade.disabled = energy < SKILL_COSTS.upgrade || !hasUpgradable;
+
+    btnSkillShake.classList.toggle('ready-amber', !btnSkillShake.disabled);
+    btnSkillRay.classList.toggle('ready-coral', !btnSkillRay.disabled);
+    btnSkillUpgrade.classList.toggle('ready-emerald', !btnSkillUpgrade.disabled);
+
+    btnSkillRay.classList.toggle('targeting-coral', activeSkillMode === 'vaporize');
+    btnSkillUpgrade.classList.toggle('targeting-emerald', activeSkillMode === 'upgrade');
+
+    renderNextPreview();
+    renderEvoChainBar();
+  }
+
+  function updateTargetBanner() {
+    if (!activeSkillMode) {
+      targetBanner.classList.remove('active', 'mode-upgrade');
+      return;
+    }
+    targetBanner.classList.add('active');
+    if (activeSkillMode === 'vaporize') {
+      targetBanner.classList.remove('mode-upgrade');
+      targetBannerText.textContent = '碎星射线瞄准：点击任意天体将其汽化';
+    } else if (activeSkillMode === 'upgrade') {
+      targetBanner.classList.add('mode-upgrade');
+      targetBannerText.textContent = '跃迁升阶瞄准：点击 1 至 8 阶天体直接升阶';
+    }
+  }
+
+  function renderNextPreview() {
+    const dpr = currentDpr || 1;
+    const size = 24;
+    if (nextCanvas.width !== Math.round(size * dpr)) {
+      nextCanvas.width = Math.round(size * dpr);
+      nextCanvas.height = Math.round(size * dpr);
+    }
+    nextCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    nextCtx.clearRect(0, 0, size, size);
+
+    const sp = spriteCache[nextTier];
+    if (!sp) return;
+    const drawR = 9.5;
+    const scale = drawR / TIERS[nextTier].r;
+    const drawHalf = sp.half * scale;
+    nextCtx.drawImage(sp.canvas, 12 - drawHalf, 12 - drawHalf, drawHalf * 2, drawHalf * 2);
+  }
+
+  function renderEvoChainBar() {
+    const rect = evoBarCanvas.getBoundingClientRect();
+    const w = Math.max(280, rect.width || 380);
+    const h = 30;
+    const dpr = currentDpr || 1;
+    const targetW = Math.round(w * dpr);
+    const targetH = Math.round(h * dpr);
+    if (evoBarCanvas.width !== targetW || evoBarCanvas.height !== targetH) {
+      evoBarCanvas.width = targetW;
+      evoBarCanvas.height = targetH;
+    }
+
+    evoBarCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    evoBarCtx.clearRect(0, 0, w, h);
+
+    const presentTiers = new Set(planets.map((p) => p.tier));
+    const padX = 14;
+    const step = (w - padX * 2) / 10;
+    const cy = h * 0.5;
+
+    // Illuminated Evolution Conduit Track (recessed rail + glowing unlocked plasma line)
+    evoBarCtx.strokeStyle = 'rgba(100, 145, 215, 0.22)';
+    evoBarCtx.lineWidth = 2.2;
+    evoBarCtx.lineCap = 'round';
+    evoBarCtx.beginPath();
+    evoBarCtx.moveTo(padX, cy);
+    evoBarCtx.lineTo(w - padX, cy);
+    evoBarCtx.stroke();
+
+    const maxUnlocked = Math.max(1, saveState.bestTier);
+    if (maxUnlocked > 1) {
+      const endX = padX + (maxUnlocked - 1) * step;
+      const railGrad = evoBarCtx.createLinearGradient(padX, cy, endX, cy);
+      railGrad.addColorStop(0, 'rgba(34, 211, 238, 0.65)');
+      railGrad.addColorStop(0.6, 'rgba(52, 211, 153, 0.65)');
+      railGrad.addColorStop(1, 'rgba(255, 196, 46, 0.8)');
+      evoBarCtx.strokeStyle = railGrad;
+      evoBarCtx.lineWidth = 2.2;
+      evoBarCtx.beginPath();
+      evoBarCtx.moveTo(padX, cy);
+      evoBarCtx.lineTo(endX, cy);
+      evoBarCtx.stroke();
+    }
+
+    for (let t = 1; t <= 11; t++) {
+      const cx = padX + (t - 1) * step;
+      const iconR = 5.4 + (t - 1) * 0.42;
+      const unlocked = t <= saveState.bestTier || presentTiers.has(t);
+
+      // Subtle chevron arrow connector to next tier
+      if (t < 11) {
+        const midX = cx + step * 0.5;
+        evoBarCtx.strokeStyle = t < saveState.bestTier ? 'rgba(224, 242, 254, 0.68)' : 'rgba(71, 95, 138, 0.55)';
+        evoBarCtx.lineWidth = 1.15;
+        evoBarCtx.beginPath();
+        evoBarCtx.moveTo(midX - 1.7, cy - 2.2);
+        evoBarCtx.lineTo(midX + 1.5, cy);
+        evoBarCtx.lineTo(midX - 1.7, cy + 2.2);
+        evoBarCtx.stroke();
+      }
+
+      // Soft dark backing socket so planets pop cleanly over conduit line
+      evoBarCtx.fillStyle = 'rgba(7, 11, 25, 0.86)';
+      evoBarCtx.beginPath();
+      evoBarCtx.arc(cx, cy, iconR + 1.8, 0, Math.PI * 2);
+      evoBarCtx.fill();
+
+      if (presentTiers.has(t)) {
+        evoBarCtx.fillStyle = 'rgba(34, 211, 238, 0.22)';
+        evoBarCtx.beginPath();
+        evoBarCtx.arc(cx, cy, iconR + 3.2, 0, Math.PI * 2);
+        evoBarCtx.fill();
+
+        evoBarCtx.strokeStyle = 'rgba(103, 232, 249, 0.85)';
+        evoBarCtx.lineWidth = 1.25;
+        evoBarCtx.beginPath();
+        evoBarCtx.arc(cx, cy, iconR + 2.4, 0, Math.PI * 2);
+        evoBarCtx.stroke();
+      } else if (t === saveState.bestTier) {
+        evoBarCtx.strokeStyle = 'rgba(255, 208, 96, 0.72)';
+        evoBarCtx.lineWidth = 1.15;
+        evoBarCtx.beginPath();
+        evoBarCtx.arc(cx, cy, iconR + 2.2, 0, Math.PI * 2);
+        evoBarCtx.stroke();
+      }
+
+      const sp = spriteCache[t];
+      if (sp) {
+        evoBarCtx.save();
+        evoBarCtx.globalAlpha = unlocked ? 1 : 0.32;
+        const scale = iconR / TIERS[t].r;
+        const dh = sp.half * scale;
+        evoBarCtx.drawImage(sp.canvas, cx - dh, cy - dh, dh * 2, dh * 2);
+        evoBarCtx.restore();
+      }
+    }
+  }
+
+  function populateLegendSheet() {
+    legendGrid.innerHTML = '';
+    for (let t = 1; t <= 11; t++) {
+      const info = TIERS[t];
+      const row = document.createElement('div');
+      row.className = t === 11 ? 'legend-item supernova-row' : 'legend-item';
+
+      const icon = document.createElement('canvas');
+      icon.className = 'legend-icon';
+      const dpr = currentDpr || 1;
+      icon.width = Math.round(28 * dpr);
+      icon.height = Math.round(28 * dpr);
+      const ic = icon.getContext('2d');
+      ic.scale(dpr, dpr);
+      const sp = spriteCache[t];
+      if (sp) {
+        const scale = (t === 8 ? 9.5 : 11) / info.r;
+        const dh = sp.half * scale;
+        ic.drawImage(sp.canvas, 14 - dh, 14 - dh, dh * 2, dh * 2);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'legend-meta';
+
+      const title = document.createElement('span');
+      title.className = 'legend-name';
+      title.textContent = `${t}. ${info.name}`;
+
+      const sub = document.createElement('span');
+      sub.className = 'legend-sub';
+      sub.textContent = t === 11
+        ? `半径 ${info.r} · 双星碰撞触发清场星爆 +2000`
+        : `半径 ${info.r} · 合成 +${TIERS[Math.min(11, t + 1)].pts} 分`;
+
+      meta.appendChild(title);
+      meta.appendChild(sub);
+      row.appendChild(icon);
+      row.appendChild(meta);
+      legendGrid.appendChild(row);
+    }
+  }
+
+  // Drop Ball Action
+  function dropCurrentPlanet() {
+    if (gamePhase !== 'playing' || activeSkillMode || dropCooldown > 0) return;
+    dropX = clampDropX(dropX, currentTier);
+    const p = createPlanet(dropX, DROP_Y, currentTier, false);
+    p.vy = 45;
+    p.vx = (Math.random() - 0.5) * 6;
+    planets.push(p);
+
+    synth.playDrop(currentTier);
+
+    currentTier = nextTier;
+    nextTier = pickSpawnTier();
+    dropX = clampDropX(dropX, currentTier);
+    dropCooldown = 0.38;
+
+    if (currentTier > saveState.bestTier) saveState.bestTier = currentTier;
+    syncUI();
+    persistState(true);
+  }
+
+  // Active Tactical Skills
+  function triggerGravityShake() {
+    if (gamePhase !== 'playing') return;
+    if (activeSkillMode) {
+      activeSkillMode = null;
+      updateTargetBanner();
+    }
+    if (energy < SKILL_COSTS.shake || planets.length === 0) return;
+
+    energy -= SKILL_COSTS.shake;
+    shakeTimer = 0.42;
+    shakeIntensity = prefersReducedMotion ? 2 : 9;
+    synth.playShake();
+
+    // Upward & sideways jostle + subtle pull toward nearest same-tier partner
+    for (let i = 0; i < planets.length; i++) {
+      const p = planets[i];
+      let biasX = (i % 2 === 0 ? 1 : -1) * (85 + Math.random() * 55);
+
+      let nearestTwin = null;
+      let bestDist = 250;
+      for (let j = 0; j < planets.length; j++) {
+        if (i === j || planets[j].tier !== p.tier) continue;
+        const d = Math.hypot(planets[j].x - p.x, planets[j].y - p.y);
+        if (d < bestDist) {
+          bestDist = d;
+          nearestTwin = planets[j];
+        }
+      }
+      if (nearestTwin) {
+        const dx = nearestTwin.x - p.x;
+        biasX = Math.max(-190, Math.min(190, dx * 1.15));
+      }
+
+      const lightFactor = Math.max(0.58, 1.18 - p.tier * 0.055);
+      p.vy -= (265 + Math.random() * 95) * lightFactor;
+      p.vx += biasX * lightFactor;
+      p.angVel += (Math.random() - 0.5) * 4.5;
+    }
+
+    shockwaves.push({
+      x: VW * 0.5,
+      y: CHAMBER_FLOOR - 90,
+      r: 24,
+      maxR: 220,
+      color: '#FFB020',
+      life: 0.38,
+      maxLife: 0.38,
+      chromatic: true
+    });
+    spawnMergeBloom(VW * 0.5, CHAMBER_FLOOR - 70, 140, '#FFB020', '#22D3EE', 0.34);
+
+    showToast('引力震荡：舱内天体已跃动重排');
+    syncUI();
+    persistState(true);
+  }
+
+  function toggleTargetSkill(mode) {
+    if (gamePhase !== 'playing') return;
+    if (activeSkillMode === mode) {
+      activeSkillMode = null;
+      updateTargetBanner();
+      syncUI();
+      return;
+    }
+
+    if (mode === 'vaporize') {
+      if (energy < SKILL_COSTS.vaporize || planets.length === 0) return;
+      activeSkillMode = 'vaporize';
+    } else if (mode === 'upgrade') {
+      if (energy < SKILL_COSTS.upgrade) return;
+      const hasEligible = planets.some((p) => p.tier >= 1 && p.tier <= 8);
+      if (!hasEligible) {
+        showToast('舱内暂无 1 至 8 阶可升阶天体');
+        return;
+      }
+      activeSkillMode = 'upgrade';
+    }
+    updateTargetBanner();
+    syncUI();
+  }
+
+  function executeTargetedSkillAt(vx, vy) {
+    if (!activeSkillMode) return;
+
+    // Pick closest planet under pointer (with forgiving +8px touch halo)
+    let hitIndex = -1;
+    let bestD = Infinity;
+    for (let i = 0; i < planets.length; i++) {
+      const p = planets[i];
+      const d = Math.hypot(vx - p.x, vy - p.y);
+      if (d <= p.r + 10 && d < bestD) {
+        bestD = d;
+        hitIndex = i;
+      }
+    }
+
+    if (hitIndex === -1) {
+      showToast('请点击目标天体，或点取消退出瞄准');
+      return;
+    }
+
+    const target = planets[hitIndex];
+
+    if (activeSkillMode === 'vaporize') {
+      if (energy < SKILL_COSTS.vaporize) return;
+      energy -= SKILL_COSTS.vaporize;
+      activeSkillMode = null;
+      updateTargetBanner();
+
+      const info = TIERS[target.tier];
+      laserBeams.push({
+        x1: dropX,
+        y1: DROP_Y,
+        x2: target.x,
+        y2: target.y,
+        color: '#F43F5E',
+        life: 0.24,
+        maxLife: 0.24
+      });
+      shockwaves.push({
+        x: target.x,
+        y: target.y,
+        r: target.r * 0.4,
+        maxR: target.r * 2.0,
+        color: '#FB7185',
+        life: 0.30,
+        maxLife: 0.30,
+        chromatic: true
+      });
+      spawnMergeBloom(target.x, target.y, target.r * 1.9, '#F43F5E', info.accent, 0.32);
+      spawnBurst(target.x, target.y, '#FB7185', info.primary, 20, 1.18);
+
+      const salvage = target.tier * 4;
+      score += salvage;
+      addFloatText(target.x, target.y, `汽化 +${salvage}`, '#F43F5E');
+      planets.splice(hitIndex, 1);
+
+      synth.playVaporize();
+      showToast(`已汽化 ${info.name}`);
+      syncUI();
+      persistState(true);
+    } else if (activeSkillMode === 'upgrade') {
+      if (target.tier > 8) {
+        showToast('仅限 1 至 8 阶天体可跃迁升阶');
+        return;
+      }
+      if (energy < SKILL_COSTS.upgrade) return;
+      energy -= SKILL_COSTS.upgrade;
+      activeSkillMode = null;
+      updateTargetBanner();
+
+      const oldR = target.r;
+      const newTier = target.tier + 1;
+      const nextInfo = TIERS[newTier];
+      target.tier = newTier;
+      target.r = nextInfo.r;
+      target.startR = oldR;
+      target.physR = oldR;
+      target.growTimer = 0;
+      target.mass = nextInfo.r * nextInfo.r;
+      target.popTimer = 0;
+      target.x = Math.max(CHAMBER_LEFT + target.r, Math.min(CHAMBER_RIGHT - target.r, target.x));
+      target.y = Math.min(CHAMBER_FLOOR - target.r, target.y);
+
+      if (newTier > saveState.bestTier) saveState.bestTier = newTier;
+      const bonus = newTier * 12;
+      score += bonus;
+
+      shockwaves.push({
+        x: target.x,
+        y: target.y,
+        r: oldR * 0.6,
+        maxR: target.r * 1.9,
+        color: '#34D399',
+        life: 0.32,
+        maxLife: 0.32,
+        chromatic: true
+      });
+      spawnMergeBloom(target.x, target.y, target.r * 1.85, '#34D399', '#22D3EE', 0.34);
+      spawnBurst(target.x, target.y, '#34D399', '#22D3EE', 18, 1.05);
+      addFloatText(target.x, target.y - 8, `升阶 ${nextInfo.name} +${bonus}`, '#6EE7B7');
+
+      synth.playUpgrade();
+      showToast(`已跃迁为 ${nextInfo.name}`);
+      syncUI();
+      persistState(true);
+    }
+  }
+
+  // Merge Processing & 6-Substep Rigid/Elastic Circle Physics
+  function handleMerges(mergePairs) {
+    if (mergePairs.length === 0) return false;
+    let stateChanged = false;
+
+    for (let k = 0; k < mergePairs.length; k++) {
+      const [a, b] = mergePairs[k];
+      if (!planets.includes(a) || !planets.includes(b)) continue;
+
+      const tier = a.tier;
+      const mx = (a.x + b.x) * 0.5;
+      const my = (a.y + b.y) * 0.5;
+      const mvx = (a.vx + b.vx) * 0.35;
+      const mvy = Math.min(80, (a.vy + b.vy) * 0.35);
+
+      // Remove merged pair
+      planets = planets.filter((p) => p !== a && p !== b);
+      mergesCount += 1;
+      stateChanged = true;
+
+      // Combo Window (1.4s)
+      if (comboTimer > 0) {
+        comboCount += 1;
+      } else {
+        comboCount = 1;
+      }
+      comboTimer = 1.4;
+      if (comboCount > maxCombo) maxCombo = comboCount;
+
+      if (tier === 11) {
+        // Two Supernovas merging -> Massive Cosmic Clear Explosion + 2000 Bonus Points!
+        let clearBonus = 2000;
+        for (let i = 0; i < planets.length; i++) {
+          const rem = planets[i];
+          clearBonus += rem.tier * 15;
+          spawnBurst(rem.x, rem.y, TIERS[rem.tier].primary, '#22D3EE', 7, 1.1);
+        }
+        planets = [];
+        score += clearBonus;
+        energy = MAX_ENERGY;
+        shakeTimer = 0.55;
+        shakeIntensity = prefersReducedMotion ? 3 : 12;
+
+        shockwaves.push({
+          x: mx,
+          y: my,
+          r: 24,
+          maxR: 430,
+          color: '#22D3EE',
+          life: 0.58,
+          maxLife: 0.58,
+          chromatic: true
+        });
+        shockwaves.push({
+          x: mx,
+          y: my,
+          r: 12,
+          maxR: 330,
+          color: '#FFB020',
+          life: 0.48,
+          maxLife: 0.48,
+          chromatic: true
+        });
+        spawnMergeBloom(mx, my, 280, '#F43F5E', '#22D3EE', 0.56);
+        spawnBurst(mx, my, '#22D3EE', '#FFE082', 36, 1.65);
+        addFloatText(mx, my, `超新星清场 +${clearBonus}`, '#FFE082', true);
+        showToast('双超新星湮灭 · 全舱净空 +2000');
+        synth.playSupernovaClear();
+        break;
+      }
+
+      // Normal Merge: Tier -> Tier + 1
+      const newTier = tier + 1;
+      const newInfo = TIERS[newTier];
+      if (newTier > saveState.bestTier) saveState.bestTier = newTier;
+
+      const merged = createPlanet(mx, my, newTier, true, a.r);
+      merged.vx = mvx;
+      merged.vy = mvy;
+      planets.push(merged);
+
+      // Gentle radial impulse nudge to nearby smaller balls
+      const reach = newInfo.r * 2.65;
+      for (let i = 0; i < planets.length; i++) {
+        const other = planets[i];
+        if (other === merged) continue;
+        const dx = other.x - merged.x;
+        const dy = other.y - merged.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.001 && d < reach + other.r && other.tier <= newTier) {
+          const falloff = 1 - d / (reach + other.r);
+          const massRatio = Math.min(1.4, (newInfo.r * newInfo.r) / (other.mass * 2.2));
+          const push = 95 * falloff * massRatio;
+          other.vx += (dx / d) * push;
+          other.vy += Math.max(-95, (dy / d) * push - 20);
+        }
+      }
+
+      // Points & Energy Charge
+      const basePts = newInfo.pts;
+      const comboBonus = comboCount >= 2 ? Math.round(basePts * 0.25 * Math.min(8, comboCount - 1)) : 0;
+      const earned = basePts + comboBonus;
+      score += earned;
+
+      const charge = newInfo.energy + (comboCount >= 2 ? 4 : 0);
+      energy = Math.min(MAX_ENERGY, energy + charge);
+
+      // Prismatic Merge VFX: Additive Stardust Halo Bloom + Chromatic Shockwave + COMBO Callout
+      shockwaves.push({
+        x: merged.x,
+        y: merged.y,
+        r: a.r * 0.62,
+        maxR: newInfo.r * (comboCount >= 2 ? 1.95 : 1.75),
+        color: newInfo.accent,
+        life: 0.32,
+        maxLife: 0.32,
+        chromatic: true
+      });
+      spawnMergeBloom(
+        merged.x,
+        merged.y,
+        newInfo.r * (comboCount >= 2 ? 2.1 : 1.8),
+        newInfo.primary,
+        newInfo.accent,
+        comboCount >= 2 ? 0.40 : 0.34
+      );
+      spawnBurst(merged.x, merged.y, newInfo.primary, newInfo.accent, Math.min(22, 10 + newTier), comboCount >= 2 ? 1.14 : 1.0);
+
+      if (comboCount >= 2) {
+        addFloatText(merged.x, merged.y - 12, `COMBO ×${comboCount}  +${earned}`, '#FFE082', true);
+      } else {
+        addFloatText(merged.x, merged.y - 6, `+${earned}`, newInfo.accent, false);
+      }
+
+      synth.playMerge(newTier, comboCount);
+    }
+
+    return stateChanged;
+  }
+
+  function stepPhysics(dt) {
+    const sdt = dt / SUBSTEPS;
+    let anyMergedInFrame = false;
+
+    for (let step = 0; step < SUBSTEPS; step++) {
+      // 1. Integrate gravity, velocity, smooth radius inflation after merge
+      for (let i = 0; i < planets.length; i++) {
+        const b = planets[i];
+        if (b.growTimer < 0.085) {
+          b.growTimer = Math.min(0.085, b.growTimer + sdt);
+          const t = b.growTimer / 0.085;
+          b.physR = b.startR + (b.r - b.startR) * t;
+        } else {
+          b.physR = b.r;
+        }
+
+        b.vy += GRAVITY * sdt;
+        b.vx *= 1 - 0.28 * sdt;
+        b.vy *= 1 - 0.12 * sdt;
+        b.angVel *= 1 - 1.6 * sdt;
+
+        b.x += b.vx * sdt;
+        b.y += b.vy * sdt;
+        b.angle += b.angVel * sdt;
+
+        constrainToWalls(b, sdt);
+      }
+
+      // 2. Pairwise Circle-Circle Penetration + Restitution + Rolling Friction
+      const mergePairs = [];
+      const count = planets.length;
+      for (let i = 0; i < count; i++) {
+        const bi = planets[i];
+        if (bi.removing) continue;
+
+        for (let j = i + 1; j < count; j++) {
+          const bj = planets[j];
+          if (bj.removing) continue;
+
+          const dx = bj.x - bi.x;
+          const dy = bj.y - bi.y;
+          const distSq = dx * dx + dy * dy;
+          const minDist = bi.physR + bj.physR;
+
+          if (distSq < minDist * minDist) {
+            if (bi.tier === bj.tier) {
+              bi.removing = true;
+              bj.removing = true;
+              mergePairs.push([bi, bj]);
+              continue;
+            }
+
+            const dist = Math.sqrt(distSq);
+            const nx = dist > 0.0001 ? dx / dist : 0;
+            const ny = dist > 0.0001 ? dy / dist : -1;
+            const penetration = minDist - dist;
+
+            const invMi = 1 / bi.mass;
+            const invMj = 1 / bj.mass;
+            const invSum = invMi + invMj;
+
+            // Positional correction with tiny slop to prevent resting stack jitter
+            const slop = 0.04;
+            const corr = (Math.max(0, penetration - slop) * 0.84) / invSum;
+            bi.x -= nx * corr * invMi;
+            bi.y -= ny * corr * invMi;
+            bj.x += nx * corr * invMj;
+            bj.y += ny * corr * invMj;
+
+            // Relative velocity response
+            const rvx = bj.vx - bi.vx;
+            const rvy = bj.vy - bi.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+
+            if (velAlongNormal < 0) {
+              const impactSpeed = -velAlongNormal;
+              if (step === 0 && impactSpeed > 185) {
+                synth.playSoftImpact(impactSpeed);
+              }
+              const restitution = impactSpeed < 28 ? 0 : 0.28;
+              const jImp = (-(1 + restitution) * velAlongNormal) / invSum;
+
+              bi.vx -= jImp * invMi * nx;
+              bi.vy -= jImp * invMi * ny;
+              bj.vx += jImp * invMj * nx;
+              bj.vy += jImp * invMj * ny;
+
+              // Tangential rolling friction
+              const tx = -ny;
+              const ty = nx;
+              const rvTan = rvx * tx + rvy * ty;
+              const maxFriction = jImp * 0.30;
+              const jtRaw = (-rvTan / invSum) * 0.22;
+              const jt = Math.max(-maxFriction, Math.min(maxFriction, jtRaw));
+
+              bi.vx -= jt * invMi * tx;
+              bi.vy -= jt * invMi * ty;
+              bj.vx += jt * invMj * tx;
+              bj.vy += jt * invMj * ty;
+
+              bi.angVel -= ((jt * invMi) / Math.max(13, bi.r)) * 0.65;
+              bj.angVel += ((jt * invMj) / Math.max(13, bj.r)) * 0.65;
+            }
+          }
+        }
+      }
+
+      // 3. Re-clamp walls after pairwise displacement so nothing ever tunnels out
+      for (let i = 0; i < planets.length; i++) {
+        constrainToWalls(planets[i], sdt);
+      }
+
+      // 4. Execute queued merges at midpoint
+      if (mergePairs.length > 0) {
+        if (handleMerges(mergePairs)) {
+          anyMergedInFrame = true;
+        }
+      }
+    }
+
+    if (anyMergedInFrame) {
+      syncUI();
+      persistState(true);
+    }
+  }
+
+  function constrainToWalls(b, sdt) {
+    const r = b.physR;
+    if (b.x - r < CHAMBER_LEFT) {
+      b.x = CHAMBER_LEFT + r;
+      if (b.vx < 0) {
+        b.vx = Math.abs(b.vx) < 24 ? 0 : -b.vx * 0.28;
+        b.angVel += (b.vy / Math.max(13, r)) * 0.08;
+      }
+    } else if (b.x + r > CHAMBER_RIGHT) {
+      b.x = CHAMBER_RIGHT - r;
+      if (b.vx > 0) {
+        b.vx = Math.abs(b.vx) < 24 ? 0 : -b.vx * 0.28;
+        b.angVel -= (b.vy / Math.max(13, r)) * 0.08;
+      }
+    }
+
+    if (b.y < -90) {
+      b.y = -90;
+      if (b.vy < 0) b.vy = 0;
+    }
+
+    if (b.y + r > CHAMBER_FLOOR) {
+      b.y = CHAMBER_FLOOR - r;
+      if (b.vy > 0) {
+        b.vy = b.vy < 32 ? 0 : -b.vy * 0.24;
+      }
+      b.vx *= 1 - 3.0 * sdt;
+      if (Math.abs(b.vx) < 1.2) b.vx = 0;
+      b.angVel = b.vx / Math.max(13, r);
+    }
+  }
+
+  function updateSimulation(dt) {
+    // Keyboard continuous horizontal emitter aim
+    if (gamePhase === 'playing' && !activeSkillMode) {
+      const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      if (moveDir !== 0) {
+        dropX = clampDropX(dropX + moveDir * 290 * dt, currentTier);
+      }
+    }
+
+    if (dropCooldown > 0) {
+      dropCooldown = Math.max(0, dropCooldown - dt);
+    }
+
+    if (comboTimer > 0) {
+      comboTimer = Math.max(0, comboTimer - dt);
+      if (comboTimer === 0) comboCount = 0;
+    }
+
+    if (shakeTimer > 0) {
+      shakeTimer = Math.max(0, shakeTimer - dt);
+    }
+
+    if (gamePhase === 'playing') {
+      stepPhysics(dt);
+
+      // Pop spring timers & Fair Overflow Rule (> 1.8s alive before 3.0s countdown)
+      let triggeredOver = false;
+      for (let i = 0; i < planets.length; i++) {
+        const p = planets[i];
+        p.age += dt;
+        if (p.popTimer < 0.3) p.popTimer += dt;
+
+        const isOffending = p.age > 1.8 && p.y - p.r < DANGER_Y;
+        if (isOffending) {
+          p.dangerTime += dt;
+          if (p.dangerTime >= 3.0) {
+            triggeredOver = true;
+          }
+        } else if (p.dangerTime > 0) {
+          p.dangerTime = Math.max(0, p.dangerTime - dt * 2.2);
+        }
+      }
+
+      if (triggeredOver) {
+        triggerGameOver();
+      }
+    }
+
+    // Update FX (particles, shockwaves, beams, floatTexts)
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life -= dt;
+      if (pt.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      pt.vy += 320 * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+    }
+
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.life -= dt;
+      if (sw.life <= 0) {
+        shockwaves.splice(i, 1);
+      }
+    }
+
+    for (let i = mergeBlooms.length - 1; i >= 0; i--) {
+      const mb = mergeBlooms[i];
+      mb.life -= dt;
+      if (mb.life <= 0) {
+        mergeBlooms.splice(i, 1);
+      }
+    }
+
+    for (let i = laserBeams.length - 1; i >= 0; i--) {
+      const lb = laserBeams[i];
+      lb.life -= dt;
+      if (lb.life <= 0) {
+        laserBeams.splice(i, 1);
+      }
+    }
+
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.life -= dt;
+      ft.y -= (ft.isCombo ? 34 : 28) * dt;
+      if (ft.life <= 0) {
+        floatTexts.splice(i, 1);
+      }
+    }
+
+    // Occasional subtle deep-space shooting star behind observatory dome
+    if (!prefersReducedMotion) {
+      if (shootingStar.active) {
+        shootingStar.life -= dt;
+        shootingStar.x += shootingStar.vx * dt;
+        shootingStar.y += shootingStar.vy * dt;
+        if (shootingStar.life <= 0) {
+          shootingStar.active = false;
+          shootingStar.cooldown = 5.5 + Math.random() * 5.0;
+        }
+      } else {
+        shootingStar.cooldown -= dt;
+        if (shootingStar.cooldown <= 0) {
+          const fromLeft = Math.random() < 0.55;
+          shootingStar.active = true;
+          shootingStar.x = fromLeft ? -18 + Math.random() * 140 : VW + 18 - Math.random() * 140;
+          shootingStar.y = -20 + Math.random() * 135;
+          const speed = 340 + Math.random() * 120;
+          const ang = fromLeft ? (0.36 + Math.random() * 0.22) : (Math.PI - 0.36 - Math.random() * 0.22);
+          shootingStar.vx = Math.cos(ang) * speed;
+          shootingStar.vy = Math.sin(ang) * speed;
+          shootingStar.len = 62 + Math.random() * 32;
+          shootingStar.maxLife = 0.72 + Math.random() * 0.22;
+          shootingStar.life = shootingStar.maxLife;
+        }
+      }
+    }
+  }
+
+  function triggerGameOver() {
+    gamePhase = 'gameover';
+    activeSkillMode = null;
+    updateTargetBanner();
+    if (score > saveState.bestScore) saveState.bestScore = score;
+
+    let highestRunTier = 1;
+    for (let i = 0; i < planets.length; i++) {
+      if (planets[i].tier > highestRunTier) highestRunTier = planets[i].tier;
+    }
+    if (highestRunTier > saveState.bestTier) saveState.bestTier = highestRunTier;
+
+    // Clear finished activeBoard while keeping bestScore, bestTier, soundOn
+    persistState(false);
+    syncUI();
+
+    overScore.textContent = score.toLocaleString('zh-CN');
+    overBest.textContent = saveState.bestScore.toLocaleString('zh-CN');
+    overTier.textContent = `${highestRunTier} 阶 · ${TIERS[highestRunTier].name}`;
+    overCombo.textContent = `${mergesCount} 次 / ×${maxCombo}`;
+    gameOverOverlay.classList.remove('hidden');
+
+    synth.playGameOver();
+  }
+
+  // Stage Canvas Rendering
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    cssW = Math.max(280, rect.width || 408);
+    cssH = Math.max(320, rect.height || 596);
+    currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(cssW * currentDpr);
+    canvas.height = Math.round(cssH * currentDpr);
+
+    viewScale = Math.min(cssW / VW, cssH / VH);
+    viewOffsetX = (cssW - VW * viewScale) * 0.5;
+    viewOffsetY = (cssH - VH * viewScale) * 0.5;
+
+    buildNebulaBackdrop(currentDpr);
+    buildCelestialSprites(currentDpr);
+    renderNextPreview();
+    renderEvoChainBar();
+  }
+
+  function findAimLandingY(x, dropR) {
+    let bestY = CHAMBER_FLOOR - dropR;
+    for (let i = 0; i < planets.length; i++) {
+      const p = planets[i];
+      const dx = Math.abs(x - p.x);
+      const sumR = dropR + p.r;
+      if (dx < sumR) {
+        const dy = Math.sqrt(sumR * sumR - dx * dx);
+        const candY = p.y - dy;
+        if (candY >= DROP_Y && candY < bestY) {
+          bestY = candY;
+        }
+      }
+    }
+    return bestY;
+  }
+
+  function drawEmitterPylon(x, isLeft, dangerActive, dangerPulse) {
+    const dir = isLeft ? 1 : -1;
+    const topY = 12;
+    const botY = CHAMBER_TOP_VIS + 8;
+    const w = 18;
+    const px = isLeft ? x - 4 : x - w + 4;
+
+    ctx.save();
+    // Brushed titanium pylon armor housing
+    const metal = ctx.createLinearGradient(px, topY, px + w, topY);
+    metal.addColorStop(0, isLeft ? '#334155' : '#0F172A');
+    metal.addColorStop(0.45, '#64748B');
+    metal.addColorStop(0.8, '#1E293B');
+    metal.addColorStop(1, isLeft ? '#0F172A' : '#334155');
+
+    ctx.fillStyle = metal;
+    ctx.strokeStyle = 'rgba(148, 197, 255, 0.36)';
+    ctx.lineWidth = 1.2;
+    roundRectPath(ctx, px, topY, w, botY - topY, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner magnetic stator plasma slot
+    const slotX = isLeft ? px + 7 : px + 5;
+    ctx.fillStyle = 'rgba(7, 11, 25, 0.85)';
+    roundRectPath(ctx, slotX, topY + 14, 6, 36, 3);
+    ctx.fill();
+
+    const coilGrad = ctx.createLinearGradient(0, topY + 15, 0, topY + 49);
+    coilGrad.addColorStop(0, '#A5F3FC');
+    coilGrad.addColorStop(0.5, '#22D3EE');
+    coilGrad.addColorStop(1, '#0284C7');
+    ctx.fillStyle = coilGrad;
+    roundRectPath(ctx, slotX + 1.2, topY + 16, 3.6, 32, 1.8);
+    ctx.fill();
+
+    // Rail coupling collar at rail level
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(isLeft ? px + w - 2 : px - 3, 18, 5, 11);
+
+    // Top status beacon LED (pulses coral on danger, steady cyan otherwise)
+    const ledCol = dangerActive
+      ? `rgba(251, 113, 133, ${0.65 + 0.35 * dangerPulse})`
+      : 'rgba(56, 189, 248, 0.92)';
+    ctx.fillStyle = ledCol;
+    ctx.beginPath();
+    ctx.arc(px + w * 0.5, topY + 7, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Angled titanium brace into glass tank wall
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x, botY - 12);
+    ctx.lineTo(x + dir * 5, botY + 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawEmitterDrone(qx, qr, readyScale, nowMs) {
+    const recoil = dropCooldown > 0 ? (dropCooldown / 0.38) : 0;
+    const hubY = 22 - recoil * 2.5;
+    const spread = Math.max(13, Math.min(34, qr * 0.78)) + recoil * 5.5;
+    const tipY = Math.min(DROP_Y - 2, Math.max(30, DROP_Y - qr * 0.46));
+    const hoverPulse = 0.72 + 0.28 * Math.sin(nowMs * 0.008);
+
+    ctx.save();
+    // Articulated left & right titanium pincer arms cradling the planet
+    for (let s = -1; s <= 1; s += 2) {
+      const shoulderX = qx + s * 11;
+      const shoulderY = hubY + 3;
+      const elbowX = qx + s * (spread + 4);
+      const elbowY = hubY + 9;
+      const tipX = qx + s * (qr * readyScale + 4.5 + recoil * 4);
+
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY);
+      ctx.lineTo(elbowX, elbowY);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // Elbow servo joint
+      ctx.fillStyle = '#E2E8F0';
+      ctx.beginPath();
+      ctx.arc(elbowX, elbowY, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing magnetic containment pad at pincer tip
+      ctx.fillStyle = `rgba(34, 211, 238, ${0.75 * hoverPulse})`;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Main spacecraft hover-carriage chassis on top rail
+    const bodyGrad = ctx.createLinearGradient(qx, hubY - 7, qx, hubY + 6);
+    bodyGrad.addColorStop(0, '#94A3B8');
+    bodyGrad.addColorStop(0.45, '#334155');
+    bodyGrad.addColorStop(1, '#0F172A');
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = 'rgba(165, 243, 252, 0.55)';
+    ctx.lineWidth = 1.15;
+    roundRectPath(ctx, qx - 15, hubY - 6, 30, 12, 4.5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing holographic emitter core eye
+    ctx.fillStyle = '#070B19';
+    roundRectPath(ctx, qx - 7, hubY - 2.6, 14, 5.2, 2.6);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(103, 232, 249, ${0.82 + 0.18 * hoverPulse})`;
+    roundRectPath(ctx, qx - 5.4, hubY - 1.5, 10.8, 3.0, 1.5);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderStage(nowMs) {
+    ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+    ctx.fillStyle = '#070B19';
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Apply virtual stage transform + active shake recoil
+    ctx.save();
+    let sx = 0;
+    let sy = 0;
+    if (shakeTimer > 0) {
+      const decay = shakeTimer / 0.45;
+      sx = Math.sin(nowMs * 0.055) * shakeIntensity * decay;
+      sy = -Math.abs(Math.cos(nowMs * 0.042)) * shakeIntensity * 0.85 * decay;
+    }
+    ctx.translate(viewOffsetX + sx * viewScale, viewOffsetY + sy * viewScale);
+    ctx.scale(viewScale, viewScale);
+
+    // 1. Pre-rendered Lush Deep-Space Nebula Backdrop + Twinkling Stars + Shooting Star
+    if (nebulaCanvas) {
+      ctx.drawImage(
+        nebulaCanvas,
+        -NEBULA_PAD_X,
+        -NEBULA_PAD_Y,
+        VW + NEBULA_PAD_X * 2,
+        VH + NEBULA_PAD_Y * 2
+      );
+    }
+
+    for (let i = 0; i < fgStars.length; i++) {
+      const st = fgStars[i];
+      const tw = prefersReducedMotion ? 0.75 : (0.55 + 0.45 * Math.sin(nowMs * st.speed + st.phase));
+      const alpha = st.baseA * (0.55 + 0.75 * tw);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.fillStyle = st.color;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (st.r >= 1.5 && tw > 0.72) {
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = 0.75;
+        ctx.globalAlpha = Math.min(0.85, alpha * 0.8);
+        const arm = st.r * 2.7;
+        ctx.beginPath();
+        ctx.moveTo(st.x - arm, st.y);
+        ctx.lineTo(st.x + arm, st.y);
+        ctx.moveTo(st.x, st.y - arm);
+        ctx.lineTo(st.x, st.y + arm);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (shootingStar.active) {
+      const prog = 1 - shootingStar.life / shootingStar.maxLife;
+      const fade = prog < 0.2 ? prog / 0.2 : (1 - prog) / 0.8;
+      const spd = Math.hypot(shootingStar.vx, shootingStar.vy) || 1;
+      const ux = shootingStar.vx / spd;
+      const uy = shootingStar.vy / spd;
+      const tx = shootingStar.x - ux * shootingStar.len;
+      const ty = shootingStar.y - uy * shootingStar.len;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fade * 0.78);
+      const tailGrad = ctx.createLinearGradient(tx, ty, shootingStar.x, shootingStar.y);
+      tailGrad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+      tailGrad.addColorStop(0.65, 'rgba(125, 211, 252, 0.45)');
+      tailGrad.addColorStop(1, '#FFFFFF');
+      ctx.strokeStyle = tailGrad;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(shootingStar.x, shootingStar.y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(shootingStar.x, shootingStar.y, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2. Curved Futuristic Glass Observatory Tank Backplane & Plasma Containment Floor Grid
+    const cw = CHAMBER_RIGHT - CHAMBER_LEFT;
+    const tankTop = CHAMBER_TOP_VIS - 8;
+    const ch = CHAMBER_FLOOR - tankTop;
+
+    // Vertical & cylindrical horizontal glass tank depth shading
+    const chamberVert = ctx.createLinearGradient(0, tankTop, 0, CHAMBER_FLOOR);
+    chamberVert.addColorStop(0, 'rgba(12, 20, 44, 0.24)');
+    chamberVert.addColorStop(0.55, 'rgba(9, 15, 34, 0.46)');
+    chamberVert.addColorStop(1, 'rgba(7, 12, 28, 0.72)');
+    ctx.fillStyle = chamberVert;
+    ctx.fillRect(CHAMBER_LEFT, tankTop, cw, ch);
+
+    const cylGlass = ctx.createLinearGradient(CHAMBER_LEFT, 0, CHAMBER_RIGHT, 0);
+    cylGlass.addColorStop(0, 'rgba(56, 189, 248, 0.09)');
+    cylGlass.addColorStop(0.12, 'rgba(14, 24, 52, 0.02)');
+    cylGlass.addColorStop(0.5, 'rgba(4, 8, 20, 0.14)');
+    cylGlass.addColorStop(0.88, 'rgba(168, 85, 247, 0.03)');
+    cylGlass.addColorStop(1, 'rgba(56, 189, 248, 0.08)');
+    ctx.fillStyle = cylGlass;
+    ctx.fillRect(CHAMBER_LEFT, tankTop, cw, ch);
+
+    // Subtle astrolabe observatory arcs & micro-reticle telemetry intersections
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(CHAMBER_LEFT, tankTop, cw, ch);
+    ctx.clip();
+
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.055)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(VW * 0.5, DROP_Y, 210, 0.18, Math.PI - 0.18);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(VW * 0.5, DROP_Y, 350, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(125, 185, 255, 0.15)';
+    ctx.lineWidth = 1;
+    for (let gx = CHAMBER_LEFT + 64; gx < CHAMBER_RIGHT; gx += 64) {
+      for (let gy = CHAMBER_TOP_VIS + 76; gy < CHAMBER_FLOOR - 24; gy += 80) {
+        ctx.beginPath();
+        ctx.moveTo(gx - 3, gy);
+        ctx.lineTo(gx + 3, gy);
+        ctx.moveTo(gx, gy - 3);
+        ctx.lineTo(gx, gy + 3);
+        ctx.stroke();
+      }
+    }
+
+    // Glowing Plasma Containment Floor Cushion & Perspective Magnetic Grid
+    const floorGlow = ctx.createLinearGradient(0, CHAMBER_FLOOR - 44, 0, CHAMBER_FLOOR);
+    floorGlow.addColorStop(0, 'rgba(34, 211, 238, 0)');
+    floorGlow.addColorStop(0.68, 'rgba(34, 211, 238, 0.06)');
+    floorGlow.addColorStop(1, 'rgba(34, 211, 238, 0.22)');
+    ctx.fillStyle = floorGlow;
+    ctx.fillRect(CHAMBER_LEFT, CHAMBER_FLOOR - 44, cw, 44);
+    ctx.restore();
+
+    // Perspective plasma containment floor deck directly beneath CHAMBER_FLOOR
+    const deckH = 11;
+    const deckGrad = ctx.createLinearGradient(0, CHAMBER_FLOOR, 0, CHAMBER_FLOOR + deckH);
+    deckGrad.addColorStop(0, 'rgba(18, 42, 76, 0.92)');
+    deckGrad.addColorStop(1, 'rgba(7, 12, 28, 0.98)');
+    ctx.fillStyle = deckGrad;
+    ctx.fillRect(CHAMBER_LEFT, CHAMBER_FLOOR, cw, deckH);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.34)';
+    ctx.lineWidth = 1;
+    // Mid-horizon line inside floor deck
+    ctx.beginPath();
+    ctx.moveTo(CHAMBER_LEFT + 4, CHAMBER_FLOOR + 5);
+    ctx.lineTo(CHAMBER_RIGHT - 4, CHAMBER_FLOOR + 5);
+    ctx.stroke();
+
+    // Perspective radial ribs across plasma containment deck
+    const centerX = VW * 0.5;
+    for (let k = -5; k <= 5; k++) {
+      const topX = centerX + k * 34;
+      const botX = centerX + k * 38.5;
+      ctx.beginPath();
+      ctx.moveTo(topX, CHAMBER_FLOOR);
+      ctx.lineTo(botX, CHAMBER_FLOOR + deckH);
+      ctx.stroke();
+    }
+
+    // Animated magnetic pulse travelling outward along containment floor
+    const pulseSpan = prefersReducedMotion ? 0.5 : ((nowMs * 0.00055) % 1);
+    const pulseHalfW = 28 + pulseSpan * (cw * 0.46);
+    const pulseAlpha = (1 - pulseSpan) * 0.55;
+    ctx.strokeStyle = `rgba(165, 243, 252, ${pulseAlpha.toFixed(3)})`;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(Math.max(CHAMBER_LEFT, centerX - pulseHalfW), CHAMBER_FLOOR);
+    ctx.lineTo(Math.min(CHAMBER_RIGHT, centerX + pulseHalfW), CHAMBER_FLOOR);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Overload Danger Laser Horizon
+    let maxDanger = 0;
+    for (let i = 0; i < planets.length; i++) {
+      if (planets[i].dangerTime > maxDanger) maxDanger = planets[i].dangerTime;
+    }
+    const dangerActive = maxDanger > 0.05;
+    const dangerPulse = dangerActive ? 0.55 + 0.45 * Math.sin(nowMs * 0.015) : 0;
+
+    ctx.save();
+    if (dangerActive) {
+      const warnBand = ctx.createLinearGradient(0, DANGER_Y - 10, 0, DANGER_Y + 10);
+      warnBand.addColorStop(0, 'rgba(244, 63, 94, 0)');
+      warnBand.addColorStop(0.5, `rgba(244, 63, 94, ${0.14 + 0.12 * dangerPulse})`);
+      warnBand.addColorStop(1, 'rgba(244, 63, 94, 0)');
+      ctx.fillStyle = warnBand;
+      ctx.fillRect(CHAMBER_LEFT + 2, DANGER_Y - 10, cw - 4, 20);
+    }
+
+    ctx.setLineDash([7, 6]);
+    ctx.lineWidth = dangerActive ? 2.1 : 1.25;
+    ctx.strokeStyle = dangerActive
+      ? `rgba(251, 113, 133, ${0.72 + 0.28 * dangerPulse})`
+      : 'rgba(251, 113, 133, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(CHAMBER_LEFT + 6, DANGER_Y);
+    ctx.lineTo(CHAMBER_RIGHT - 6, DANGER_Y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Wall optical laser emitter nodes
+    ctx.fillStyle = dangerActive ? '#FB7185' : 'rgba(251, 113, 133, 0.55)';
+    ctx.fillRect(CHAMBER_LEFT + 1, DANGER_Y - 3, 4, 6);
+    ctx.fillRect(CHAMBER_RIGHT - 5, DANGER_Y - 3, 4, 6);
+
+    ctx.fillStyle = dangerActive ? '#FDA4AF' : 'rgba(165, 192, 229, 0.58)';
+    ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(dangerActive ? '过载警报' : '警戒线', CHAMBER_RIGHT - 10, DANGER_Y - 5);
+    ctx.restore();
+
+    // 4. Dual Magnetic Emitter Track, Titanium Pylons & Articulated Holographic Drone/Claw
+    ctx.save();
+    // Upper titanium guide rail & lower glowing plasma rail
+    ctx.strokeStyle = 'rgba(100, 135, 190, 0.48)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(CHAMBER_LEFT + 14, 20);
+    ctx.lineTo(CHAMBER_RIGHT - 14, 20);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(CHAMBER_LEFT + 14, 25);
+    ctx.lineTo(CHAMBER_RIGHT - 14, 25);
+    ctx.stroke();
+    ctx.restore();
+
+    if (gamePhase === 'playing' && !activeSkillMode) {
+      const qx = clampDropX(dropX, currentTier);
+      const qr = TIERS[currentTier].r;
+      const qInfo = TIERS[currentTier];
+      const landingY = findAimLandingY(qx, qr);
+      const readyScale = dropCooldown > 0 ? 0.35 + 0.65 * (1 - dropCooldown / 0.38) : 1;
+
+      // Soft Volumetric Laser Guide Beam + Animated Holographic Core
+      ctx.save();
+      const beamTop = DROP_Y + qr * readyScale;
+      if (landingY > beamTop + 2) {
+        const beamGlow = ctx.createLinearGradient(qx, beamTop, qx, landingY);
+        beamGlow.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+        beamGlow.addColorStop(0.7, 'rgba(56, 189, 248, 0.08)');
+        beamGlow.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+        ctx.strokeStyle = beamGlow;
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(qx, beamTop);
+        ctx.lineTo(qx, landingY);
+        ctx.stroke();
+
+        ctx.setLineDash([4, 5]);
+        if (!prefersReducedMotion) {
+          ctx.lineDashOffset = -((nowMs * 0.028) % 9);
+        }
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(qx, beamTop + 1);
+        ctx.lineTo(qx, landingY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Holographic landing projection ring + cardinal ticks
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.05)';
+      ctx.beginPath();
+      ctx.arc(qx, landingY, qr, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.34)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(qx, landingY, qr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Holographic suspension field behind queued planet
+      const tractor = ctx.createRadialGradient(qx, DROP_Y - qr * 0.3, 2, qx, DROP_Y, qr + 10);
+      tractor.addColorStop(0, 'rgba(103, 232, 249, 0.28)');
+      tractor.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = tractor;
+      ctx.beginPath();
+      ctx.arc(qx, DROP_Y, qr + 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Queued planet sprite held in magnetic field
+      drawPlanetEntity(qx, DROP_Y, currentTier, 0, readyScale, false, 0, nowMs);
+
+      // Articulated Holographic Emitter Drone / Claw cradling the planet
+      drawEmitterDrone(qx, qr, readyScale, nowMs);
+
+      // Subtle holographic rim arc connecting pincer tips
+      ctx.save();
+      ctx.strokeStyle = qInfo.accent;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(qx, DROP_Y, qr * readyScale + 3.5, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Left & Right Metallic Titanium Top Emitter Pylons
+    drawEmitterPylon(CHAMBER_LEFT, true, dangerActive, dangerPulse);
+    drawEmitterPylon(CHAMBER_RIGHT, false, dangerActive, dangerPulse);
+
+    // 5. Render All Chamber Planets
+    for (let i = 0; i < planets.length; i++) {
+      const p = planets[i];
+      const scale = getPopScale(p.popTimer);
+      const dim = activeSkillMode === 'upgrade' && p.tier > 8;
+
+      // Soft plasma floor contact reflection when planet rests near floor
+      const floorGap = CHAMBER_FLOOR - (p.y + p.r);
+      if (floorGap < 14) {
+        const contactA = Math.max(0, 1 - floorGap / 14) * 0.32;
+        ctx.save();
+        ctx.fillStyle = TIERS[p.tier].accent;
+        ctx.globalAlpha = contactA;
+        ctx.beginPath();
+        ctx.ellipse(p.x, CHAMBER_FLOOR - 1, p.r * 0.62, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      if (dim) ctx.globalAlpha = 0.36;
+      drawPlanetEntity(p.x, p.y, p.tier, p.angle, scale, showTierBadge, p.dangerTime, nowMs);
+      ctx.restore();
+
+      // Sci-fi lock-on targeting reticle overlay when skill targeting is active
+      if (activeSkillMode === 'vaporize' || (activeSkillMode === 'upgrade' && p.tier <= 8)) {
+        const pulseR = p.r + 5 + Math.sin(nowMs * 0.01 + i) * 2;
+        const retCol = activeSkillMode === 'vaporize' ? '#FB7185' : '#34D399';
+        ctx.save();
+        ctx.strokeStyle = retCol;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 4 rotating corner lock brackets
+        const rot = prefersReducedMotion ? 0 : nowMs * 0.0018;
+        for (let b = 0; b < 4; b++) {
+          const ba = rot + b * Math.PI * 0.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, pulseR + 3, ba - 0.18, ba + 0.18);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 6. Foreground Curved Glass Specular Highlights & Titanium Containment Frame
+    ctx.save();
+    // Left vertical curved glass specular highlight ribbon
+    const leftSpec = ctx.createLinearGradient(CHAMBER_LEFT + 2, 0, CHAMBER_LEFT + 16, 0);
+    leftSpec.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+    leftSpec.addColorStop(0.45, 'rgba(186, 230, 253, 0.06)');
+    leftSpec.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = leftSpec;
+    ctx.fillRect(CHAMBER_LEFT + 2, CHAMBER_TOP_VIS + 4, 14, ch - 18);
+
+    // Secondary fine glass highlight thread on left
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+    ctx.fillRect(CHAMBER_LEFT + 18, CHAMBER_TOP_VIS + 18, 1.6, ch - 42);
+
+    // Right vertical curved glass cyan-tinted rim reflection
+    const rightSpec = ctx.createLinearGradient(CHAMBER_RIGHT - 15, 0, CHAMBER_RIGHT - 2, 0);
+    rightSpec.addColorStop(0, 'rgba(56, 189, 248, 0)');
+    rightSpec.addColorStop(0.55, 'rgba(125, 211, 252, 0.06)');
+    rightSpec.addColorStop(1, 'rgba(255, 255, 255, 0.14)');
+    ctx.fillStyle = rightSpec;
+    ctx.fillRect(CHAMBER_RIGHT - 15, CHAMBER_TOP_VIS + 4, 13, ch - 18);
+
+    // Etched observatory elevation ticks along left & right glass rails
+    ctx.strokeStyle = 'rgba(165, 243, 252, 0.26)';
+    ctx.lineWidth = 1;
+    for (let ty = CHAMBER_TOP_VIS + 44; ty < CHAMBER_FLOOR - 24; ty += 56) {
+      ctx.beginPath();
+      ctx.moveTo(CHAMBER_LEFT + 1, ty);
+      ctx.lineTo(CHAMBER_LEFT + 6, ty);
+      ctx.moveTo(CHAMBER_RIGHT - 6, ty);
+      ctx.lineTo(CHAMBER_RIGHT - 1, ty);
+      ctx.stroke();
+    }
+
+    // Outer titanium & illuminated glass structural walls
+    ctx.strokeStyle = 'rgba(71, 105, 158, 0.72)';
+    ctx.lineWidth = 3.2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(CHAMBER_LEFT, CHAMBER_TOP_VIS + 4);
+    ctx.lineTo(CHAMBER_LEFT, CHAMBER_FLOOR);
+    ctx.lineTo(CHAMBER_RIGHT, CHAMBER_FLOOR);
+    ctx.lineTo(CHAMBER_RIGHT, CHAMBER_TOP_VIS + 4);
+    ctx.stroke();
+
+    // Crisp inner cyan glass edge refraction line
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.48)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Illuminated cyan magnetic corner anchors
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 2.6;
+    const cLen = 18;
+    ctx.beginPath();
+    ctx.moveTo(CHAMBER_LEFT, CHAMBER_TOP_VIS + 4);
+    ctx.lineTo(CHAMBER_LEFT, CHAMBER_TOP_VIS + 4 + cLen);
+    ctx.moveTo(CHAMBER_RIGHT, CHAMBER_TOP_VIS + 4);
+    ctx.lineTo(CHAMBER_RIGHT, CHAMBER_TOP_VIS + 4 + cLen);
+    ctx.moveTo(CHAMBER_LEFT, CHAMBER_FLOOR - cLen);
+    ctx.lineTo(CHAMBER_LEFT, CHAMBER_FLOOR);
+    ctx.lineTo(CHAMBER_LEFT + cLen, CHAMBER_FLOOR);
+    ctx.moveTo(CHAMBER_RIGHT - cLen, CHAMBER_FLOOR);
+    ctx.lineTo(CHAMBER_RIGHT, CHAMBER_FLOOR);
+    ctx.lineTo(CHAMBER_RIGHT, CHAMBER_FLOOR - cLen);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Additive ('lighter') Prismatic Merge VFX: Stardust Halo Blooms, Chromatic Shockwaves, Beams & Sparks
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // Additive stardust halo blooms
+    for (let i = 0; i < mergeBlooms.length; i++) {
+      const mb = mergeBlooms[i];
+      const t = 1 - mb.life / mb.maxLife;
+      const ease = 1 - (1 - t) * (1 - t);
+      const curR = mb.r * (0.38 + 0.62 * ease);
+      const alpha = (1 - t) * 0.72;
+
+      const bloom = ctx.createRadialGradient(mb.x, mb.y, 0, mb.x, mb.y, curR);
+      bloom.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.95).toFixed(3)})`);
+      bloom.addColorStop(0.28, mb.accent);
+      bloom.addColorStop(0.62, mb.primary);
+      bloom.addColorStop(1, 'rgba(7, 11, 25, 0)');
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = bloom;
+      ctx.beginPath();
+      ctx.arc(mb.x, mb.y, curR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Expanding chromatic shockwave rings
+    for (let i = 0; i < shockwaves.length; i++) {
+      const sw = shockwaves[i];
+      const t = 1 - sw.life / sw.maxLife;
+      const ease = 1 - Math.pow(1 - t, 2.4);
+      const curR = sw.r + (sw.maxR - sw.r) * ease;
+      const fade = 1 - t;
+
+      if (sw.chromatic) {
+        // Outer cyan refraction arc
+        ctx.globalAlpha = fade * 0.52;
+        ctx.strokeStyle = '#22D3EE';
+        ctx.lineWidth = 2.0 * (1 - t * 0.45);
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, curR + 2.6, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner rose-magenta refraction arc
+        ctx.globalAlpha = fade * 0.48;
+        ctx.strokeStyle = '#FB7185';
+        ctx.lineWidth = 1.8 * (1 - t * 0.45);
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, Math.max(2, curR - 2.6), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Core shockwave ring
+      ctx.globalAlpha = fade * 0.85;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 2.8 * (1 - t * 0.45);
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, curR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Orbital Vaporizer Laser Beams
+    for (let i = 0; i < laserBeams.length; i++) {
+      const lb = laserBeams[i];
+      const alpha = lb.life / lb.maxLife;
+      ctx.lineCap = 'round';
+
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.strokeStyle = '#FB7185';
+      ctx.lineWidth = 15 * alpha;
+      ctx.beginPath();
+      ctx.moveTo(lb.x1, lb.y1);
+      ctx.lineTo(lb.x2, lb.y2);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha * 0.92;
+      ctx.strokeStyle = lb.color;
+      ctx.lineWidth = 6.5 * alpha;
+      ctx.beginPath();
+      ctx.moveTo(lb.x1, lb.y1);
+      ctx.lineTo(lb.x2, lb.y2);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.4 * alpha;
+      ctx.beginPath();
+      ctx.moveTo(lb.x1, lb.y1);
+      ctx.lineTo(lb.x2, lb.y2);
+      ctx.stroke();
+    }
+
+    // Stardust Particles & 4-Point Diamond Sparks
+    for (let i = 0; i < particles.length; i++) {
+      const pt = particles[i];
+      const alpha = Math.max(0, pt.life / pt.maxLife);
+      const rad = pt.size * (0.45 + 0.55 * alpha);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+
+      if (pt.isStar) {
+        const arm = rad * 1.65;
+        const waist = rad * 0.48;
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y - arm);
+        ctx.lineTo(pt.x + waist, pt.y - waist);
+        ctx.lineTo(pt.x + arm, pt.y);
+        ctx.lineTo(pt.x + waist, pt.y + waist);
+        ctx.lineTo(pt.x, pt.y + arm);
+        ctx.lineTo(pt.x - waist, pt.y + waist);
+        ctx.lineTo(pt.x - arm, pt.y);
+        ctx.lineTo(pt.x - waist, pt.y - waist);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore(); // Back to source-over
+
+    // 8. Active Holographic COMBO HUD Pill inside top-left of chamber
+    if (comboCount >= 2 && comboTimer > 0) {
+      const ratio = comboTimer / 1.4;
+      ctx.save();
+      ctx.fillStyle = 'rgba(13, 21, 46, 0.92)';
+      ctx.strokeStyle = 'rgba(255, 208, 96, 0.85)';
+      ctx.lineWidth = 1.4;
+      roundRectPath(ctx, CHAMBER_LEFT + 12, CHAMBER_TOP_VIS - 2, 108, 25, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      const barGrad = ctx.createLinearGradient(CHAMBER_LEFT + 17, 0, CHAMBER_LEFT + 115, 0);
+      barGrad.addColorStop(0, '#22D3EE');
+      barGrad.addColorStop(1, '#FFB020');
+      ctx.fillStyle = barGrad;
+      roundRectPath(ctx, CHAMBER_LEFT + 17, CHAMBER_TOP_VIS + 17.5, Math.max(4, 98 * ratio), 2.8, 1.4);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFE082';
+      ctx.font = '800 11.5px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`COMBO ×${comboCount}`, CHAMBER_LEFT + 66, CHAMBER_TOP_VIS + 13);
+      ctx.restore();
+    }
+
+    // 9. Glowing Floating Score & COMBO ×N Callouts
+    for (let i = 0; i < floatTexts.length; i++) {
+      const ft = floatTexts[i];
+      const prog = 1 - ft.life / ft.maxLife;
+      const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.35);
+      const pop = ft.isCombo && prog < 0.18 ? (0.86 + (prog / 0.18) * 0.32) : (ft.isCombo ? Math.max(1, 1.18 - (prog - 0.18) * 0.4) : 1);
+
+      ctx.save();
+      ctx.translate(ft.x, ft.y);
+      ctx.scale(pop, pop);
+      ctx.globalAlpha = alpha;
+
+      if (ft.isCombo) {
+        ctx.font = '800 14.5px system-ui, -apple-system, sans-serif';
+        const tw = ctx.measureText(ft.text).width;
+        const pw = tw + 20;
+
+        // Soft additive golden halo behind COMBO pill
+        const halo = ctx.createRadialGradient(0, -4, 2, 0, -4, pw * 0.65);
+        halo.addColorStop(0, 'rgba(255, 196, 46, 0.36)');
+        halo.addColorStop(1, 'rgba(255, 176, 32, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(-pw * 0.7, -24, pw * 1.4, 40);
+
+        ctx.fillStyle = 'rgba(11, 18, 40, 0.88)';
+        ctx.strokeStyle = 'rgba(255, 214, 102, 0.75)';
+        ctx.lineWidth = 1.25;
+        roundRectPath(ctx, -pw * 0.5, -16, pw, 23, 11.5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#040611';
+        ctx.fillText(ft.text, 0, 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, 0, 0);
+      } else {
+        ctx.font = '800 14px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(5, 8, 20, 0.88)';
+        ctx.strokeText(ft.text, 0, 0);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, 0, 0);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawPlanetEntity(x, y, tier, angle, scale, withBadge, dangerTime, nowMs) {
+    const sp = spriteCache[tier];
+    const info = TIERS[tier];
+    if (!sp) return;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Live pulsing coronal bloom for Tier 10 Star & Tier 11 Supernova
+    if (!prefersReducedMotion && tier >= 10) {
+      const pulse = 1 + 0.06 * Math.sin(nowMs * 0.006 + tier);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.scale(pulse, pulse);
+      ctx.strokeStyle = tier === 10 ? 'rgba(255, 196, 46, 0.34)' : 'rgba(56, 189, 248, 0.42)';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, info.r + 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Rotate planet sprite with rolling physics angle
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.drawImage(sp.canvas, -sp.half, -sp.half, sp.half * 2, sp.half * 2);
+    ctx.restore();
+
+    // Upright frosted-glass tier number badge
+    if (withBadge) {
+      const badgeR = Math.max(6.8, Math.min(11.5, info.r * 0.24));
+      const bx = info.r > 22 ? info.r * 0.46 : 0;
+      const by = info.r > 22 ? info.r * 0.46 : 0;
+      ctx.fillStyle = 'rgba(7, 11, 25, 0.72)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = `700 ${Math.round(badgeR * 1.26)}px system-ui, -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(tier), bx, by + 0.5);
+    }
+
+    ctx.restore();
+
+    // 3.0s Visual Overflow Countdown Ring & Timer on offending ball
+    if (dangerTime > 0.05) {
+      const progress = Math.min(1, dangerTime / 3.0);
+      const remain = Math.max(0, 3.0 - dangerTime).toFixed(1);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.26)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(x, y, info.r + 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = progress > 0.66 ? '#FB7185' : '#FFB020';
+      ctx.lineWidth = 3.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(x, y, info.r + 5, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * progress);
+      ctx.stroke();
+
+      // Countdown pill above ball
+      const py = Math.max(20, y - info.r - 14);
+      ctx.fillStyle = 'rgba(8, 13, 28, 0.94)';
+      ctx.strokeStyle = '#FB7185';
+      ctx.lineWidth = 1.2;
+      roundRectPath(ctx, x - 22, py - 9, 44, 18, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDA4AF';
+      ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${remain}s`, x, py + 0.5);
+      ctx.restore();
+    }
+  }
+
+  function roundRectPath(c, x, y, w, h, rad) {
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.lineTo(x + w - rad, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rad);
+    c.lineTo(x + w, y + h - rad);
+    c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    c.lineTo(x + rad, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rad);
+    c.lineTo(x, y + rad);
+    c.quadraticCurveTo(x, y, x + rad, y);
+    c.closePath();
+  }
+
+  // Pointer & Keyboard Input Wiring
+  function clientToVirtual(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - viewOffsetX) / viewScale,
+      y: (clientY - rect.top - viewOffsetY) / viewScale
+    };
+  }
+
+  let activePointerId = null;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (gamePhase !== 'playing') return;
+    synth.unlock();
+    const pt = clientToVirtual(e.clientX, e.clientY);
+
+    if (activeSkillMode) {
+      executeTargetedSkillAt(pt.x, pt.y);
+      return;
+    }
+
+    activePointerId = e.pointerId;
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    dropX = clampDropX(pt.x, currentTier);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (gamePhase !== 'playing' || activeSkillMode) return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    if (e.pointerType === 'touch' && activePointerId === null) return;
+    const pt = clientToVirtual(e.clientX, e.clientY);
+    dropX = clampDropX(pt.x, currentTier);
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (activePointerId === null || e.pointerId !== activePointerId) return;
+    activePointerId = null;
+    if (gamePhase !== 'playing' || activeSkillMode) return;
+    const pt = clientToVirtual(e.clientX, e.clientY);
+    dropX = clampDropX(pt.x, currentTier);
+    dropCurrentPlanet();
+  });
+
+  canvas.addEventListener('pointercancel', (e) => {
+    if (e.pointerId === activePointerId) {
+      activePointerId = null;
+    }
+  });
+
+  const keys = { left: false, right: false };
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      if (gamePhase === 'playing' && !activeSkillMode && document.activeElement === document.body) {
+        e.preventDefault();
+        synth.unlock();
+        dropCurrentPlanet();
+      }
+    } else if (e.key === '1') {
+      triggerGravityShake();
+    } else if (e.key === '2') {
+      toggleTargetSkill('vaporize');
+    } else if (e.key === '3') {
+      toggleTargetSkill('upgrade');
+    } else if (e.key === 'Escape') {
+      if (activeSkillMode) {
+        activeSkillMode = null;
+        updateTargetBanner();
+        syncUI();
+      } else if (gamePhase === 'modal') {
+        closeLegendSheet();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+  });
+
+  // HUD & Modal Buttons
+  btnSound.addEventListener('click', () => {
+    saveState.soundOn = !saveState.soundOn;
+    if (saveState.soundOn) synth.unlock();
+    syncUI();
+    persistState(gamePhase !== 'gameover');
+    showToast(saveState.soundOn ? '星钟音效已开启' : '已切换为静音');
+  });
+
+  function openLegendSheet() {
+    if (gamePhase === 'gameover') return;
+    activeSkillMode = null;
+    updateTargetBanner();
+    populateLegendSheet();
+    gamePhase = 'modal';
+    legendOverlay.classList.remove('hidden');
+    syncUI();
+  }
+
+  function closeLegendSheet() {
+    legendOverlay.classList.add('hidden');
+    if (gamePhase === 'modal') gamePhase = 'playing';
+  }
+
+  btnLegend.addEventListener('click', () => {
+    if (gamePhase === 'modal') closeLegendSheet();
+    else openLegendSheet();
+  });
+
+  evoBar.addEventListener('click', openLegendSheet);
+  evoBar.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openLegendSheet();
+    }
+  });
+
+  btnCloseLegend.addEventListener('click', closeLegendSheet);
+  btnResumeLegend.addEventListener('click', closeLegendSheet);
+  legendOverlay.addEventListener('click', (e) => {
+    if (e.target === legendOverlay) closeLegendSheet();
+  });
+
+  btnToggleBadges.addEventListener('click', () => {
+    showTierBadge = !showTierBadge;
+    syncUI();
+    persistState(gamePhase !== 'gameover');
+  });
+
+  let restartArmedUntil = 0;
+  btnRestartRun.addEventListener('click', () => {
+    const now = performance.now();
+    if (planets.length > 2 && now > restartArmedUntil) {
+      restartArmedUntil = now + 2600;
+      btnRestartRun.textContent = '再点确认重开';
+      setTimeout(() => {
+        if (performance.now() >= restartArmedUntil) {
+          btnRestartRun.textContent = '重新开局';
+        }
+      }, 2650);
+      return;
+    }
+    restartArmedUntil = 0;
+    btnRestartRun.textContent = '重新开局';
+    initFreshBoard(true);
+    showToast('已重置引力星舱');
+  });
+
+  btnPlayAgain.addEventListener('click', () => {
+    initFreshBoard(true);
+  });
+
+  btnSkillShake.addEventListener('click', triggerGravityShake);
+  btnSkillRay.addEventListener('click', () => toggleTargetSkill('vaporize'));
+  btnSkillUpgrade.addEventListener('click', () => toggleTargetSkill('upgrade'));
+  btnCancelTarget.addEventListener('click', () => {
+    activeSkillMode = null;
+    updateTargetBanner();
+    syncUI();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Battery-Safe requestAnimationFrame Loop (pauses completely when document.hidden === true)
+  let rafId = 0;
+  let lastFrameTime = 0;
+
+  function frame(now) {
+    rafId = 0;
+    if (document.hidden) return;
+
+    const dt = Math.min(0.035, Math.max(0.001, (now - lastFrameTime) / 1000));
+    lastFrameTime = now;
+
+    updateSimulation(dt);
+    renderStage(now);
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function startLoop() {
+    if (!rafId && !document.hidden) {
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopLoop();
+      if (gamePhase !== 'gameover') persistState(true);
+    } else {
+      startLoop();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (gamePhase !== 'gameover') persistState(true);
+  });
+
+  // Boot
+  resizeCanvas();
+  loadSavedGame();
+  startLoop();
+})();
+</script>
+</body>
+</html>

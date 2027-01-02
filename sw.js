@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocket-club-box-v3';
+const CACHE_NAME = 'pocket-club-box-v4';
 
 const PRECACHE_ASSETS = [
   './',
@@ -13,7 +13,14 @@ const PRECACHE_ASSETS = [
   './games/guandan/js/rules.js',
   './games/guandan/js/ai.js',
   './games/guandan/js/game.js',
-  './games/guandan/js/ui.js'
+  './games/guandan/js/ui.js',
+  './games/prism-breaker/index.html',
+  './games/peglin-alchemy/index.html',
+  './games/neon-survivor/index.html',
+  './games/royal-chips/index.html',
+  './games/gravity-merge/index.html',
+  './games/vector-maze-td/index.html',
+  './games/dungeon-sweeper/index.html'
 ];
 
 self.addEventListener('install', (event) => {
